@@ -1,0 +1,8 @@
+[package]
+name = "ame-probe"
+description = "Command-line probe for the AME 200 Pro USB HID protocol"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+ame-protocol = { path = "../ame-protocol" }

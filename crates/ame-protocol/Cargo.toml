@@ -1,0 +1,11 @@
+[package]
+name = "ame-protocol"
+description = "Wire protocol, data models and catalogs for the AME 200 Pro"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+hidapi = "2.6.7"
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
