@@ -30,6 +30,7 @@ Folder khusus untuk kegiatan reverse engineering pada proyek ini.
 | `notes/06-firmware-update.md` | Format `.mr`, isi firmware, alur update |
 | `notes/07-catalogs.md` | 71 efek, 99 amp, 56 kabinet, 11 mic |
 | `notes/08-binaries-and-artifacts.md` | Installer, nam_to_adt_cli, hash |
+| `notes/09-hardware-verification.md` | Verifikasi protokol di perangkat nyata (firmware V1.3.7) |
 | `reports/final-report.md` | Ringkasan lengkap + implikasi port Tauri |
 
 Script bantu: `scripts/extract_catalogs.py` (katalog renderer -> JSON) dan

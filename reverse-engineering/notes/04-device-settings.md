@@ -75,3 +75,13 @@ lalu cmd `0x3D` untuk reset.
 Lihat tabel event di 02: kode 13, 24, 25, 28, 29, 38, 39, 53, 70, 71.
 Nilai f32 dari device diskalakan: volume `0..100`, BPM `40..260`,
 drummer BPM `40..200`, style `0..50`.
+
+## Verifikasi hardware (2026-12-20)
+
+Dibaca dari perangkat nyata (firmware V1.3.7): respons `0x82` ternyata **100 byte**
+(bukan 94), dan 6 byte terakhir belum diketahui. Data mentah di sekitar ujung
+struct: offset 84..99 =
+`00 01 00 00 b8 01 01 00 00 01 00 07 01 02 01 00` - terlihat `b8 01` (= 440 Hz,
+nada A standar) di offset 88-89, mendukung dugaan bahwa `tunerBaseFreq` yang
+dibaca vendor di offset 89 sebenarnya bergeser satu byte. Detail:
+`09-hardware-verification.md`.
