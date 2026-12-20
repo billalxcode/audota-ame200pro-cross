@@ -1,0 +1,355 @@
+import { create } from "zustand";
+
+import { commands, type EffectDto, type PresetDto } from "../bindings";
+import {
+  AMP_DENOM,
+  AMP_TYPES,
+  CAB_DENOM,
+  FX_INDEX_AMP_CAB,
+  FX_INDEX_CAB,
+  MIC_DENOM,
+  type EffectDef,
+} from "../catalogs";
+import { effectBufferFromDef, effectBufferFromDto } from "../lib/effect";
+
+export type ConnectionStatus = "disconnected" | "connecting" | "connected";
+
+interface DeviceStore {
+  status: ConnectionStatus;
+  firmwareVersion: string | null;
+  error: string | null;
+
+  presetNames: string[];
+  namesLoading: boolean;
+
+  currentIndex: number | null;
+  preset: PresetDto | null;
+  presetLoading: boolean;
+
+  connect: () => Promise<void>;
+  disconnect: () => Promise<void>;
+  refreshNames: () => Promise<void>;
+  refreshPreset: () => Promise<void>;
+  selectPreset: (index: number) => Promise<void>;
+  setCurrentIndex: (index: number) => void;
+
+  updateEffectParam: (
+    chainIndex: number,
+    paramIndex: number,
+    normalized: number,
+  ) => void;
+  toggleEffect: (chainIndex: number) => Promise<void>;
+  removeEffect: (chainIndex: number) => Promise<void>;
+  moveEffect: (from: number, to: number) => Promise<void>;
+  addEffect: (def: EffectDef) => Promise<void>;
+  replaceEffect: (chainIndex: number, def: EffectDef) => Promise<void>;
+  setAmpModel: (chainIndex: number, ampIndex: number) => Promise<void>;
+  setCabModel: (chainIndex: number, cabIndex: number) => Promise<void>;
+  setMicModel: (
+    chainIndex: number,
+    paramIndex: number,
+    micIndex: number,
+  ) => Promise<void>;
+  setBpm: (bpm: number) => Promise<void>;
+  savePreset: (name: string) => Promise<void>;
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function patchEffect(
+  preset: PresetDto,
+  chainIndex: number,
+  patch: (effect: EffectDto) => EffectDto,
+): PresetDto {
+  return {
+    ...preset,
+    effects: preset.effects.map((effect, index) =>
+      index === chainIndex ? patch(effect) : effect,
+    ),
+  };
+}
+
+// Throttled parameter writes: sliders fire on every pixel, the device gets the
+// latest value at most every 50 ms.
+const paramTimers = new Map<string, ReturnType<typeof setTimeout>>();
+const paramLatest = new Map<string, number>();
+
+function queueParamWrite(effect: number, param: number, value: number) {
+  const key = `${effect}:${param}`;
+  paramLatest.set(key, value);
+  if (paramTimers.has(key)) return;
+  paramTimers.set(
+    key,
+    setTimeout(() => {
+      paramTimers.delete(key);
+      const latest = paramLatest.get(key);
+      paramLatest.delete(key);
+      if (latest !== undefined) {
+        void commands.setEffectParam(effect, param, latest).catch((error) => {
+          console.error("setEffectParam failed", error);
+        });
+      }
+    }, 50),
+  );
+}
+
+export const useDeviceStore = create<DeviceStore>()((set, get) => ({
+  status: "disconnected",
+  firmwareVersion: null,
+  error: null,
+
+  presetNames: [],
+  namesLoading: false,
+
+  currentIndex: null,
+  preset: null,
+  presetLoading: false,
+
+  connect: async () => {
+    set({ status: "connecting", error: null });
+    try {
+      const status = await commands.deviceConnect();
+      set({
+        status: "connected",
+        firmwareVersion: status.firmwareVersion ?? null,
+      });
+      await Promise.all([get().refreshNames(), get().refreshPreset()]);
+    } catch (error) {
+      set({ status: "disconnected", error: errorMessage(error) });
+    }
+  },
+
+  disconnect: async () => {
+    try {
+      await commands.deviceDisconnect();
+    } catch (error) {
+      set({ error: errorMessage(error) });
+    } finally {
+      set({
+        status: "disconnected",
+        firmwareVersion: null,
+        presetNames: [],
+        currentIndex: null,
+        preset: null,
+      });
+    }
+  },
+
+  refreshNames: async () => {
+    set({ namesLoading: true });
+    try {
+      const presetNames = await commands.getPresetNames();
+      set({ presetNames, namesLoading: false });
+    } catch (error) {
+      set({ error: errorMessage(error), namesLoading: false });
+    }
+  },
+
+  refreshPreset: async () => {
+    set({ presetLoading: true });
+    try {
+      const [preset, setting] = await Promise.all([
+        commands.getCurrentPreset(),
+        commands.getDeviceSetting(),
+      ]);
+      set({
+        preset,
+        currentIndex: setting[0] ?? get().currentIndex,
+        presetLoading: false,
+      });
+    } catch (error) {
+      set({ error: errorMessage(error), presetLoading: false });
+    }
+  },
+
+  selectPreset: async (index) => {
+    set({ presetLoading: true, currentIndex: index });
+    try {
+      await commands.setCurrentPreset(index);
+      const preset = await commands.getCurrentPreset();
+      set({ preset, presetLoading: false });
+    } catch (error) {
+      set({ error: errorMessage(error), presetLoading: false });
+    }
+  },
+
+  setCurrentIndex: (index) => set({ currentIndex: index }),
+
+  updateEffectParam: (chainIndex, paramIndex, normalized) => {
+    set((state) =>
+      state.preset
+        ? {
+            preset: patchEffect(state.preset, chainIndex, (effect) => ({
+              ...effect,
+              params: effect.params.map((value, index) =>
+                index === paramIndex ? normalized : value,
+              ),
+            })),
+          }
+        : state,
+    );
+    queueParamWrite(chainIndex, paramIndex, normalized);
+  },
+
+  toggleEffect: async (chainIndex) => {
+    const effect = get().preset?.effects[chainIndex];
+    if (!effect) return;
+    const status = effect.status ? 0 : 1;
+    set((state) =>
+      state.preset
+        ? {
+            preset: patchEffect(state.preset, chainIndex, (current) => ({
+              ...current,
+              status,
+            })),
+          }
+        : state,
+    );
+    try {
+      await commands.setEffectStatus(chainIndex, status);
+    } catch (error) {
+      set({ error: errorMessage(error) });
+      await get().refreshPreset();
+    }
+  },
+
+  removeEffect: async (chainIndex) => {
+    try {
+      await commands.deleteEffect(chainIndex);
+      await get().refreshPreset();
+    } catch (error) {
+      set({ error: errorMessage(error) });
+    }
+  },
+
+  moveEffect: async (from, to) => {
+    try {
+      await commands.moveEffect(from, to);
+      await get().refreshPreset();
+    } catch (error) {
+      set({ error: errorMessage(error) });
+    }
+  },
+
+  addEffect: async (def) => {
+    try {
+      await commands.addEffect(effectBufferFromDef(def));
+      await get().refreshPreset();
+    } catch (error) {
+      set({ error: errorMessage(error) });
+    }
+  },
+
+  replaceEffect: async (chainIndex, def) => {
+    const effect = get().preset?.effects[chainIndex];
+    if (!effect) return;
+    try {
+      await commands.changeEffect(
+        chainIndex,
+        def.effect_index,
+        effectBufferFromDef(def, effect.status),
+      );
+      await get().refreshPreset();
+    } catch (error) {
+      set({ error: errorMessage(error) });
+    }
+  },
+
+  setAmpModel: async (chainIndex, ampIndex) => {
+    const effect = get().preset?.effects[chainIndex];
+    const template = AMP_TYPES[ampIndex];
+    if (!effect || !template) return;
+    const params = [...effect.params];
+    params[0] = ampIndex / AMP_DENOM;
+    params[1] = template.gain / 10;
+    params[2] = template.bass / 10;
+    params[3] = template.middle / 10;
+    params[4] = template.treble / 10;
+    params[5] = template.presence / 10;
+    params[6] = template.vonlume / 10;
+    if (effect.effectIndex === FX_INDEX_AMP_CAB) {
+      params[7] = template.cab_type / CAB_DENOM;
+    }
+    try {
+      await commands.changeAmpMode(
+        chainIndex,
+        effectBufferFromDto({ ...effect, params }),
+      );
+      await get().refreshPreset();
+    } catch (error) {
+      set({ error: errorMessage(error) });
+    }
+  },
+
+  setCabModel: async (chainIndex, cabIndex) => {
+    const effect = get().preset?.effects[chainIndex];
+    if (!effect) return;
+    const paramIndex = effect.effectIndex === FX_INDEX_CAB ? 0 : 7;
+    const normalized = cabIndex / CAB_DENOM;
+    try {
+      await commands.changeCabMode(chainIndex, paramIndex, normalized);
+      set((state) =>
+        state.preset
+          ? {
+              preset: patchEffect(state.preset, chainIndex, (current) => ({
+                ...current,
+                params: current.params.map((value, index) =>
+                  index === paramIndex ? normalized : value,
+                ),
+              })),
+            }
+          : state,
+      );
+    } catch (error) {
+      set({ error: errorMessage(error) });
+    }
+  },
+
+  setMicModel: async (chainIndex, paramIndex, micIndex) => {
+    const normalized = micIndex / MIC_DENOM;
+    try {
+      await commands.changeMic(chainIndex, paramIndex, normalized);
+      set((state) =>
+        state.preset
+          ? {
+              preset: patchEffect(state.preset, chainIndex, (current) => ({
+                ...current,
+                params: current.params.map((value, index) =>
+                  index === paramIndex ? normalized : value,
+                ),
+              })),
+            }
+          : state,
+      );
+    } catch (error) {
+      set({ error: errorMessage(error) });
+    }
+  },
+
+  setBpm: async (bpm) => {
+    set((state) =>
+      state.preset ? { preset: { ...state.preset, bpm } } : state,
+    );
+    try {
+      await commands.setPresetBpm(bpm);
+    } catch (error) {
+      set({ error: errorMessage(error) });
+    }
+  },
+
+  savePreset: async (name) => {
+    const index = get().currentIndex;
+    if (index === null) return;
+    try {
+      await commands.savePreset(index, name);
+      set((state) =>
+        state.preset ? { preset: { ...state.preset, name } } : state,
+      );
+      await get().refreshNames();
+    } catch (error) {
+      set({ error: errorMessage(error) });
+    }
+  },
+}));

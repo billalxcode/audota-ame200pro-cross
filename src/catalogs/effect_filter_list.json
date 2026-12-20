@@ -1,0 +1,246 @@
+[
+ {
+  "effect_group": "G_FILTER",
+  "effect_name": "E_Q_FILTER",
+  "effect_index": 1300,
+  "effect_param_num": 6,
+  "effect_param_list": [
+   {
+    "label": "G_FILTER_MODE",
+    "default": 0,
+    "min": 0,
+    "max": 3,
+    "step": 1,
+    "type": "type",
+    "enum": [
+     "L_F_LP",
+     "L_F_HP",
+     "L_F_BP",
+     "L_F_MIX"
+    ]
+   },
+   {
+    "label": "G_FILTER_RESPONSE",
+    "default": 2.6,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FILTER_RANGE",
+    "default": 7.6,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FILTER_PEAK",
+    "default": 7.4,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FILTER_GAIN",
+    "default": 5.4,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FILTER_BOOST",
+    "default": 8.5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   }
+  ],
+  "effect_cpu_while_use": 1,
+  "effect_cpu_break_use": 3.4,
+  "reference": "Q-tron"
+ },
+ {
+  "effect_group": "G_FILTER",
+  "effect_name": "E_DYNA_WAH",
+  "effect_index": 1301,
+  "effect_param_num": 4,
+  "effect_param_list": [
+   {
+    "label": "G_FILTER_DEPTH",
+    "default": 7.6,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FILTER_SENS",
+    "default": 2.5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FILTER_MODE",
+    "default": 1,
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "type": "type",
+    "enum": [
+     "D_W_UP",
+     "D_W_DOWN"
+    ]
+   },
+   {
+    "label": "G_FILTER_VOLUME",
+    "default": -8.5,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 1,
+  "effect_cpu_break_use": 3,
+  "reference": "Dynamic wah"
+ },
+ {
+  "effect_group": "G_FILTER",
+  "effect_name": "E_VX_WAH",
+  "effect_index": 1302,
+  "effect_param_num": 3,
+  "effect_param_list": [
+   {
+    "label": "G_FILTER_POSITION",
+    "default": 0.5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FILTER_MIX",
+    "default": 8.5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FILTER_VOLUME",
+    "default": -2.6,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 1,
+  "effect_cpu_break_use": 1.9,
+  "reference": "Vox 846"
+ },
+ {
+  "effect_group": "G_FILTER",
+  "effect_name": "E_CRY_WAH",
+  "effect_index": 1303,
+  "effect_param_num": 5,
+  "effect_param_list": [
+   {
+    "label": "G_FILTER_LOW_FC",
+    "default": 350,
+    "min": 100,
+    "max": 500,
+    "step": 1,
+    "unit": "Hz",
+    "type": "hz"
+   },
+   {
+    "label": "G_FILTER_HIGH_FC",
+    "default": 2000.0,
+    "min": 500,
+    "max": 5000.0,
+    "step": 1,
+    "unit": "Hz",
+    "type": "hz"
+   },
+   {
+    "label": "G_FILTER_POSITION",
+    "default": 0.5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FILTER_MIX",
+    "default": 9.4,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FILTER_VOLUME",
+    "default": -10.8,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 1,
+  "effect_cpu_break_use": 1.9,
+  "reference": "Dunlop cry baby"
+ },
+ {
+  "effect_group": "G_FILTER",
+  "effect_name": "E_FASEL_WAH",
+  "effect_index": 1304,
+  "effect_param_num": 5,
+  "effect_param_list": [
+   {
+    "label": "G_FILTER_LOW_FC",
+    "default": 300,
+    "min": 100,
+    "max": 500,
+    "step": 1,
+    "unit": "Hz",
+    "type": "hz"
+   },
+   {
+    "label": "G_FILTER_HIGH_FC",
+    "default": 2000.0,
+    "min": 500,
+    "max": 5000.0,
+    "step": 1,
+    "unit": "Hz",
+    "type": "hz"
+   },
+   {
+    "label": "G_FILTER_POSITION",
+    "default": 0.5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FILTER_MIX",
+    "default": 9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FILTER_VOLUME",
+    "default": -11.3,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 1,
+  "effect_cpu_break_use": 1.9,
+  "reference": "Dunlop cry baby fasel model 310"
+ }
+]

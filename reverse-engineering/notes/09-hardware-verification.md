@@ -65,3 +65,20 @@ Semua temuan di bawah adalah observasi langsung, bukan inferensi statis.
 - Respons versi: `0f aa 55 09 00 0b 87 56 31 2e 33 2e 37 00 eb 68`
 - Setting mentah 100 byte (saat preset aktif = 0):
   `000100008c2eba3e8c2eba3e9a99993e0000000000000000000000000000000000000000cdcc4c3fcdcc4c3f000000000000003f0000003f0000003f0000003f48e17a3f0000803f01010514c701e107e608016400010000b80101000001000701020100`
+
+## Uji tulis lanjutan dan observasi keadaan perangkat
+
+- `0x07` (set-effect-position) dengan payload `[from, to]` seperti vendor diuji
+  lewat `raw 07 00 01` pada preset aktif: efek di indeks `from` **hilang** dari
+  rantai (efek lain bergeser), bukan berpindah posisi. Belum diulang; semantik
+  firmware harus dipastikan sebelum dipakai dari UI.
+- Saat perangkat sedang aktif/sibuk, satu bacaan bisa mengembalikan data tak
+  konsisten (mis. `0x82` berisi potongan data preset, `0x83`/`0x81` kosong atau
+  biner). Bacaan sejenis setelahnya kembali normal. Aplikasi perlu retry dan
+  validasi, bukan percaya pada satu bacaan.
+- Perbandingan backup penuh (awal vs setelah uji tulis): 200 preset identik
+  kecuali 4 byte terakhir (offset 848..851) pada 109 slot yang berubah dari
+  `00 00 00 00` menjadi `ff ff ff ff`. Bagian aktif preset (nama, effectNum,
+  parameter efek yang dipakai) tidak berubah; makna 4 byte itu belum diketahui.
+- Indeks preset aktif pada setting sempat berbeda dari preset yang dimuat
+  (32 vs "6505 Lead") ketika perangkat sibuk; belum dipastikan penyebabnya.

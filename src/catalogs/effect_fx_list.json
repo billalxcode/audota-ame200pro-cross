@@ -1,0 +1,1107 @@
+[
+ {
+  "effect_group": "G_FX",
+  "effect_name": "E_ONE17_FLANGER",
+  "effect_index": 1700,
+  "effect_param_num": 6,
+  "effect_param_list": [
+   {
+    "label": "G_FX_WIDTH",
+    "default": 8.1,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_SPEED",
+    "default": 2.2,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_REGEN",
+    "default": 6.7,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_FX_BPM",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "type": "mode",
+    "enum": [
+     "Off",
+     "On"
+    ]
+   },
+   {
+    "label": "G_FX_BPM_DIV",
+    "default": 0,
+    "min": 0,
+    "max": 11,
+    "step": 1,
+    "type": "bpm",
+    "enum": [
+     "1/4",
+     "1/4D",
+     "1/4T",
+     "1/8",
+     "1/8D",
+     "1/8T",
+     "1/16",
+     "1/16D",
+     "1/16T",
+     "1/32",
+     "1/32D",
+     "1/32T"
+    ]
+   }
+  ],
+  "effect_cpu_while_use": 0.1,
+  "effect_cpu_break_use": 4.4,
+  "reference": "MXR® 117 Flanger"
+ },
+ {
+  "effect_group": "G_FX",
+  "effect_name": "E_EM_CHORD_FLANGER",
+  "effect_index": 1701,
+  "effect_param_num": 6,
+  "effect_param_list": [
+   {
+    "label": "G_FX_COLOR",
+    "default": 8.2,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_RANGE",
+    "default": 9.3,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_RATE",
+    "default": 2.1,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_FX_BPM",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "type": "mode",
+    "enum": [
+     "Off",
+     "On"
+    ]
+   },
+   {
+    "label": "G_FX_BPM_DIV",
+    "default": 0,
+    "min": 0,
+    "max": 11,
+    "step": 1,
+    "type": "bpm",
+    "enum": [
+     "1/4",
+     "1/4D",
+     "1/4T",
+     "1/8",
+     "1/8D",
+     "1/8T",
+     "1/16",
+     "1/16D",
+     "1/16T",
+     "1/32",
+     "1/32D",
+     "1/32T"
+    ]
+   }
+  ],
+  "effect_cpu_while_use": 0.1,
+  "effect_cpu_break_use": 4.1,
+  "reference": "Electro-Harmonix® Deluxe EM--Flanger"
+ },
+ {
+  "effect_group": "G_FX",
+  "effect_name": "E_JET_FLANGER",
+  "effect_index": 1702,
+  "effect_param_num": 7,
+  "effect_param_list": [
+   {
+    "label": "G_FX_RATE",
+    "default": 1.6,
+    "min": 0.1,
+    "max": 10,
+    "step": 0.1,
+    "unit": "Hz",
+    "type": "hz"
+   },
+   {
+    "label": "G_FX_RANGE",
+    "default": 10,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_DELAY",
+    "default": 4,
+    "min": 1,
+    "max": 50,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_DEPTH",
+    "default": 8.7,
+    "min": 0.1,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_FX_BPM",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "type": "mode",
+    "enum": [
+     "Off",
+     "On"
+    ]
+   },
+   {
+    "label": "G_FX_BPM_DIV",
+    "default": 0,
+    "min": 0,
+    "max": 11,
+    "step": 1,
+    "type": "bpm",
+    "enum": [
+     "1/4",
+     "1/4D",
+     "1/4T",
+     "1/8",
+     "1/8D",
+     "1/8T",
+     "1/16",
+     "1/16D",
+     "1/16T",
+     "1/32",
+     "1/32D",
+     "1/32T"
+    ]
+   }
+  ],
+  "effect_cpu_while_use": 0.1,
+  "effect_cpu_break_use": 3.4,
+  "reference": "Strymon Mobius"
+ },
+ {
+  "effect_group": "G_FX",
+  "effect_name": "E_NIGTY_PHASER",
+  "effect_index": 1703,
+  "effect_param_num": 5,
+  "effect_param_list": [
+   {
+    "label": "G_FX_SPEED",
+    "default": 3,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_DEPTH",
+    "default": 9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_FX_BPM",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "type": "mode",
+    "enum": [
+     "Off",
+     "On"
+    ]
+   },
+   {
+    "label": "G_FX_BPM_DIV",
+    "default": 0,
+    "min": 0,
+    "max": 11,
+    "step": 1,
+    "type": "bpm",
+    "enum": [
+     "1/4",
+     "1/4D",
+     "1/4T",
+     "1/8",
+     "1/8D",
+     "1/8T",
+     "1/16",
+     "1/16D",
+     "1/16T",
+     "1/32",
+     "1/32D",
+     "1/32T"
+    ]
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 3.4,
+  "reference": "MXR® Phase 90"
+ },
+ {
+  "effect_group": "G_FX",
+  "effect_name": "E_STONE_PHASER",
+  "effect_index": 1704,
+  "effect_param_num": 5,
+  "effect_param_list": [
+   {
+    "label": "G_FX_SPEED",
+    "default": 1.7,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_DEPTH",
+    "default": 6,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_FX_BPM",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "type": "mode",
+    "enum": [
+     "Off",
+     "On"
+    ]
+   },
+   {
+    "label": "G_FX_BPM_DIV",
+    "default": 0,
+    "min": 0,
+    "max": 11,
+    "step": 1,
+    "type": "bpm",
+    "enum": [
+     "1/4",
+     "1/4D",
+     "1/4T",
+     "1/8",
+     "1/8D",
+     "1/8T",
+     "1/16",
+     "1/16D",
+     "1/16T",
+     "1/32",
+     "1/32D",
+     "1/32T"
+    ]
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 3.7,
+  "reference": "Electro-Harmonix Small Stone"
+ },
+ {
+  "effect_group": "G_FX",
+  "effect_name": "E_70S_PHASER",
+  "effect_index": 1705,
+  "effect_param_num": 6,
+  "effect_param_list": [
+   {
+    "label": "G_FX_RATE",
+    "default": 1.5,
+    "min": 0.1,
+    "max": 10,
+    "step": 0.1,
+    "unit": "Hz",
+    "type": "hz"
+   },
+   {
+    "label": "G_FX_DEPTH",
+    "default": 7.5,
+    "min": 0.1,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_TONE",
+    "default": 9.8,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_FX_BPM",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "type": "mode",
+    "enum": [
+     "Off",
+     "On"
+    ]
+   },
+   {
+    "label": "G_FX_BPM_DIV",
+    "default": 0,
+    "min": 0,
+    "max": 11,
+    "step": 1,
+    "type": "bpm",
+    "enum": [
+     "1/4",
+     "1/4D",
+     "1/4T",
+     "1/8",
+     "1/8D",
+     "1/8T",
+     "1/16",
+     "1/16D",
+     "1/16T",
+     "1/32",
+     "1/32D",
+     "1/32T"
+    ]
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 4,
+  "reference": "Strymon Mobius"
+ },
+ {
+  "effect_group": "G_FX",
+  "effect_name": "E_VIBRATO",
+  "effect_index": 1706,
+  "effect_param_num": 6,
+  "effect_param_list": [
+   {
+    "label": "G_FX_RATE",
+    "default": 3.6,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_DEPTH",
+    "default": 5.6,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_MODE",
+    "default": 1,
+    "min": 0,
+    "max": 2,
+    "step": 1,
+    "type": "type",
+    "enum": [
+     "FX_V_TRIG",
+     "FX_V_SIN",
+     "FX_V_MANUAL"
+    ]
+   },
+   {
+    "label": "G_FX_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_FX_BPM",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "type": "mode",
+    "enum": [
+     "Off",
+     "On"
+    ]
+   },
+   {
+    "label": "G_FX_BPM_DIV",
+    "default": 0,
+    "min": 0,
+    "max": 11,
+    "step": 1,
+    "type": "bpm",
+    "enum": [
+     "1/4",
+     "1/4D",
+     "1/4T",
+     "1/8",
+     "1/8D",
+     "1/8T",
+     "1/16",
+     "1/16D",
+     "1/16T",
+     "1/32",
+     "1/32D",
+     "1/32T"
+    ]
+   }
+  ],
+  "effect_cpu_while_use": 0.1,
+  "effect_cpu_break_use": 3,
+  "reference": "BOSS® VB-2 Vibrato"
+ },
+ {
+  "effect_group": "G_FX",
+  "effect_name": "E_TRI_CHORUS",
+  "effect_index": 1707,
+  "effect_param_num": 4,
+  "effect_param_list": [
+   {
+    "label": "G_FX_CHORUS_MIX",
+    "default": 8.4,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_RATE",
+    "default": 2,
+    "min": 0.1,
+    "max": 10,
+    "step": 0.1,
+    "unit": "Hz",
+    "type": "hz"
+   },
+   {
+    "label": "G_FX_DEPTH",
+    "default": 9.7,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 0.1,
+  "effect_cpu_break_use": 4.6,
+  "reference": "DyTronics Tri-Stereo Chorus(Rank)"
+ },
+ {
+  "effect_group": "G_FX",
+  "effect_name": "E_ENSEMBLE_CHORUS",
+  "effect_index": 1708,
+  "effect_param_num": 4,
+  "effect_param_list": [
+   {
+    "label": "G_FX_RATE",
+    "default": 2,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_DEPTH",
+    "default": 8.6,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_TONE",
+    "default": 10,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 0.1,
+  "effect_cpu_break_use": 3.2,
+  "reference": "BOSS® CE-1"
+ },
+ {
+  "effect_group": "G_FX",
+  "effect_name": "E_ANALOG_CHORUS",
+  "effect_index": 1709,
+  "effect_param_num": 5,
+  "effect_param_list": [
+   {
+    "label": "G_FX_RATE",
+    "default": 1.1,
+    "min": 0.1,
+    "max": 10,
+    "step": 0.1,
+    "unit": "Hz",
+    "type": "hz"
+   },
+   {
+    "label": "G_FX_DEPTH",
+    "default": 8.5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_TONE",
+    "default": 10,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_DELAY",
+    "default": 5,
+    "min": 1,
+    "max": 50,
+    "step": 0.1,
+    "unit": "ms",
+    "type": "ms"
+   },
+   {
+    "label": "G_FX_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 0.1,
+  "effect_cpu_break_use": 3.5,
+  "reference": "经典模型"
+ },
+ {
+  "effect_group": "G_FX",
+  "effect_name": "E_WHAMMY",
+  "effect_index": 1710,
+  "effect_param_num": 4,
+  "effect_param_list": [
+   {
+    "label": "G_FX_TYPE",
+    "default": 1,
+    "min": 0,
+    "max": 8,
+    "step": 1,
+    "type": "type",
+    "enum": [
+     "+2 Oct",
+     "+1 Oct",
+     "P5 Up",
+     "P4 Up",
+     "M2 Up",
+     "P4 Down",
+     "P5 Down",
+     "-1 Oct",
+     "-2 Oct"
+    ]
+   },
+   {
+    "label": "G_FX_POSITION",
+    "default": 5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_TONE",
+    "default": 10,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 25,
+  "effect_cpu_break_use": 3.8,
+  "reference": "Whammy"
+ },
+ {
+  "effect_group": "G_FX",
+  "effect_name": "E_AC_TREMOLO",
+  "effect_index": 1711,
+  "effect_param_num": 5,
+  "effect_param_list": [
+   {
+    "label": "G_FX_SPEED",
+    "default": 2.5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_DEPTH",
+    "default": 7.5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_FX_BPM",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "type": "mode",
+    "enum": [
+     "Off",
+     "On"
+    ]
+   },
+   {
+    "label": "G_FX_BPM_DIV",
+    "default": 0,
+    "min": 0,
+    "max": 11,
+    "step": 1,
+    "type": "bpm",
+    "enum": [
+     "1/4",
+     "1/4D",
+     "1/4T",
+     "1/8",
+     "1/8D",
+     "1/8T",
+     "1/16",
+     "1/16D",
+     "1/16T",
+     "1/32",
+     "1/32D",
+     "1/32T"
+    ]
+   }
+  ],
+  "effect_cpu_while_use": 0.1,
+  "effect_cpu_break_use": 1.9,
+  "reference": "Vox® AC-15 Tremolo"
+ },
+ {
+  "effect_group": "G_FX",
+  "effect_name": "E_OPTI_TREMOLO",
+  "effect_index": 1712,
+  "effect_param_num": 5,
+  "effect_param_list": [
+   {
+    "label": "G_FX_SPEED",
+    "default": 2,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_DEPTH",
+    "default": 6.5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_FX_BPM",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "type": "mode",
+    "enum": [
+     "Off",
+     "On"
+    ]
+   },
+   {
+    "label": "G_FX_BPM_DIV",
+    "default": 0,
+    "min": 0,
+    "max": 11,
+    "step": 1,
+    "type": "bpm",
+    "enum": [
+     "1/4",
+     "1/4D",
+     "1/4T",
+     "1/8",
+     "1/8D",
+     "1/8T",
+     "1/16",
+     "1/16D",
+     "1/16T",
+     "1/32",
+     "1/32D",
+     "1/32T"
+    ]
+   }
+  ],
+  "effect_cpu_while_use": 1,
+  "effect_cpu_break_use": 19,
+  "reference": "Fender® optical tremolo circuit"
+ },
+ {
+  "effect_group": "G_FX",
+  "effect_name": "E_ROTARY",
+  "effect_index": 1713,
+  "effect_param_num": 6,
+  "effect_param_list": [
+   {
+    "label": "G_FX_MIC_DISTANCE",
+    "default": 3,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_ROTOR_SPEED",
+    "default": 2.5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_DEPTH",
+    "default": 6.7,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_FX_BPM",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "type": "mode",
+    "enum": [
+     "Off",
+     "On"
+    ]
+   },
+   {
+    "label": "G_FX_BPM_DIV",
+    "default": 0,
+    "min": 0,
+    "max": 11,
+    "step": 1,
+    "type": "bpm",
+    "enum": [
+     "1/4",
+     "1/4D",
+     "1/4T",
+     "1/8",
+     "1/8D",
+     "1/8T",
+     "1/16",
+     "1/16D",
+     "1/16T",
+     "1/32",
+     "1/32D",
+     "1/32T"
+    ]
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 10,
+  "reference": "Leslie® 145(实体) - Rotary 参考strymon"
+ },
+ {
+  "effect_group": "G_FX",
+  "effect_name": "E_PITCH_SHIFTER",
+  "effect_index": 1714,
+  "effect_param_num": 3,
+  "effect_param_list": [
+   {
+    "label": "G_FX_PITCH",
+    "default": 12,
+    "min": -12,
+    "max": 12,
+    "step": 1
+   },
+   {
+    "label": "G_FX_MIX",
+    "default": 5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 0.1,
+  "effect_cpu_break_use": 6,
+  "reference": "Pitch Shifter(自己模型)"
+ },
+ {
+  "effect_group": "G_FX",
+  "effect_name": "E_PITCH_SHIFTER_POLY",
+  "effect_index": 1715,
+  "effect_param_num": 3,
+  "effect_param_list": [
+   {
+    "label": "G_FX_PITCH",
+    "default": 12,
+    "min": -12,
+    "max": 12,
+    "step": 1
+   },
+   {
+    "label": "G_FX_MIX",
+    "default": 5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 25,
+  "effect_cpu_break_use": 3.5,
+  "reference": "Pitch Shifter(自己模型)"
+ },
+ {
+  "effect_group": "G_FX",
+  "effect_name": "E_ACOUSTIC_SIM",
+  "effect_index": 1716,
+  "effect_param_num": 4,
+  "effect_param_list": [
+   {
+    "label": "G_FX_MODE",
+    "default": 4,
+    "min": 1,
+    "max": 6,
+    "step": 1
+   },
+   {
+    "label": "G_FX_BODY",
+    "default": 4,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_TOP",
+    "default": 8,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 0.1,
+  "effect_cpu_break_use": 4.8,
+  "reference": "boss Acoustic Sim"
+ },
+ {
+  "effect_group": "G_FX",
+  "effect_name": "E_SLOW_GEAR",
+  "effect_index": 1717,
+  "effect_param_num": 2,
+  "effect_param_list": [
+   {
+    "label": "G_FX_ATTACK",
+    "default": 5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 5,
+  "effect_cpu_break_use": 1.5,
+  "reference": "boss Slow gear"
+ },
+ {
+  "effect_group": "G_FX",
+  "effect_name": "E_OCTAVE",
+  "effect_index": 1718,
+  "effect_param_num": 4,
+  "effect_param_list": [
+   {
+    "label": "G_FX_SUB",
+    "default": 8,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_UP",
+    "default": 8,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_DRY",
+    "default": 8,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_FX_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 0.1,
+  "effect_cpu_break_use": 3.6,
+  "reference": "EH Octave"
+ }
+]

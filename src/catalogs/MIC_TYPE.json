@@ -1,0 +1,46 @@
+[
+ {
+  "name": "Bypass",
+  "value": 0
+ },
+ {
+  "name": "C414",
+  "value": 1
+ },
+ {
+  "name": "AT4060",
+  "value": 2
+ },
+ {
+  "name": "Blue Bird",
+  "value": 3
+ },
+ {
+  "name": "MXL 2003",
+  "value": 4
+ },
+ {
+  "name": "KM 84",
+  "value": 5
+ },
+ {
+  "name": "U87",
+  "value": 6
+ },
+ {
+  "name": "NTV",
+  "value": 7
+ },
+ {
+  "name": "MD421",
+  "value": 8
+ },
+ {
+  "name": "SM57",
+  "value": 9
+ },
+ {
+  "name": "SM58",
+  "value": 10
+ }
+]

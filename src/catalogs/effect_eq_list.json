@@ -1,0 +1,197 @@
+[
+ {
+  "effect_group": "G_EQ",
+  "effect_name": "E_3BAND_EQ",
+  "effect_index": 1600,
+  "effect_param_num": 4,
+  "effect_param_list": [
+   {
+    "label": "G_EQ_LOW",
+    "default": 0,
+    "min": -12,
+    "max": 12,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_EQ_MID",
+    "default": 0,
+    "min": -12,
+    "max": 12,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_EQ_HIGH",
+    "default": 0,
+    "min": -12,
+    "max": 12,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_EQ_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 1.9,
+  "reference": ""
+ },
+ {
+  "effect_group": "G_EQ",
+  "effect_name": "E_5BAND_EQ",
+  "effect_index": 1601,
+  "effect_param_num": 6,
+  "effect_param_list": [
+   {
+    "label": "G_EQ_80HZ",
+    "default": 0,
+    "min": -12,
+    "max": 12,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_EQ_240HZ",
+    "default": 0,
+    "min": -12,
+    "max": 12,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_EQ_750HZ",
+    "default": 0,
+    "min": -12,
+    "max": 12,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_EQ_2_2KHZ",
+    "default": 0,
+    "min": -12,
+    "max": 12,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_EQ_6_6KHZ",
+    "default": 0,
+    "min": -12,
+    "max": 12,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_EQ_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 2.5,
+  "reference": "Mark iv Graphic EQ"
+ },
+ {
+  "effect_group": "G_EQ",
+  "effect_name": "E_7BAND_EQ",
+  "effect_index": 1602,
+  "effect_param_num": 8,
+  "effect_param_list": [
+   {
+    "label": "G_EQ_60HZ",
+    "default": 0,
+    "min": -12,
+    "max": 12,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_EQ_120HZ",
+    "default": 0,
+    "min": -12,
+    "max": 12,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_EQ_400HZ",
+    "default": 0,
+    "min": -12,
+    "max": 12,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_EQ_800HZ",
+    "default": 0,
+    "min": -12,
+    "max": 12,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_EQ_1_6KHZ",
+    "default": 0,
+    "min": -12,
+    "max": 12,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_EQ_3_2KHZ",
+    "default": 0,
+    "min": -12,
+    "max": 12,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_EQ_6_4KHZ",
+    "default": 0,
+    "min": -12,
+    "max": 12,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_EQ_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 3.2,
+  "reference": "Boss GEB7"
+ }
+]

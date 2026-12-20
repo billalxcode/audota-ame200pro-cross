@@ -1,0 +1,763 @@
+[
+ {
+  "effect_group": "G_OD",
+  "effect_name": "E_TREBLE_BOOST",
+  "effect_index": 1100,
+  "effect_param_num": 1,
+  "effect_param_list": [
+   {
+    "label": "G_OD_VOLUME",
+    "default": 9.5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 6,
+  "reference": "Treble Boost"
+ },
+ {
+  "effect_group": "G_OD",
+  "effect_name": "E_RC_DRIVE",
+  "effect_index": 1101,
+  "effect_param_num": 4,
+  "effect_param_list": [
+   {
+    "label": "G_OD_BASS",
+    "default": 3.5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_TREBLE",
+    "default": 5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_GAIN",
+    "default": 4,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_VOLUME",
+    "default": 7.8,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 6,
+  "reference": "RC"
+ },
+ {
+  "effect_group": "G_OD",
+  "effect_name": "E_AC_DRIVE",
+  "effect_index": 1102,
+  "effect_param_num": 4,
+  "effect_param_list": [
+   {
+    "label": "G_OD_BASS",
+    "default": 5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_TREBLE",
+    "default": 5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_GAIN",
+    "default": 4.5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_VOLUME",
+    "default": 7.8,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 6,
+  "reference": "Strymon sunset"
+ },
+ {
+  "effect_group": "G_OD",
+  "effect_name": "E_GREEN_DRIVE",
+  "effect_index": 1103,
+  "effect_param_num": 3,
+  "effect_param_list": [
+   {
+    "label": "G_OD_DRIVE",
+    "default": 2,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_TONE",
+    "default": 8,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_LEVEL",
+    "default": 8.9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 6,
+  "reference": "808"
+ },
+ {
+  "effect_group": "G_OD",
+  "effect_name": "E_DRIVE_ONE",
+  "effect_index": 1104,
+  "effect_param_num": 3,
+  "effect_param_list": [
+   {
+    "label": "G_OD_DRIVE",
+    "default": 3.5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_TONE",
+    "default": 8.5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_LEVEL",
+    "default": 9.3,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 6,
+  "reference": "OD1"
+ },
+ {
+  "effect_group": "G_OD",
+  "effect_name": "E_BB_DRIVE",
+  "effect_index": 1105,
+  "effect_param_num": 4,
+  "effect_param_list": [
+   {
+    "label": "G_OD_GAIN",
+    "default": 4,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_BASS",
+    "default": 5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_TREBLE",
+    "default": 5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_VOLUME",
+    "default": 9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 6,
+  "reference": "T Rex Moller Drive"
+ },
+ {
+  "effect_group": "G_OD",
+  "effect_name": "E_CLONE_DRIVE",
+  "effect_index": 1106,
+  "effect_param_num": 3,
+  "effect_param_list": [
+   {
+    "label": "G_OD_GAIN",
+    "default": 6,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_TREBLE",
+    "default": 8.5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_LEVEL",
+    "default": 7.8,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 6,
+  "reference": "Klon"
+ },
+ {
+  "effect_group": "G_OD",
+  "effect_name": "E_TUBE_DRIVE",
+  "effect_index": 1107,
+  "effect_param_num": 4,
+  "effect_param_list": [
+   {
+    "label": "G_OD_DRIVE",
+    "default": 5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_LOW",
+    "default": 5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_HIGH",
+    "default": 5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_VOLUME",
+    "default": 8.7,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 6,
+  "reference": "Tube Drive"
+ },
+ {
+  "effect_group": "G_OD",
+  "effect_name": "E_PI_FUZZ",
+  "effect_index": 1108,
+  "effect_param_num": 3,
+  "effect_param_list": [
+   {
+    "label": "G_OD_DRIVE",
+    "default": 3.9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_TONE",
+    "default": 8.8,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_GAIN",
+    "default": 9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 6,
+  "reference": "Big pi"
+ },
+ {
+  "effect_group": "G_OD",
+  "effect_name": "E_FACE_FUZZ",
+  "effect_index": 1109,
+  "effect_param_num": 2,
+  "effect_param_list": [
+   {
+    "label": "G_OD_GAIN",
+    "default": 3,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_VOLUME",
+    "default": 7,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 6,
+  "reference": "Fuzz Face"
+ },
+ {
+  "effect_group": "G_OD",
+  "effect_name": "E_MOUSE_DIST",
+  "effect_index": 1110,
+  "effect_param_num": 3,
+  "effect_param_list": [
+   {
+    "label": "G_OD_DRIVE",
+    "default": 3.2,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_TONE",
+    "default": 9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_VOLUME",
+    "default": 9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 6,
+  "reference": "Rat"
+ },
+ {
+  "effect_group": "G_OD",
+  "effect_name": "E_DIST_ONE",
+  "effect_index": 1111,
+  "effect_param_num": 3,
+  "effect_param_list": [
+   {
+    "label": "G_OD_DRIVE",
+    "default": 3.6,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_TONE",
+    "default": 6.7,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_VOLUME",
+    "default": 9.5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 6,
+  "reference": "DS1"
+ },
+ {
+  "effect_group": "G_OD",
+  "effect_name": "E_FULL_DRIVE",
+  "effect_index": 1112,
+  "effect_param_num": 3,
+  "effect_param_list": [
+   {
+    "label": "G_OD_DRIVE",
+    "default": 3.8,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_TONE",
+    "default": 10,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_VOLUME",
+    "default": 8.7,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 6,
+  "reference": "OCD"
+ },
+ {
+  "effect_group": "G_OD",
+  "effect_name": "E_LEGACY_DRIVE",
+  "effect_index": 1113,
+  "effect_param_num": 6,
+  "effect_param_list": [
+   {
+    "label": "G_OD_DRIVE",
+    "default": 4,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_BASS",
+    "default": 3.5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_MID",
+    "default": 5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_TREBLE",
+    "default": 5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_PRESENCE",
+    "default": 5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_VOLUME",
+    "default": 9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 6.4,
+  "reference": "Carvin® VLD1 Legacy Drive"
+ },
+ {
+  "effect_group": "G_OD",
+  "effect_name": "E_HM_TWO",
+  "effect_index": 1114,
+  "effect_param_num": 4,
+  "effect_param_list": [
+   {
+    "label": "G_OD_DISTORTION",
+    "default": 4,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_LOW",
+    "default": 5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_HIGH",
+    "default": 5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_VOLUME",
+    "default": 9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 6,
+  "reference": "BOSS HM-2"
+ },
+ {
+  "effect_group": "G_OD",
+  "effect_name": "E_INDUSTRIAL_FUZZ",
+  "effect_index": 1115,
+  "effect_param_num": 3,
+  "effect_param_list": [
+   {
+    "label": "G_OD_DRIVE",
+    "default": 9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_GATE",
+    "default": 1,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_VOLUME",
+    "default": 9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 6,
+  "reference": "Fuzz Factory"
+ },
+ {
+  "effect_group": "G_OD",
+  "effect_name": "E_AMPEG_SCRAMBLER",
+  "effect_index": 1116,
+  "effect_param_num": 4,
+  "effect_param_list": [
+   {
+    "label": "G_OD_DRIVE",
+    "default": 4,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_BLEND",
+    "default": 5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_TREBLE",
+    "default": 5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_VOLUME",
+    "default": 9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 6,
+  "reference": "BOSS HM-2"
+ },
+ {
+  "effect_group": "G_OD",
+  "effect_name": "E_OD250",
+  "effect_index": 1117,
+  "effect_param_num": 2,
+  "effect_param_list": [
+   {
+    "label": "G_OD_GAIN",
+    "default": 3,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_VOLUME",
+    "default": 9.3,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 6,
+  "reference": "DOD Overdrive/Preamp 250"
+ },
+ {
+  "effect_group": "G_OD",
+  "effect_name": "E_ZONE",
+  "effect_index": 1118,
+  "effect_param_num": 6,
+  "effect_param_list": [
+   {
+    "label": "G_OD_DISTORTION",
+    "default": 4,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_LOW",
+    "default": 0,
+    "min": -15,
+    "max": 15,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_OD_HIGH",
+    "default": 0,
+    "min": -15,
+    "max": 15,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_OD_MID",
+    "default": 0,
+    "min": -15,
+    "max": 15,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_OD_FREQ",
+    "default": 2000.0,
+    "min": 200,
+    "max": 5000.0,
+    "step": 1,
+    "unit": "Hz",
+    "type": "hz"
+   },
+   {
+    "label": "G_OD_LEVEL",
+    "default": 9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 6,
+  "reference": "BOSS Metal Zone"
+ },
+ {
+  "effect_group": "G_OD",
+  "effect_name": "E_CLASSIC_DIST",
+  "effect_index": 1119,
+  "effect_param_num": 3,
+  "effect_param_list": [
+   {
+    "label": "G_OD_DISTORTION",
+    "default": 5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_FILTER",
+    "default": 8.6,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_VOLUME",
+    "default": 9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 6,
+  "reference": "ProCo RAT"
+ },
+ {
+  "effect_group": "G_OD",
+  "effect_name": "E_MUFF_FUZZ",
+  "effect_index": 1120,
+  "effect_param_num": 3,
+  "effect_param_list": [
+   {
+    "label": "G_OD_SUSTAIN",
+    "default": 8,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_TONE",
+    "default": 9.6,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_VOLUME",
+    "default": 9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 6,
+  "reference": "Electro-Harmonix Big Muff Pi"
+ },
+ {
+  "effect_group": "G_OD",
+  "effect_name": "E_PLUS_DIST",
+  "effect_index": 1121,
+  "effect_param_num": 2,
+  "effect_param_list": [
+   {
+    "label": "G_OD_DISTORTION",
+    "default": 5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_OD_OUTPUT",
+    "default": 9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 6,
+  "reference": "MXR™ Distortion Plus"
+ }
+]

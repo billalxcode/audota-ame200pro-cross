@@ -1,0 +1,262 @@
+[
+ {
+  "effect_group": "G_REVERB",
+  "effect_name": "E_ROOM",
+  "effect_index": 1900,
+  "effect_param_num": 4,
+  "effect_param_list": [
+   {
+    "label": "G_REVERB_TIME",
+    "default": 4.6,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_REVERB_TONE",
+    "default": 7.8,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_REVERB_MIX",
+    "default": 3.5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_REVERB_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 6,
+  "effect_cpu_break_use": 12.6,
+  "reference": "Room Reverb"
+ },
+ {
+  "effect_group": "G_REVERB",
+  "effect_name": "E_HALL",
+  "effect_index": 1901,
+  "effect_param_num": 4,
+  "effect_param_list": [
+   {
+    "label": "G_REVERB_TIME",
+    "default": 3,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_REVERB_TONE",
+    "default": 7,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_REVERB_MIX",
+    "default": 2.2,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_REVERB_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 6,
+  "effect_cpu_break_use": 12.6,
+  "reference": "Hall Reverb"
+ },
+ {
+  "effect_group": "G_REVERB",
+  "effect_name": "E_PLATE",
+  "effect_index": 1902,
+  "effect_param_num": 4,
+  "effect_param_list": [
+   {
+    "label": "G_REVERB_TIME",
+    "default": 5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_REVERB_TONE",
+    "default": 8.6,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_REVERB_MIX",
+    "default": 2.9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_REVERB_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 6,
+  "effect_cpu_break_use": 12.6,
+  "reference": "Plate Reverb"
+ },
+ {
+  "effect_group": "G_REVERB",
+  "effect_name": "E_MOD_REVERB",
+  "effect_index": 1903,
+  "effect_param_num": 6,
+  "effect_param_list": [
+   {
+    "label": "G_REVERB_TIME",
+    "default": 7.8,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_REVERB_TONE",
+    "default": 5.7,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_REVERB_MOD_RATE",
+    "default": 3.9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_REVERB_MOD_DEPTH",
+    "default": 4.2,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_REVERB_MIX",
+    "default": 2.9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_REVERB_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 30,
+  "effect_cpu_break_use": 15.5,
+  "reference": "Modulated Reverb"
+ },
+ {
+  "effect_group": "G_REVERB",
+  "effect_name": "E_CHICKEN_REVERB",
+  "effect_index": 1904,
+  "effect_param_num": 4,
+  "effect_param_list": [
+   {
+    "label": "G_REVERB_DWELL",
+    "default": 6.2,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_REVERB_TONE",
+    "default": 7.4,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_REVERB_MIX",
+    "default": 2.9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_REVERB_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 15.5,
+  "reference": "Chicken Reverb"
+ },
+ {
+  "effect_group": "G_REVERB",
+  "effect_name": "E_CAVE",
+  "effect_index": 1905,
+  "effect_param_num": 4,
+  "effect_param_list": [
+   {
+    "label": "G_REVERB_TIME",
+    "default": 5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_REVERB_TONE",
+    "default": 7,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_REVERB_MIX",
+    "default": 2.2,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_REVERB_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 6,
+  "effect_cpu_break_use": 12.6,
+  "reference": "Cave Reverb"
+ }
+]

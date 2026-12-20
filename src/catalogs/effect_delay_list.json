@@ -1,0 +1,572 @@
+[
+ {
+  "effect_group": "G_DELAY",
+  "effect_name": "E_DIGITAL_DELAY",
+  "effect_index": 1800,
+  "effect_param_num": 6,
+  "effect_param_list": [
+   {
+    "label": "G_DELAY_TIME",
+    "default": 420,
+    "min": 20,
+    "max": 2000.0,
+    "step": 1,
+    "unit": "ms",
+    "type": "ms"
+   },
+   {
+    "label": "G_DELAY_FEEDBACK",
+    "default": 2.5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_DELAY_MIX",
+    "default": 2.7,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_DELAY_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_DELAY_BPM",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "type": "mode",
+    "enum": [
+     "Off",
+     "On"
+    ]
+   },
+   {
+    "label": "G_DELAY_BPM_DIV",
+    "default": 0,
+    "min": 0,
+    "max": 11,
+    "step": 1,
+    "type": "bpm",
+    "enum": [
+     "1/4",
+     "1/4D",
+     "1/4T",
+     "1/8",
+     "1/8D",
+     "1/8T",
+     "1/16",
+     "1/16D",
+     "1/16T",
+     "1/32",
+     "1/32D",
+     "1/32T"
+    ]
+   }
+  ],
+  "effect_cpu_while_use": 0.1,
+  "effect_cpu_break_use": 2.8,
+  "reference": "Digital Delay"
+ },
+ {
+  "effect_group": "G_DELAY",
+  "effect_name": "E_ANALOG_DELAY",
+  "effect_index": 1801,
+  "effect_param_num": 6,
+  "effect_param_list": [
+   {
+    "label": "G_DELAY_TIME",
+    "default": 385,
+    "min": 20,
+    "max": 2000.0,
+    "step": 1,
+    "unit": "ms",
+    "type": "ms"
+   },
+   {
+    "label": "G_DELAY_FEEDBACK",
+    "default": 2.9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_DELAY_MIX",
+    "default": 3,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_DELAY_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_DELAY_BPM",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "type": "mode",
+    "enum": [
+     "Off",
+     "On"
+    ]
+   },
+   {
+    "label": "G_DELAY_BPM_DIV",
+    "default": 0,
+    "min": 0,
+    "max": 11,
+    "step": 1,
+    "type": "bpm",
+    "enum": [
+     "1/4",
+     "1/4D",
+     "1/4T",
+     "1/8",
+     "1/8D",
+     "1/8T",
+     "1/16",
+     "1/16D",
+     "1/16T",
+     "1/32",
+     "1/32D",
+     "1/32T"
+    ]
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 3.1,
+  "reference": "Analog Delay"
+ },
+ {
+  "effect_group": "G_DELAY",
+  "effect_name": "E_MAN_DELAY",
+  "effect_index": 1802,
+  "effect_param_num": 9,
+  "effect_param_list": [
+   {
+    "label": "G_DELAY_TIME",
+    "default": 450,
+    "min": 20,
+    "max": 2000.0,
+    "step": 1,
+    "unit": "ms",
+    "type": "ms"
+   },
+   {
+    "label": "G_DELAY_DEEDBACK",
+    "default": 2.7,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_DELAY_TYPE",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "type": "type",
+    "enum": [
+     "L_CHRS",
+     "L_VIBR"
+    ]
+   },
+   {
+    "label": "G_DELAY_MOD_DEPTH",
+    "default": 6.8,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_DELAY_BLEND",
+    "default": 8.4,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_DELAY_MIX",
+    "default": 3.1,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_DELAY_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_DELAY_BPM",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "type": "mode",
+    "enum": [
+     "Off",
+     "On"
+    ]
+   },
+   {
+    "label": "G_DELAY_BPM_DIV",
+    "default": 0,
+    "min": 0,
+    "max": 11,
+    "step": 1,
+    "type": "bpm",
+    "enum": [
+     "1/4",
+     "1/4D",
+     "1/4T",
+     "1/8",
+     "1/8D",
+     "1/8T",
+     "1/16",
+     "1/16D",
+     "1/16T",
+     "1/32",
+     "1/32D",
+     "1/32T"
+    ]
+   }
+  ],
+  "effect_cpu_while_use": 0.3,
+  "effect_cpu_break_use": 4.8,
+  "reference": "Man Delay"
+ },
+ {
+  "effect_group": "G_DELAY",
+  "effect_name": "E_DM_DELAY",
+  "effect_index": 1803,
+  "effect_param_num": 6,
+  "effect_param_list": [
+   {
+    "label": "G_DELAY_REPEAT_RATE",
+    "default": 1.6,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_DELAY_ECHO",
+    "default": 3.9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_DELAY_INTENSITY",
+    "default": 5.4,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_DELAY_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_DELAY_BPM",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "type": "mode",
+    "enum": [
+     "Off",
+     "On"
+    ]
+   },
+   {
+    "label": "G_DELAY_BPM_DIV",
+    "default": 0,
+    "min": 0,
+    "max": 11,
+    "step": 1,
+    "type": "bpm",
+    "enum": [
+     "1/4",
+     "1/4D",
+     "1/4T",
+     "1/8",
+     "1/8D",
+     "1/8T",
+     "1/16",
+     "1/16D",
+     "1/16T",
+     "1/32",
+     "1/32D",
+     "1/32T"
+    ]
+   }
+  ],
+  "effect_cpu_while_use": 0.1,
+  "effect_cpu_break_use": 3,
+  "reference": "DM Delay"
+ },
+ {
+  "effect_group": "G_DELAY",
+  "effect_name": "E_REVERSE_DELAY",
+  "effect_index": 1804,
+  "effect_param_num": 6,
+  "effect_param_list": [
+   {
+    "label": "G_DELAY_TIME",
+    "default": 500,
+    "min": 20,
+    "max": 2000.0,
+    "step": 1,
+    "unit": "ms",
+    "type": "ms"
+   },
+   {
+    "label": "G_DELAY_FEEDBACK",
+    "default": 2.5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_DELAY_MIX",
+    "default": 2.7,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_DELAY_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_DELAY_BPM",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "type": "mode",
+    "enum": [
+     "Off",
+     "On"
+    ]
+   },
+   {
+    "label": "G_DELAY_BPM_DIV",
+    "default": 0,
+    "min": 0,
+    "max": 11,
+    "step": 1,
+    "type": "bpm",
+    "enum": [
+     "1/4",
+     "1/4D",
+     "1/4T",
+     "1/8",
+     "1/8D",
+     "1/8T",
+     "1/16",
+     "1/16D",
+     "1/16T",
+     "1/32",
+     "1/32D",
+     "1/32T"
+    ]
+   }
+  ],
+  "effect_cpu_while_use": 0.1,
+  "effect_cpu_break_use": 4.5,
+  "reference": "Reverse Delay"
+ },
+ {
+  "effect_group": "G_DELAY",
+  "effect_name": "E_PINGPONG_DELAY",
+  "effect_index": 1805,
+  "effect_param_num": 6,
+  "effect_param_list": [
+   {
+    "label": "G_DELAY_TIME",
+    "default": 500,
+    "min": 20,
+    "max": 2000.0,
+    "step": 1,
+    "unit": "ms",
+    "type": "ms"
+   },
+   {
+    "label": "G_DELAY_FEEDBACK",
+    "default": 2.5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_DELAY_MIX",
+    "default": 2.7,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_DELAY_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_DELAY_BPM",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "type": "mode",
+    "enum": [
+     "Off",
+     "On"
+    ]
+   },
+   {
+    "label": "G_DELAY_BPM_DIV",
+    "default": 0,
+    "min": 0,
+    "max": 11,
+    "step": 1,
+    "type": "bpm",
+    "enum": [
+     "1/4",
+     "1/4D",
+     "1/4T",
+     "1/8",
+     "1/8D",
+     "1/8T",
+     "1/16",
+     "1/16D",
+     "1/16T",
+     "1/32",
+     "1/32D",
+     "1/32T"
+    ]
+   }
+  ],
+  "effect_cpu_while_use": 0.1,
+  "effect_cpu_break_use": 4.8,
+  "reference": "PingPong Delay"
+ },
+ {
+  "effect_group": "G_DELAY",
+  "effect_name": "E_DYNAMIC_DELAY",
+  "effect_index": 1806,
+  "effect_param_num": 7,
+  "effect_param_list": [
+   {
+    "label": "G_DELAY_TIME",
+    "default": 500,
+    "min": 20,
+    "max": 2000.0,
+    "step": 1,
+    "unit": "ms",
+    "type": "ms"
+   },
+   {
+    "label": "G_DELAY_FEEDBACK",
+    "default": 2.5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_DELAY_MIX",
+    "default": 2.7,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_DELAY_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 3,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_DELAY_DYNAMIC",
+    "default": 5,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_DELAY_BPM",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "type": "mode",
+    "enum": [
+     "Off",
+     "On"
+    ]
+   },
+   {
+    "label": "G_DELAY_BPM_DIV",
+    "default": 0,
+    "min": 0,
+    "max": 11,
+    "step": 1,
+    "type": "bpm",
+    "enum": [
+     "1/4",
+     "1/4D",
+     "1/4T",
+     "1/8",
+     "1/8D",
+     "1/8T",
+     "1/16",
+     "1/16D",
+     "1/16T",
+     "1/32",
+     "1/32D",
+     "1/32T"
+    ]
+   }
+  ],
+  "effect_cpu_while_use": 0.1,
+  "effect_cpu_break_use": 3.9,
+  "reference": "PingPong Delay"
+ }
+]

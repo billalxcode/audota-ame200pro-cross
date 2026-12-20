@@ -1,0 +1,156 @@
+[
+ {
+  "effect_group": "G_COMP",
+  "effect_name": "E_DYNA_COMP",
+  "effect_index": 1200,
+  "effect_param_num": 2,
+  "effect_param_list": [
+   {
+    "label": "G_COMP_SENSITIVE",
+    "default": 9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_COMP_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 6,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 0.1,
+  "effect_cpu_break_use": 4,
+  "reference": "MXR Dyna comp"
+ },
+ {
+  "effect_group": "G_COMP",
+  "effect_name": "E_CS_COMP",
+  "effect_index": 1201,
+  "effect_param_num": 4,
+  "effect_param_list": [
+   {
+    "label": "G_COMP_ATTACK",
+    "default": 9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_COMP_SUSTAIN",
+    "default": 3.9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_COMP_TONE",
+    "default": 9.7,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_COMP_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 6,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 0.1,
+  "effect_cpu_break_use": 4,
+  "reference": "BOSS CS"
+ },
+ {
+  "effect_group": "G_COMP",
+  "effect_name": "E_SP_COMP",
+  "effect_index": 1202,
+  "effect_param_num": 2,
+  "effect_param_list": [
+   {
+    "label": "G_COMP_COMP",
+    "default": 9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_COMP_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 6,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 0.1,
+  "effect_cpu_break_use": 4,
+  "reference": "SP Comp"
+ },
+ {
+  "effect_group": "G_COMP",
+  "effect_name": "E_CALI_COMP",
+  "effect_index": 1203,
+  "effect_param_num": 6,
+  "effect_param_list": [
+   {
+    "label": "G_COMP_DRY",
+    "default": 3.3,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_COMP_OUT",
+    "default": 0,
+    "min": -60,
+    "max": 6,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_COMP_IN",
+    "default": 0,
+    "min": -60,
+    "max": 6,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   },
+   {
+    "label": "G_COMP_RATIO",
+    "default": 5,
+    "min": 1,
+    "max": 20,
+    "step": 0.1,
+    "unit": ":1",
+    "type": "ratio"
+   },
+   {
+    "label": "G_COMP_ATT_REL",
+    "default": 9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   },
+   {
+    "label": "G_COMP_HPF",
+    "default": 2.9,
+    "min": 0,
+    "max": 10,
+    "step": 0.1
+   }
+  ],
+  "effect_cpu_while_use": 0.1,
+  "effect_cpu_break_use": 4,
+  "reference": "Cali76"
+ }
+]

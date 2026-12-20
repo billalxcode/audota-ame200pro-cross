@@ -1,0 +1,22 @@
+[
+ {
+  "effect_group": "G_LEVEL",
+  "effect_name": "E_LEVEL",
+  "effect_index": 2000,
+  "effect_param_num": 1,
+  "effect_param_list": [
+   {
+    "label": "G_LEVEL_VOLUME",
+    "default": 0,
+    "min": -60,
+    "max": 0,
+    "step": 0.1,
+    "unit": "dB",
+    "type": "db"
+   }
+  ],
+  "effect_cpu_while_use": 0,
+  "effect_cpu_break_use": 0,
+  "reference": "Level Control"
+ }
+]

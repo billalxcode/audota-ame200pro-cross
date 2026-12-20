@@ -1,0 +1,394 @@
+//! Tauri commands exposed to the frontend.
+//!
+//! They are thin wrappers around the device worker; every command in the
+//! editor MVP is listed here. Writes are fire-and-forget except where the
+//! device sends a result event (e.g. preset import).
+
+use std::time::Duration;
+
+use ame_protocol::commands::{
+    CMD_ADD_NEW_EFFECT, CMD_CHANGE_AMP_MODE, CMD_CHANGE_CAB_MODE, CMD_CHANGE_EFFECT,
+    CMD_CHANGE_MIC, CMD_DELETE_EFFECT, CMD_GET_CURRENT_PRESET, CMD_GET_DEVICE_SETTING,
+    CMD_GET_DEVICE_VERSION_INFO, CMD_GET_PRESET_BY_INDEX, CMD_GET_PRESET_LIST_ENTRY,
+    CMD_IMPORT_PRESET, CMD_RENDER_IS_READY, CMD_SAVE_PRESET, CMD_SET_CURRENT_PRESET_INDEX,
+    CMD_SET_EFFECT_PARAM, CMD_SET_EFFECT_POSITION, CMD_SET_EFFECT_STATUS, CMD_SET_PRESET_BPM,
+    CMD_SET_PRESET_NAME, EVT_CURRENT_PRESET_DATA, EVT_DEVICE_SETTING, EVT_IMPORT_PRESET_RESULT,
+    EVT_PRESET_BY_INDEX, EVT_PRESET_NAME, EVT_VERSION_INFO,
+};
+use ame_protocol::preset::{
+    EFFECT_SIZE, MAX_PRESET_COUNT, PRESET_DATA_SIZE, PRESET_VERSION, Preset, name_to_bytes,
+    raw_from_bpm,
+};
+use ame_protocol::transport::Connection;
+use tauri::{AppHandle, State};
+use tauri_specta::Event;
+
+use crate::device::DeviceState;
+use crate::dto::{DeviceEvent, DeviceStatus, PresetDto};
+
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(5);
+const IMPORT_TIMEOUT: Duration = Duration::from_secs(10);
+
+#[tauri::command]
+pub fn device_connect(
+    app: AppHandle,
+    state: State<'_, DeviceState>,
+) -> Result<DeviceStatus, String> {
+    let mut conn = Connection::open().map_err(|err| err.to_string())?;
+    conn.send_function(CMD_RENDER_IS_READY, [0u8])
+        .map_err(|err| err.to_string())?;
+    std::thread::sleep(Duration::from_millis(200));
+
+    let handle = app.clone();
+    state.connect(conn, move |packet| {
+        let event = DeviceEvent {
+            function: packet.function,
+            data: packet.data,
+        };
+        let _ = event.emit(&handle);
+    })?;
+
+    match firmware_version(state.inner()) {
+        Ok(version) => Ok(DeviceStatus {
+            connected: true,
+            firmware_version: Some(version),
+        }),
+        Err(err) => {
+            state.disconnect();
+            Err(err)
+        }
+    }
+}
+
+#[tauri::command]
+pub fn device_disconnect(state: State<'_, DeviceState>) -> Result<(), String> {
+    state.disconnect();
+    Ok(())
+}
+
+#[tauri::command]
+pub fn device_status(state: State<'_, DeviceState>) -> DeviceStatus {
+    DeviceStatus {
+        connected: state.is_connected(),
+        firmware_version: None,
+    }
+}
+
+#[tauri::command]
+pub fn get_firmware_version(state: State<'_, DeviceState>) -> Result<String, String> {
+    firmware_version(state.inner())
+}
+
+fn firmware_version(state: &DeviceState) -> Result<String, String> {
+    let response = state
+        .send(
+            CMD_GET_DEVICE_VERSION_INFO,
+            vec![],
+            Some(EVT_VERSION_INFO),
+            REQUEST_TIMEOUT,
+        )?
+        .ok_or("missing device response")?;
+    Ok(ascii(&response.data))
+}
+
+#[tauri::command]
+pub fn get_current_preset(state: State<'_, DeviceState>) -> Result<PresetDto, String> {
+    let response = state
+        .send(
+            CMD_GET_CURRENT_PRESET,
+            vec![],
+            Some(EVT_CURRENT_PRESET_DATA),
+            REQUEST_TIMEOUT,
+        )?
+        .ok_or("missing device response")?;
+    let preset = Preset::parse(&response.data).map_err(|err| err.to_string())?;
+    Ok(PresetDto::from_preset(&preset))
+}
+
+#[tauri::command]
+pub fn get_preset(index: u8, state: State<'_, DeviceState>) -> Result<PresetDto, String> {
+    let response = state
+        .send(
+            CMD_GET_PRESET_BY_INDEX,
+            vec![index],
+            Some(EVT_PRESET_BY_INDEX),
+            REQUEST_TIMEOUT,
+        )?
+        .ok_or("missing device response")?;
+    if response.data.len() < 4 + PRESET_DATA_SIZE {
+        return Err(format!(
+            "unexpected preset response length {}",
+            response.data.len()
+        ));
+    }
+    let preset =
+        Preset::parse(&response.data[4..4 + PRESET_DATA_SIZE]).map_err(|err| err.to_string())?;
+    Ok(PresetDto::from_preset(&preset))
+}
+
+#[tauri::command]
+pub fn get_preset_names(state: State<'_, DeviceState>) -> Result<Vec<String>, String> {
+    let mut names = Vec::with_capacity(MAX_PRESET_COUNT);
+    for index in 0..MAX_PRESET_COUNT {
+        let response = state
+            .send(
+                CMD_GET_PRESET_LIST_ENTRY,
+                vec![index as u8],
+                Some(EVT_PRESET_NAME),
+                REQUEST_TIMEOUT,
+            )?
+            .ok_or("missing device response")?;
+        names.push(ascii(response.data.get(1..).unwrap_or_default()));
+    }
+    Ok(names)
+}
+
+#[tauri::command]
+pub fn get_device_setting(state: State<'_, DeviceState>) -> Result<Vec<u8>, String> {
+    let response = state
+        .send(
+            CMD_GET_DEVICE_SETTING,
+            vec![],
+            Some(EVT_DEVICE_SETTING),
+            REQUEST_TIMEOUT,
+        )?
+        .ok_or("missing device response")?;
+    Ok(response.data)
+}
+
+#[tauri::command]
+pub fn import_preset(
+    index: u8,
+    data: Vec<u8>,
+    state: State<'_, DeviceState>,
+) -> Result<(), String> {
+    if data.len() != PRESET_DATA_SIZE {
+        return Err(format!(
+            "invalid preset length {}, expected {PRESET_DATA_SIZE}",
+            data.len()
+        ));
+    }
+    let mut payload = vec![index, 0, 0, 0];
+    payload.extend_from_slice(&data);
+    let _ = state.send(
+        CMD_IMPORT_PRESET,
+        payload,
+        Some(EVT_IMPORT_PRESET_RESULT),
+        IMPORT_TIMEOUT,
+    )?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn set_effect_param(
+    effect: u8,
+    param: u8,
+    value: f32,
+    state: State<'_, DeviceState>,
+) -> Result<(), String> {
+    let mut payload = vec![effect, param, 0, 0];
+    payload.extend_from_slice(&value.to_le_bytes());
+    let _ = state.send(CMD_SET_EFFECT_PARAM, payload, None, REQUEST_TIMEOUT)?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn set_effect_status(
+    index: u8,
+    status: u8,
+    state: State<'_, DeviceState>,
+) -> Result<(), String> {
+    let _ = state.send(
+        CMD_SET_EFFECT_STATUS,
+        vec![index, status],
+        None,
+        REQUEST_TIMEOUT,
+    )?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn save_preset(index: u8, name: String, state: State<'_, DeviceState>) -> Result<(), String> {
+    let mut payload = vec![index];
+    payload.extend_from_slice(&name_to_bytes(&name));
+    let _ = state.send(CMD_SAVE_PRESET, payload, None, REQUEST_TIMEOUT)?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn set_preset_name(
+    index: u8,
+    name: String,
+    state: State<'_, DeviceState>,
+) -> Result<(), String> {
+    let mut payload = vec![index];
+    payload.extend_from_slice(&name_to_bytes(&name));
+    let _ = state.send(CMD_SET_PRESET_NAME, payload, None, REQUEST_TIMEOUT)?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn set_current_preset(index: u8, state: State<'_, DeviceState>) -> Result<(), String> {
+    let _ = state.send(
+        CMD_SET_CURRENT_PRESET_INDEX,
+        vec![index],
+        None,
+        REQUEST_TIMEOUT,
+    )?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn set_preset_bpm(bpm: f32, state: State<'_, DeviceState>) -> Result<(), String> {
+    let _ = state.send(
+        CMD_SET_PRESET_BPM,
+        raw_from_bpm(bpm).to_le_bytes().to_vec(),
+        None,
+        REQUEST_TIMEOUT,
+    )?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn add_effect(effect: Vec<u8>, state: State<'_, DeviceState>) -> Result<(), String> {
+    validate_effect(&effect)?;
+    let _ = state.send(CMD_ADD_NEW_EFFECT, effect, None, REQUEST_TIMEOUT)?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn delete_effect(index: u8, state: State<'_, DeviceState>) -> Result<(), String> {
+    let _ = state.send(CMD_DELETE_EFFECT, vec![index], None, REQUEST_TIMEOUT)?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn move_effect(from: u8, to: u8, state: State<'_, DeviceState>) -> Result<(), String> {
+    let _ = state.send(
+        CMD_SET_EFFECT_POSITION,
+        vec![from, to],
+        None,
+        REQUEST_TIMEOUT,
+    )?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn change_effect(
+    index: u8,
+    effect_index: u16,
+    effect: Vec<u8>,
+    state: State<'_, DeviceState>,
+) -> Result<(), String> {
+    validate_effect(&effect)?;
+    let mut payload = vec![index, 0];
+    payload.extend_from_slice(&effect_index.to_le_bytes());
+    payload.extend_from_slice(&effect);
+    let _ = state.send(CMD_CHANGE_EFFECT, payload, None, REQUEST_TIMEOUT)?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn change_amp_mode(
+    index: u8,
+    effect: Vec<u8>,
+    state: State<'_, DeviceState>,
+) -> Result<(), String> {
+    validate_effect(&effect)?;
+    let mut payload = vec![index, 0, 0, 0];
+    payload.extend_from_slice(&effect);
+    let _ = state.send(CMD_CHANGE_AMP_MODE, payload, None, REQUEST_TIMEOUT)?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn change_cab_mode(
+    index: u8,
+    param: u8,
+    value: f32,
+    state: State<'_, DeviceState>,
+) -> Result<(), String> {
+    let mut payload = vec![index, param, 0, 0];
+    payload.extend_from_slice(&value.to_le_bytes());
+    let _ = state.send(CMD_CHANGE_CAB_MODE, payload, None, REQUEST_TIMEOUT)?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn change_mic(
+    index: u8,
+    param: u8,
+    value: f32,
+    state: State<'_, DeviceState>,
+) -> Result<(), String> {
+    let mut payload = vec![index, param, 0, 0];
+    payload.extend_from_slice(&value.to_le_bytes());
+    let _ = state.send(CMD_CHANGE_MIC, payload, None, REQUEST_TIMEOUT)?;
+    Ok(())
+}
+
+fn validate_effect(effect: &[u8]) -> Result<(), String> {
+    if effect.len() != EFFECT_SIZE {
+        return Err(format!(
+            "invalid effect length {}, expected {EFFECT_SIZE}",
+            effect.len()
+        ));
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub fn export_preset_to_file(
+    index: u8,
+    path: String,
+    state: State<'_, DeviceState>,
+) -> Result<(), String> {
+    let response = state
+        .send(
+            CMD_GET_PRESET_BY_INDEX,
+            vec![index],
+            Some(EVT_PRESET_BY_INDEX),
+            REQUEST_TIMEOUT,
+        )?
+        .ok_or("missing device response")?;
+    if response.data.len() < 4 + PRESET_DATA_SIZE {
+        return Err(format!(
+            "unexpected preset response length {}",
+            response.data.len()
+        ));
+    }
+    let mut file = response.data[4..4 + PRESET_DATA_SIZE].to_vec();
+    file.extend_from_slice(&PRESET_VERSION.to_le_bytes());
+    std::fs::write(&path, file).map_err(|err| err.to_string())
+}
+
+#[tauri::command]
+pub fn import_preset_from_file(
+    index: u8,
+    path: String,
+    state: State<'_, DeviceState>,
+) -> Result<(), String> {
+    let buffer = std::fs::read(&path).map_err(|err| err.to_string())?;
+    let (mut preset, version) = Preset::parse_file(&buffer).map_err(|err| err.to_string())?;
+    if version == 0 {
+        preset.migrate_old();
+    }
+    let mut payload = vec![index, 0, 0, 0];
+    payload.extend_from_slice(&preset.to_bytes());
+    let _ = state.send(
+        CMD_IMPORT_PRESET,
+        payload,
+        Some(EVT_IMPORT_PRESET_RESULT),
+        IMPORT_TIMEOUT,
+    )?;
+    Ok(())
+}
+
+/// Decodes a NUL-terminated ASCII payload.
+fn ascii(bytes: &[u8]) -> String {
+    let end = bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len());
+    bytes[..end]
+        .iter()
+        .map(|&b| if b.is_ascii() { b as char } else { '.' })
+        .collect()
+}

@@ -12,9 +12,11 @@
   "app": {
     "windows": [
       {
-        "title": "ame200pro-cross",
-        "width": 800,
-        "height": 600
+        "title": "AME200 Pro Cross",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 900,
+        "minHeight": 600
       }
     ],
     "security": {
