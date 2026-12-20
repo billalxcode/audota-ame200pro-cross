@@ -166,7 +166,6 @@ export function PresetEditor() {
               key={chainIndex}
               chainIndex={chainIndex}
               effect={effect}
-              effectCount={preset.effects.length}
               onReplace={(index) =>
                 setDialog({ kind: "replace", chainIndex: index })
               }

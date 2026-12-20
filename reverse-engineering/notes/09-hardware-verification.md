@@ -69,9 +69,10 @@ Semua temuan di bawah adalah observasi langsung, bukan inferensi statis.
 ## Uji tulis lanjutan dan observasi keadaan perangkat
 
 - `0x07` (set-effect-position) dengan payload `[from, to]` seperti vendor diuji
-  lewat `raw 07 00 01` pada preset aktif: efek di indeks `from` **hilang** dari
-  rantai (efek lain bergeser), bukan berpindah posisi. Belum diulang; semantik
-  firmware harus dipastikan sebelum dipakai dari UI.
+  lewat `raw 07 00 01` dan `raw 07 04 00` pada preset aktif: rantai bergeser dan
+  efek di indeks `from` **hilang** (slot terakhir terisi duplikat atau kosong),
+  bukan berpindah posisi. Tombol reorder di UI dinonaktifkan sampai semantik
+  firmware dipastikan.
 - Saat perangkat sedang aktif/sibuk, satu bacaan bisa mengembalikan data tak
   konsisten (mis. `0x82` berisi potongan data preset, `0x83`/`0x81` kosong atau
   biner). Bacaan sejenis setelahnya kembali normal. Aplikasi perlu retry dan

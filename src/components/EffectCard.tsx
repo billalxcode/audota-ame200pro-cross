@@ -28,16 +28,10 @@ const CAB_ID = FX_INDEX_CAB;
 interface EffectCardProps {
   chainIndex: number;
   effect: EffectDto;
-  effectCount: number;
   onReplace: (chainIndex: number) => void;
 }
 
-export function EffectCard({
-  chainIndex,
-  effect,
-  effectCount,
-  onReplace,
-}: EffectCardProps) {
+export function EffectCard({ chainIndex, effect, onReplace }: EffectCardProps) {
   const toggleEffect = useDeviceStore((state) => state.toggleEffect);
   const removeEffect = useDeviceStore((state) => state.removeEffect);
   const moveEffect = useDeviceStore((state) => state.moveEffect);
@@ -70,15 +64,15 @@ export function EffectCard({
         </button>
         <div className="ml-auto flex items-center gap-1">
           <IconButton
-            label="Move up"
-            disabled={chainIndex === 0}
+            label="Move up - disabled: device firmware mishandles reordering (0x07)"
+            disabled
             onClick={() => void moveEffect(chainIndex, chainIndex - 1)}
           >
             ↑
           </IconButton>
           <IconButton
-            label="Move down"
-            disabled={chainIndex === effectCount - 1}
+            label="Move down - disabled: device firmware mishandles reordering (0x07)"
+            disabled
             onClick={() => void moveEffect(chainIndex, chainIndex + 1)}
           >
             ↓
