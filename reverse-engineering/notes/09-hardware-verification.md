@@ -83,3 +83,31 @@ Semua temuan di bawah adalah observasi langsung, bukan inferensi statis.
   parameter efek yang dipakai) tidak berubah; makna 4 byte itu belum diketahui.
 - Indeks preset aktif pada setting sempat berbeda dari preset yang dimuat
   (32 vs "6505 Lead") ketika perangkat sibuk; belum dipastikan penyebabnya.
+
+## Audit perintah: aplikasi asli vs implementasi kita
+
+Dibandingkan byte-per-byte dengan `out/main/index.js` dan slice renderer:
+
+- **Semua payload perintah identik** dengan vendor: `0x01` `[index, name28]`,
+  `0x02` `[index]`, `0x07` `[from, to]`, `0x08` `[fx, param, 0, 0, f32]`,
+  `0x2F` `[index, name28]`, `0x3B` `[index, 0, 0, 0, preset852]`,
+  `0x43` `[0/1]`, `0x44` `[0]`, `0x0A` `[index, 0, 0, 0, effect68]`,
+  `0x0B`/`0x0C` `[index, param, 0, 0, f32]`.
+  Jadi `0x07` yang merusak rantai bukan karena payload kita salah.
+- Perbedaan perilaku host (bukan isi perintah):
+  - Vendor **tanpa timeout**: `createReadPromise(event)` menunggu sampai event
+    yang tepat tiba; saat perangkat sibuk UI hanya menampilkan loader dari
+    event 67. Implementasi awal kita memakai timeout 3-5 dtk.
+  - Vendor memasang listener **per request** (`once`), sehingga respons yang
+    telat tidak pernah dipakai untuk request berikutnya. Implementasi awal kita
+    bisa mengonsumsi paket pending lama untuk request baru - **bug ini sudah
+    diperbaiki** di `ame-protocol`/`transport.rs`.
+  - Vendor memberi jeda **100 ms per preset** dan **200 ms per frame IR/ADT**
+    pada pembacaan bulk. Probe sekarang memakai jeda yang sama secara default
+    (`AME_PROBE_FAST=1` untuk mematikannya).
+  - Vendor mengirim `0x44` sekali saat renderer siap; probe mengirimnya setiap
+    koneksi dibuka.
+- Kesimpulan: ketidakstabilan pembacaan paling mungkin diperparah oleh
+  timeout + korelasi respons kita yang keliru, ditambah pacing yang terlalu
+  cepat. Apakah isi flash benar-benar berubah masih belum bisa disimpulkan
+  selama perangkat tidak stabil; perlu power cycle lalu bandingkan backup.

@@ -128,6 +128,8 @@ fn run() -> Result<(), Box<dyn Error>> {
             let mut preset_list = Vec::with_capacity(MAX_PRESET_COUNT);
             for index in 0..MAX_PRESET_COUNT {
                 preset_list.push(read_preset_bytes(&mut conn, index as u8)?);
+                // The vendor app waits 100 ms between preset reads.
+                settle_delay(100);
                 if index % 20 == 19 {
                     eprintln!("  {}/{MAX_PRESET_COUNT}", index + 1);
                 }
@@ -468,8 +470,8 @@ fn read_ir_adt(
             EVT_IR_ADT_DATA,
             TIMEOUT,
         )?;
-        // Small pause between frames, like the vendor app (which uses 200 ms).
-        thread::sleep(Duration::from_millis(5));
+        // The vendor app waits 200 ms between IR/ADT frames.
+        settle_delay(200);
         if offset == 0 {
             name = ascii(&response.data[1..]);
         } else {
@@ -525,6 +527,13 @@ fn presets_match(expected: &Preset, actual: &Preset) -> bool {
                         .zip(&right.params)
                         .all(|(a, b)| (a - b).abs() < 1e-6)
             })
+}
+
+/// Vendor-like pacing for bulk reads; `AME_PROBE_FAST=1` disables it.
+fn settle_delay(millis: u64) {
+    if std::env::var_os("AME_PROBE_FAST").is_none() {
+        thread::sleep(Duration::from_millis(millis));
+    }
 }
 
 fn bytes_to_f32(data: &[u8]) -> Vec<f32> {

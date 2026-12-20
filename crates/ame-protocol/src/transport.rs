@@ -99,7 +99,8 @@ impl Connection {
     }
 
     /// Sends a request and waits for a response with the expected function
-    /// code. Unrelated packets are kept for later [`Self::next_event`] calls.
+    /// code. Unrelated packets are kept for later [`Self::next_event`] calls;
+    /// they are never used to satisfy a newer request.
     pub fn request(
         &mut self,
         function: u8,
@@ -107,10 +108,6 @@ impl Connection {
         expected: u8,
         timeout: Duration,
     ) -> Result<Packet> {
-        let pending_pos = self.pending.iter().position(|p| p.function == expected);
-        if let Some(pos) = pending_pos {
-            return Ok(self.pending.remove(pos).expect("position just found"));
-        }
         self.send_function(function, data)?;
         let deadline = Instant::now() + timeout;
         loop {
