@@ -11,12 +11,20 @@ import { useDeviceStore } from "../store/device";
 import { Knob } from "./Knob";
 
 interface PedalStyle {
+  /** Main name printed on the pedal face. */
+  label: string;
+  /** Small secondary line (model/brand). */
+  subLabel?: string;
   body: string;
   text: string;
   accent: string;
+  /** LED colour when powered. */
+  led?: string;
   bossTreadle?: boolean;
   round?: boolean;
   wide?: boolean;
+  /** Use a block face font instead of script. */
+  blockFont?: boolean;
 }
 
 /** Enclosure styling by model (colours/shapes evoke the real pedals). */
@@ -24,150 +32,232 @@ function pedalStyle(effectIndex: number): PedalStyle {
   switch (effectIndex) {
     case 1100: // Treble Boost: gold Rangemaster-style box
       return {
-        body: "linear-gradient(180deg,#c29a3f,#96722a)",
-        text: "#201806",
-        accent: "#201806",
+        label: "Treble Boost",
+        subLabel: "RANGEMASTER",
+        body: "linear-gradient(180deg,#d4aa42,#a67c28)",
+        text: "#1f1606",
+        accent: "#1f1606",
+        led: "#facc15",
+        blockFont: true,
       };
     case 1101: // Xotic RC Booster: deep red mini
       return {
+        label: "RC Booster",
+        subLabel: "XOTIC",
         body: "linear-gradient(180deg,#8e1f2f,#5f1220)",
         text: "#f5e9e9",
         accent: "#d8b4b4",
+        led: "#f87171",
       };
-    case 1102: // Strymon Sunset: wide cream unit
+    case 1102: // Strymon Sunset: wide cream dual drive
       return {
-        body: "linear-gradient(180deg,#e8e2d4,#cfc6b0)",
-        text: "#26221a",
+        label: "Sunset",
+        subLabel: "STRYMON",
+        body: "linear-gradient(180deg,#ece6d6,#d4c9ad)",
+        text: "#2a251c",
         accent: "#8a7a5c",
+        led: "#fbbf24",
         wide: true,
+        blockFont: true,
       };
     case 1103: // Ibanez TS808: tube-screamer green
       return {
-        body: "linear-gradient(180deg,#1e9e4a,#147a38)",
-        text: "#ffffff",
-        accent: "#ffffff",
+        label: "Tube Screamer",
+        subLabel: "Ibanez TS808",
+        body: "linear-gradient(180deg,#2f9e57,#1a7a3e)",
+        text: "#f3fff6",
+        accent: "#d7f5e2",
+        led: "#4ade80",
       };
     case 1104: // Boss OD-1: yellow compact
       return {
+        label: "Over Drive",
+        subLabel: "OD-1",
         body: "linear-gradient(180deg,#f2c230,#d9a50f)",
-        text: "#1c1c1c",
-        accent: "#1c1c1c",
+        text: "#1a1a1a",
+        accent: "#1a1a1a",
+        led: "#ef4444",
         bossTreadle: true,
+        blockFont: true,
       };
     case 1105: // T-Rex Moller Drive: dark blue-black
       return {
+        label: "Møller",
+        subLabel: "T-REX",
         body: "linear-gradient(180deg,#232a3a,#12161f)",
         text: "#dbe4f5",
         accent: "#7ea4d8",
+        led: "#60a5fa",
       };
     case 1106: // Klon Centaur Gold: gold enclosure
       return {
-        body: "linear-gradient(180deg,#e3c46a,#b8933a)",
+        label: "Centaur",
+        subLabel: "KLON",
+        body: "linear-gradient(180deg,#e8cc72,#bf9540)",
         text: "#2a1e05",
         accent: "#2a1e05",
+        led: "#ef4444",
       };
-    case 1107: // B.K. Butler Tube Drive: black with cream face
+    case 1107: // B.K. Butler Tube Drive: black/cream
       return {
+        label: "Tube Driver",
+        subLabel: "B.K. BUTLER",
         body: "linear-gradient(180deg,#2a2a2a,#131313)",
         text: "#ece5d3",
         accent: "#c9a45c",
+        led: "#f97316",
+        blockFont: true,
       };
     case 1108: // EHX Big Muff Pi V7: wide black/silver box
       return {
+        label: "Big Muff π",
+        subLabel: "ELECTRO-HARMONIX NYC",
         body: "linear-gradient(180deg,#3a3a3a,#171717)",
         text: "#e8e8e8",
-        accent: "#cfcfcf",
+        accent: "#d4d4d4",
+        led: "#ef4444",
         wide: true,
       };
     case 1109: // Dunlop Fuzz Face: round red pedal
       return {
-        body: "radial-gradient(circle at 35% 30%,#e04848,#b91c1c 70%)",
-        text: "#ffffff",
-        accent: "#ffffff",
+        label: "Fuzz Face",
+        subLabel: "DUNLOP",
+        body: "radial-gradient(circle at 35% 30%,#e85a5a,#b91c1c 70%)",
+        text: "#fff7f7",
+        accent: "#fff7f7",
+        led: "#fca5a5",
         round: true,
       };
     case 1110: // ProCo Rat Big Box: wide black box
       return {
+        label: "RAT",
+        subLabel: "PRO CO · BIG BOX",
         body: "linear-gradient(180deg,#262626,#0f0f0f)",
         text: "#f0f0f0",
         accent: "#f0f0f0",
+        led: "#ef4444",
         wide: true,
+        blockFont: true,
       };
     case 1111: // Boss DS-1: orange compact
       return {
-        body: "linear-gradient(180deg,#e86a17,#c2510a)",
-        text: "#ffffff",
-        accent: "#ffffff",
+        label: "Distortion",
+        subLabel: "DS-1",
+        body: "linear-gradient(180deg,#f06a1a,#c24f0a)",
+        text: "#1a1a1a",
+        accent: "#1a1a1a",
+        led: "#ef4444",
         bossTreadle: true,
+        blockFont: true,
       };
     case 1112: // Fulltone Fulldrive2: red with cream lettering
       return {
-        body: "linear-gradient(180deg,#c2202c,#8f1420)",
+        label: "Full-Drive 2",
+        subLabel: "FULLTONE",
+        body: "linear-gradient(180deg,#c92530,#8f1420)",
         text: "#f7ead9",
         accent: "#f7ead9",
+        led: "#86efac",
       };
-    case 1113: // Carvin VLD1 Legacy Drive: black
+    case 1113: // Carvin VLD1 Legacy Drive: black/gold
       return {
+        label: "Legacy Drive",
+        subLabel: "CARVIN VLD1",
         body: "linear-gradient(180deg,#232323,#101010)",
         text: "#e8e4da",
-        accent: "#b08d4f",
+        accent: "#c9a45c",
+        led: "#fbbf24",
+        blockFont: true,
       };
-    case 1114: // Boss HM-2: orange/black heavy-metal compact
+    case 1114: // Boss HM-2: black/orange heavy-metal compact
       return {
-        body: "linear-gradient(180deg,#e86a17,#b34d08)",
-        text: "#ffffff",
-        accent: "#ffffff",
+        label: "Heavy Metal",
+        subLabel: "HM-2",
+        body: "linear-gradient(180deg,#1f1f1f,#0f0f0f)",
+        text: "#f59a4a",
+        accent: "#f59a4a",
+        led: "#ef4444",
         bossTreadle: true,
+        blockFont: true,
       };
     case 1115: // ZVEX Fuzz Factory: hand-painted cream/red
       return {
+        label: "Fuzz Factory",
+        subLabel: "Z.VEX",
         body: "linear-gradient(180deg,#efe3c8,#d9c69c)",
         text: "#7a1f1f",
         accent: "#7a1f1f",
+        led: "#ef4444",
       };
     case 1116: // Ampeg Scrambler: Ampeg blue
       return {
+        label: "Scrambler",
+        subLabel: "AMPEG",
         body: "linear-gradient(180deg,#2b5d8a,#1b3d5c)",
         text: "#eaf2fa",
         accent: "#9fc7e8",
+        led: "#93c5fd",
+        blockFont: true,
       };
-    case 1117: // DOD Overdrive Preamp 250: yellow
+    case 1117: // DOD Overdrive Preamp 250: yellow/grey
       return {
-        body: "linear-gradient(180deg,#eec93a,#caa217)",
-        text: "#201a05",
-        accent: "#201a05",
+        label: "Overdrive 250",
+        subLabel: "DOD",
+        body: "linear-gradient(180deg,#f0cf3a,#caa217)",
+        text: "#2a2408",
+        accent: "#2a2408",
+        led: "#ef4444",
+        blockFont: true,
       };
-    case 1118: // Boss MT-2 Metal Zone: black/orange compact
+    case 1118: // Boss MT-2 Metal Zone: black compact
       return {
+        label: "Metal Zone",
+        subLabel: "MT-2",
         body: "linear-gradient(180deg,#2e2e33,#141417)",
         text: "#f0f0f0",
         accent: "#ff7a26",
+        led: "#ef4444",
         bossTreadle: true,
+        blockFont: true,
+        wide: true,
       };
     case 1119: // ProCo Rat: black box
       return {
+        label: "RAT",
+        subLabel: "PRO CO",
         body: "linear-gradient(180deg,#262626,#0f0f0f)",
         text: "#f0f0f0",
         accent: "#f0f0f0",
+        led: "#ef4444",
+        blockFont: true,
       };
     case 1120: // EHX Big Muff Pi: wide black/silver box
       return {
+        label: "Big Muff π",
+        subLabel: "ELECTRO-HARMONIX",
         body: "linear-gradient(180deg,#3a3a3a,#171717)",
         text: "#e8e8e8",
-        accent: "#cfcfcf",
+        accent: "#d4d4d4",
+        led: "#ef4444",
         wide: true,
       };
-    case 1121: // MXR Distortion Plus: yellow box
+    case 1121: // MXR Distortion+: yellow box
       return {
-        body: "linear-gradient(180deg,#eec93a,#c8a410)",
-        text: "#201a05",
-        accent: "#201a05",
+        label: "Distortion +",
+        subLabel: "MXR",
+        body: "linear-gradient(180deg,#f0cf3a,#c8a410)",
+        text: "#2a2408",
+        accent: "#2a2408",
+        led: "#ef4444",
+        blockFont: true,
       };
     default:
       return {
+        label: "Overdrive",
         body: "linear-gradient(180deg,#2b2b2b,#171717)",
         text: "#e5e5e5",
         accent: "#d4d4d4",
+        led: "#ef4444",
       };
   }
 }
@@ -290,28 +380,43 @@ export function OverdriveFaceplate({
     </div>
   );
 
+  const ledColor = style.led ?? "#ef4444";
   const brand = (
-    <div className="flex items-start justify-between gap-2">
-      <span
-        className="truncate text-lg italic leading-tight"
-        style={{
-          fontFamily:
-            "'Segoe Script','Brush Script MT','Apple Chancery',cursive",
-          textShadow: "0 1px 3px rgba(0,0,0,0.45)",
-        }}
-      >
-        {tone?.basedOn ?? tone?.name ?? "Overdrive"}
-      </span>
-      <span className="flex flex-col items-center gap-0.5">
+    <div className={style.round ? "flex w-full flex-col items-center gap-1" : "flex items-start justify-between gap-2"}>
+      <div className={style.round ? "text-center" : "min-w-0"}>
+        {style.subLabel ? (
+          <div
+            className="text-[9px] font-bold uppercase tracking-[0.25em] opacity-80"
+            style={{ color: style.text }}
+          >
+            {style.subLabel}
+          </div>
+        ) : null}
+        <div
+          className={"truncate leading-tight " + (style.blockFont ? "text-lg font-black uppercase tracking-wide" : "text-xl italic")}
+          style={{
+            fontFamily: style.blockFont
+              ? "'Arial Black','Franklin Gothic Medium','Impact',sans-serif"
+              : "'Segoe Script','Brush Script MT','Apple Chancery',cursive",
+            textShadow: "0 1px 3px rgba(0,0,0,0.45)",
+            color: style.text,
+          }}
+        >
+          {style.label}
+        </div>
+      </div>
+      <div className={"flex flex-col items-center gap-0.5 " + (style.round ? "mt-1" : "shrink-0")}>
         <span
           className="h-2.5 w-2.5 rounded-full border border-black/60"
           style={{
-            background: powered ? "#ef4444" : "#3f3f46",
-            boxShadow: powered ? "0 0 8px rgba(239,68,68,0.9)" : "none",
+            background: powered ? ledColor : "#3f3f46",
+            boxShadow: powered ? `0 0 8px ${ledColor}` : "none",
           }}
         />
-        <span className="text-[8px] font-semibold tracking-wider">CHECK</span>
-      </span>
+        <span className="text-[8px] font-semibold tracking-wider" style={{ color: style.text }}>
+          {style.bossTreadle ? "CHECK" : "ON"}
+        </span>
+      </div>
     </div>
   );
 
