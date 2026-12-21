@@ -9,6 +9,8 @@ import {
   FX_INDEX_CAB,
   MIC_DENOM,
   MIC_TYPES,
+  ampToneSetting,
+  cabToneSetting,
   effectDef,
   paramLabel,
   paramToUi,
@@ -175,10 +177,20 @@ export function AmpFaceplate({ chainIndex, effect }: AmpFaceplateProps) {
   const amp = AMP_TYPES[ampIndex];
   const palette = ampPalette(amp?.name ?? "");
   const powered = effect.status === 1;
+  const ampManual = ampToneSetting(ampIndex);
 
   const cabParamIndex = isAmpCab ? 7 : 0;
   const micParamIndex = isAmpCab ? 13 : 6;
   const cabIndex = Math.round((effect.params[cabParamIndex] ?? 0) * CAB_DENOM);
+  const cabManual = cabToneSetting(cabIndex);
+  const cabLabel =
+    cabManual?.basedOn ??
+    (cabIndex < CAB_TYPES.length
+      ? CAB_TYPES[cabIndex].name
+      : `IR ${cabIndex - CAB_TYPES.length + 1}`);
+  const logoText = ampManual?.basedOn ?? logoName(amp?.name ?? "Bypass");
+  const logoSizeClass =
+    logoText.length > 22 ? "text-2xl" : logoText.length > 12 ? "text-3xl" : "text-4xl";
   const micIndex = Math.max(
     0,
     Math.min(MIC_DENOM, Math.round((effect.params[micParamIndex] ?? 0) * MIC_DENOM)),
@@ -283,6 +295,15 @@ export function AmpFaceplate({ chainIndex, effect }: AmpFaceplateProps) {
         </span>
       </div>
 
+      {(hasAmp && ampManual) || (!hasAmp && cabManual) ? (
+        <p
+          className="truncate border-b border-neutral-800 bg-neutral-950/40 px-3 py-1 text-[11px] italic text-neutral-500"
+          title={(hasAmp && ampManual ? ampManual : cabManual)?.description}
+        >
+          {(hasAmp && ampManual ? ampManual : cabManual)?.description}
+        </p>
+      ) : null}
+
       {hasAmp ? (
         <div style={{ background: palette.tolex }} className="p-3">
           {/* Grille cloth with the script logo */}
@@ -294,7 +315,7 @@ export function AmpFaceplate({ chainIndex, effect }: AmpFaceplateProps) {
             }}
           >
             <span
-              className="text-4xl italic"
+              className={`${logoSizeClass} italic`}
               style={{
                 fontFamily:
                   "'Segoe Script','Brush Script MT','Apple Chancery',cursive",
@@ -302,7 +323,7 @@ export function AmpFaceplate({ chainIndex, effect }: AmpFaceplateProps) {
                 textShadow: "0 2px 6px rgba(0,0,0,0.8)",
               }}
             >
-              {logoName(amp?.name ?? "Bypass")}
+              {logoText}
             </span>
           </div>
 
@@ -418,9 +439,7 @@ export function AmpFaceplate({ chainIndex, effect }: AmpFaceplateProps) {
                 textShadow: "0 2px 6px rgba(0,0,0,0.8)",
               }}
             >
-              {cabIndex < CAB_TYPES.length
-                ? CAB_TYPES[cabIndex].name
-                : `IR ${cabIndex - CAB_TYPES.length + 1}`}
+              {cabLabel}
             </span>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-5">

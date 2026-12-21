@@ -13,6 +13,7 @@ import {
   MIC_TYPES,
   effectDef,
   effectName,
+  effectToneSetting,
   paramLabel,
   paramToUi,
   uiToParam,
@@ -46,6 +47,7 @@ export function EffectCard({
 
   const def = effectDef(effect.effectIndex);
   const params = def?.effect_param_list ?? [];
+  const toneSetting = effectToneSetting(effect.effectIndex);
   const isAmpFamily =
     effect.effectIndex === AMP_ID ||
     effect.effectIndex === AMP_CAB_ID ||
@@ -109,6 +111,15 @@ export function EffectCard({
           </IconButton>
         </div>
       </header>
+
+      {toneSetting ? (
+        <p
+          className="truncate px-3 pt-2 text-[11px] italic text-neutral-500"
+          title={toneSetting.description}
+        >
+          {toneSetting.description}
+        </p>
+      ) : null}
 
       <div className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 lg:grid-cols-3">
         {effect.params.map((normalized, paramIndex) => {

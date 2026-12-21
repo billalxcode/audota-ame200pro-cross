@@ -101,3 +101,11 @@ Ini model perkiraan di UI; angka sebenarnya datang dari cmd `0x33` (event 51).
 `*_EFFECT_NAME_EN/ZH`, `*_I18_*`, `label`, `msg`, `zh`, `en`), `MIC_TYPE`,
 `CAB_TYPE`, `AMP_TYPE_LIST`, `effect_*_list`, `group_list`, enum mode
 (`FILTER_MODE_ENUM`, `FX_MODE_ENUM`, `DELAY_MODE_ENUM`).
+
+## Tone Settings dari manual
+
+Tabel "Tone Settings" di manual resmi (AME_200_Pro_Manual_EN) memetakan
+semua model ke gear aslinya, mis. katalog `JMC800 Higain` ->
+"based on the Marshall JCM800". Ekstraksi: `scripts/extract_manual_tone_settings.py`
+(menggunakan `pdftotext -bbox`) -> `src/catalogs/manual_tone_settings.json`
+(98 amp, 55 cabinet, 67 efek + deskripsi + `basedOn`).

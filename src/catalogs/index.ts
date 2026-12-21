@@ -15,6 +15,7 @@ import ngEffects from "./effect_ng_list.json";
 import odEffects from "./effect_od_list.json";
 import reverbEffects from "./effect_reverb_list.json";
 import ampCabEffects from "./effect_amp_cab_list.json";
+import manualToneSettings from "./manual_tone_settings.json";
 import micTypes from "./MIC_TYPE.json";
 
 export const FX_INDEX_AMP_CAB = 1500;
@@ -134,4 +135,35 @@ export function uiToParam(def: EffectParamDef, value: number): number {
 
 export function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));
+}
+
+/** One row of the manual's Tone Settings tables. */
+export interface ToneSetting {
+  name: string;
+  description: string;
+  /** Real-world gear the model is based on, when the manual names it. */
+  basedOn: string | null;
+}
+
+const MANUAL = manualToneSettings as {
+  amps: Record<string, ToneSetting>;
+  cabinets: Record<string, ToneSetting>;
+  effects: Record<string, ToneSetting>;
+};
+
+/** Manual row for an amp catalog index (0 = Bypass has none). */
+export function ampToneSetting(index: number): ToneSetting | undefined {
+  return MANUAL.amps[String(index)];
+}
+
+/** Manual row for a cabinet catalog index (0 = Bypass has none). */
+export function cabToneSetting(index: number): ToneSetting | undefined {
+  return MANUAL.cabinets[String(index)];
+}
+
+/** Manual row for an effect by its catalog effect index. */
+export function effectToneSetting(
+  effectIndex: number,
+): ToneSetting | undefined {
+  return MANUAL.effects[String(effectIndex)];
 }

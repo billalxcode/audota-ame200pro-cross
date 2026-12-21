@@ -1,0 +1,1108 @@
+{
+  "amps": {
+    "1": {
+      "name": "Acoustic Sim A",
+      "description": "Acoustic guitar simulation A.",
+      "basedOn": null
+    },
+    "2": {
+      "name": "Acoustic Sim B",
+      "description": "Acoustic guitar simulation B.",
+      "basedOn": null
+    },
+    "3": {
+      "name": "B 18N Clean",
+      "description": "Clean tone simulation based on the Ampeg B 18N.",
+      "basedOn": "Ampeg B 18N"
+    },
+    "4": {
+      "name": "B 18N Drive",
+      "description": "Overdrive tone simulation based on the Ampeg B 18N.",
+      "basedOn": "Ampeg B 18N"
+    },
+    "5": {
+      "name": "B 50R Clean",
+      "description": "Clean tone simulation based on the Ampeg B 50R.",
+      "basedOn": "Ampeg B 50R"
+    },
+    "6": {
+      "name": "HT60 Clean",
+      "description": "Clean tone simulation based on the Blackstar HT60.",
+      "basedOn": "Blackstar HT60"
+    },
+    "7": {
+      "name": "HT60 Drive",
+      "description": "Overdrive tone simulation based on the Blackstar HT60.",
+      "basedOn": "Blackstar HT60"
+    },
+    "8": {
+      "name": "HT60 Higain",
+      "description": "High-gain tone simulation based on the Blackstar HT60.",
+      "basedOn": "Blackstar HT60"
+    },
+    "9": {
+      "name": "Legacy Clean",
+      "description": "Clean tone simulation based on the Carvin Legacy.",
+      "basedOn": "Carvin Legacy"
+    },
+    "10": {
+      "name": "Legacy Drive",
+      "description": "Overdrive tone simulation based on the Carvin Legacy.",
+      "basedOn": "Carvin Legacy"
+    },
+    "11": {
+      "name": "Legacy Higain",
+      "description": "High-gain tone simulation based on the Carvin Legacy.",
+      "basedOn": "Carvin Legacy"
+    },
+    "12": {
+      "name": "Hagen Clean",
+      "description": "Clean tone simulation based on the Diezel Hagen.",
+      "basedOn": "Diezel Hagen"
+    },
+    "13": {
+      "name": "Hagen Drive",
+      "description": "Overdrive tone simulation based on the Diezel Hagen.",
+      "basedOn": "Diezel Hagen"
+    },
+    "14": {
+      "name": "Hagen Higain",
+      "description": "High-gain tone simulation based on the Diezel Hagen.",
+      "basedOn": "Diezel Hagen"
+    },
+    "15": {
+      "name": "VH4 Clean",
+      "description": "Clean tone simulation based on the Diezel VH4.",
+      "basedOn": "Diezel VH4"
+    },
+    "16": {
+      "name": "VH4 Drive",
+      "description": "Overdrive tone simulation based on the Diezel VH4.",
+      "basedOn": "Diezel VH4"
+    },
+    "17": {
+      "name": "VH4 Higain",
+      "description": "High-gain tone simulation based on the Diezel VH4.",
+      "basedOn": "Diezel VH4"
+    },
+    "18": {
+      "name": "Maz18 Clean",
+      "description": "Clean tone simulation based on the DrZ Maz18.",
+      "basedOn": "DrZ Maz18"
+    },
+    "19": {
+      "name": "Maz18 Drive",
+      "description": "Overdrive tone simulation based on the DrZ Maz18.",
+      "basedOn": "DrZ Maz18"
+    },
+    "20": {
+      "name": "Maz18 Higain",
+      "description": "High-gain tone simulation based on the DrZ Maz18.",
+      "basedOn": "DrZ Maz18"
+    },
+    "21": {
+      "name": "Maz Nr 18 Clean",
+      "description": "Clean tone simulation based on the DrZ Maz Nr 18.",
+      "basedOn": "DrZ Maz Nr 18"
+    },
+    "22": {
+      "name": "Maz Nr 18 Drive",
+      "description": "Overdrive tone simulation based on the DrZ Maz Nr 18.",
+      "basedOn": "DrZ Maz Nr 18"
+    },
+    "23": {
+      "name": "EV5150 III Clean",
+      "description": "Clean tone simulation based on the EVH 5150 III.",
+      "basedOn": "EVH 5150 III"
+    },
+    "24": {
+      "name": "EV5150 III Drive",
+      "description": "Overdrive tone simulation based on the EVH 5150 III.",
+      "basedOn": "EVH 5150 III"
+    },
+    "25": {
+      "name": "EV5150 III Higain",
+      "description": "High-gain tone simulation based on the EVH 5150 III.",
+      "basedOn": "EVH 5150 III"
+    },
+    "26": {
+      "name": "Fireball 100 Higain",
+      "description": "High-gain tone simulation based on the Engl Fireball 100.",
+      "basedOn": "Engl Fireball 100"
+    },
+    "27": {
+      "name": "Fireball 25 Clean",
+      "description": "Clean tone simulation based on the Engl Fireball 25.",
+      "basedOn": "Engl Fireball 25"
+    },
+    "28": {
+      "name": "Fireball 25 Higain",
+      "description": "High-gain tone simulation based on the Engl Fireball 25.",
+      "basedOn": "Engl Fireball 25"
+    },
+    "29": {
+      "name": "PowerBall Drive",
+      "description": "Overdrive tone simulation based on the Engl PowerBall.",
+      "basedOn": "Engl PowerBall"
+    },
+    "30": {
+      "name": "PowerBall Higain",
+      "description": "High-gain tone simulation based on the Engl PowerBall.",
+      "basedOn": "Engl PowerBall"
+    },
+    "31": {
+      "name": "59 Bassman LTD Clean",
+      "description": "Clean tone simulation based on the Fender 59 Bassman LTD.",
+      "basedOn": "Fender 59 Bassman LTD"
+    },
+    "32": {
+      "name": "59 Bassman LTD Drive",
+      "description": "Overdrive tone simulation based on the Fender 59 Bassman LTD.",
+      "basedOn": "Fender 59 Bassman LTD"
+    },
+    "33": {
+      "name": "65 Deluxe Reverb Clean",
+      "description": "Clean tone simulation based on the Fender 65 Deluxe Reverb.",
+      "basedOn": "Fender 65 Deluxe Reverb"
+    },
+    "34": {
+      "name": "65 Deluxe Reverb Drive",
+      "description": "Overdrive tone simulation based on the Fender 65 Deluxe Reverb.",
+      "basedOn": "Fender 65 Deluxe Reverb"
+    },
+    "35": {
+      "name": "Blackface Bassman Clean",
+      "description": "Clean tone simulation based on the Fender Blackface Bassman.",
+      "basedOn": "Fender Blackface Bassman"
+    },
+    "36": {
+      "name": "Blackface Bassman Drive",
+      "description": "Overdrive tone simulation based on the Fender Blackface Bassman.",
+      "basedOn": "Fender Blackface Bassman"
+    },
+    "37": {
+      "name": "Twin Reverb Clean",
+      "description": "Clean tone simulation based on the Fender Twin Reverb.",
+      "basedOn": "Fender Twin Reverb"
+    },
+    "38": {
+      "name": "Twin Reverb Drive",
+      "description": "Overdrive tone simulation based on the Fender Twin Reverb.",
+      "basedOn": "Fender Twin Reverb"
+    },
+    "39": {
+      "name": "BE100 Clean",
+      "description": "Clean tone simulation based on the Friedman Be100.",
+      "basedOn": "Friedman Be100"
+    },
+    "40": {
+      "name": "BE100 Drive",
+      "description": "Overdrive tone simulation based on the Friedman BE100.",
+      "basedOn": "Friedman BE100"
+    },
+    "41": {
+      "name": "DR103 Clean",
+      "description": "Clean tone simulation based on the Hiwatt Dr103.",
+      "basedOn": "Hiwatt Dr103"
+    },
+    "42": {
+      "name": "DR103 Higain",
+      "description": "High-gain tone simulation based on the Hiwatt Dr103.",
+      "basedOn": "Hiwatt Dr103"
+    },
+    "43": {
+      "name": "Jazz Chorus 120",
+      "description": "Clean tone simulation based on the Jazz Chorus 120.",
+      "basedOn": "Jazz Chorus 120"
+    },
+    "44": {
+      "name": "JCA20H Clean",
+      "description": "Clean tone simulation based on the Jet City JCA20H.",
+      "basedOn": "Jet City JCA20H"
+    },
+    "45": {
+      "name": "JCA20H Higain",
+      "description": "High-gain tone simulation based on the Jet City JCA20H.",
+      "basedOn": "Jet City JCA20H"
+    },
+    "46": {
+      "name": "AOR30 Clean",
+      "description": "Clean tone simulation based on the Laney AOR30.",
+      "basedOn": "Laney AOR30"
+    },
+    "47": {
+      "name": "AOR30 Drive",
+      "description": "Overdrive tone simulation based on the Laney AOR30.",
+      "basedOn": "Laney AOR30"
+    },
+    "48": {
+      "name": "AOR30 Higain",
+      "description": "High-gain tone simulation based on the Laney AOR30.",
+      "basedOn": "Laney AOR30"
+    },
+    "49": {
+      "name": "Ironheart Clean",
+      "description": "Clean tone simulation based on the Laney Ironheart.",
+      "basedOn": "Laney Ironheart"
+    },
+    "50": {
+      "name": "Ironheart Drive",
+      "description": "Overdrive tone simulation based on the Laney Ironheart.",
+      "basedOn": "Laney Ironheart"
+    },
+    "51": {
+      "name": "Ironheart Higain",
+      "description": "High-gain tone simulation based on the Laney Ironheart.",
+      "basedOn": "Laney Ironheart"
+    },
+    "52": {
+      "name": "JCM2000 DSL 100W Clean",
+      "description": "Clean tone simulation based on the Marshall JCM2000 DSL 100W.",
+      "basedOn": "Marshall JCM2000 DSL 100W"
+    },
+    "53": {
+      "name": "JCM2000 DSL 100W Higain",
+      "description": "High-gain tone simulation based on the Marshall JCM2000 DSL 100W.",
+      "basedOn": "Marshall JCM2000 DSL 100W"
+    },
+    "54": {
+      "name": "JCM800 Clean",
+      "description": "Clean tone simulation based on the Marshall JCM800.",
+      "basedOn": "Marshall JCM800"
+    },
+    "55": {
+      "name": "JCM800 Drive",
+      "description": "Overdrive tone simulation based on the Marshall JCM800.",
+      "basedOn": "Marshall JCM800"
+    },
+    "56": {
+      "name": "JCM800 Higain",
+      "description": "High-gain tone simulation based on the Marshall JCM800.",
+      "basedOn": "Marshall JCM800"
+    },
+    "57": {
+      "name": "JCM900 Higain",
+      "description": "High-gain tone simulation based on the Marshall JCM900.",
+      "basedOn": "Marshall JCM900"
+    },
+    "58": {
+      "name": "JVM410HJS Clean",
+      "description": "Clean tone simulation based on the Marshall JVM410HJS.",
+      "basedOn": "Marshall JVM410HJS"
+    },
+    "59": {
+      "name": "JVM410HJS Drive",
+      "description": "Overdrive tone simulation based on the Marshall JVM410HJS.",
+      "basedOn": "Marshall JVM410HJS"
+    },
+    "60": {
+      "name": "JVM410HJS Higain",
+      "description": "High-gain tone simulation based on the Marshall JVM410HJS.",
+      "basedOn": "Marshall JVM410HJS"
+    },
+    "61": {
+      "name": "Cali IIC Clean",
+      "description": "Clean tone simulation based on the Mesa Boogie IIC.",
+      "basedOn": "Mesa Boogie IIC"
+    },
+    "62": {
+      "name": "Cali IIC Drive",
+      "description": "Overdrive tone simulation based on the Mesa Boogie IIC.",
+      "basedOn": "Mesa Boogie IIC"
+    },
+    "63": {
+      "name": "Cali IIC Higain",
+      "description": "High-gain tone simulation based on the Mesa Boogie IIC.",
+      "basedOn": "Mesa Boogie IIC"
+    },
+    "64": {
+      "name": "Cali Mark III Clean",
+      "description": "Clean tone simulation based on the Mesa Boogie Mark III.",
+      "basedOn": "Mesa Boogie Mark III"
+    },
+    "65": {
+      "name": "Cali Mark III Drive",
+      "description": "Overdrive tone simulation based on the Mesa Boogie Mark III.",
+      "basedOn": "Mesa Boogie Mark III"
+    },
+    "66": {
+      "name": "Cali Mark V Clean",
+      "description": "Clean tone simulation based on the Mesa Boogie Mark V.",
+      "basedOn": "Mesa Boogie Mark V"
+    },
+    "67": {
+      "name": "Cali Mark V Drive",
+      "description": "Overdrive tone simulation based on the Mesa Boogie Mark V.",
+      "basedOn": "Mesa Boogie Mark V"
+    },
+    "68": {
+      "name": "Cali Mark V Higain",
+      "description": "High-gain tone simulation based on the Mesa Boogie Mark V.",
+      "basedOn": "Mesa Boogie Mark V"
+    },
+    "69": {
+      "name": "Cali TripleRec Clean",
+      "description": "Clean tone simulation based on the Mesa Boogie TripleRec.",
+      "basedOn": "Mesa Boogie TripleRec"
+    },
+    "70": {
+      "name": "Cali TripleRec Drive",
+      "description": "Overdrive tone simulation based on the Mesa Boogie TripleRec.",
+      "basedOn": "Mesa Boogie TripleRec"
+    },
+    "71": {
+      "name": "Cali TripleRec Higain",
+      "description": "High-gain tone simulation based on the Mesa Boogie TripleRec.",
+      "basedOn": "Mesa Boogie TripleRec"
+    },
+    "72": {
+      "name": "Juice AD200 Clean",
+      "description": "Clean tone simulation based on the Orange AD 200.",
+      "basedOn": "Orange AD 200"
+    },
+    "73": {
+      "name": "Juice AD200 Drive",
+      "description": "Overdrive tone simulation based on the Orange AD 200.",
+      "basedOn": "Orange AD 200"
+    },
+    "74": {
+      "name": "Juice AD30 Drive",
+      "description": "Overdrive tone simulation based on the Orange AD 30.",
+      "basedOn": "Orange AD 30"
+    },
+    "75": {
+      "name": "Juice Dual Terror Clean",
+      "description": "Clean tone simulation based on the Orange Dual Terror.",
+      "basedOn": "Orange Dual Terror"
+    },
+    "76": {
+      "name": "Juice Dual Terror Drive",
+      "description": "Overdrive tone simulation based on the Orange Dual Terror.",
+      "basedOn": "Orange Dual Terror"
+    },
+    "77": {
+      "name": "Juice Dual Terror Higain",
+      "description": "High-gain tone simulation based on the Orange Dual Terror.",
+      "basedOn": "Orange Dual Terror"
+    },
+    "78": {
+      "name": "Juice Rockverb MKII Clean",
+      "description": "Clean tone simulation based on the Orange Rockverb MKII.",
+      "basedOn": "Orange Rockverb MKII"
+    },
+    "79": {
+      "name": "Juice Rockverb MKII Drive",
+      "description": "Overdrive tone simulation based on the Orange Rockverb MKII.",
+      "basedOn": "Orange Rockverb MKII"
+    },
+    "80": {
+      "name": "Juice Rockverb MKII Higain",
+      "description": "High-gain tone simulation based on the Orange Rockverb MKII.",
+      "basedOn": "Orange Rockverb MKII"
+    },
+    "81": {
+      "name": "Juice Thunderverb200 Clean",
+      "description": "Clean tone simulation based on the Orange Thunderverb200.",
+      "basedOn": "Orange Thunderverb200"
+    },
+    "82": {
+      "name": "Juice Thunderverb200 Drive",
+      "description": "Overdrive tone simulation based on the Orange Thunderverb200.",
+      "basedOn": "Orange Thunderverb200"
+    },
+    "83": {
+      "name": "Juice Thunderverb200 Higain",
+      "description": "High-gain tone simulation based on the Orange Thunderverb200.",
+      "basedOn": "Orange Thunderverb200"
+    },
+    "84": {
+      "name": "Archon 50 Clean",
+      "description": "Clean tone simulation based on the PRS Archon 50.",
+      "basedOn": "PRS Archon 50"
+    },
+    "85": {
+      "name": "Archon 50 Drive",
+      "description": "Overdrive tone simulation based on the PRS Archon 50.",
+      "basedOn": "PRS Archon 50"
+    },
+    "86": {
+      "name": "Archon 50 Higain",
+      "description": "High-gain tone simulation based on the PRS Archon 50.",
+      "basedOn": "PRS Archon 50"
+    },
+    "87": {
+      "name": "6505 Clean",
+      "description": "Clean tone simulation based on the Peavey 6505.",
+      "basedOn": "Peavey 6505"
+    },
+    "88": {
+      "name": "6505 Drive",
+      "description": "Overdrive tone simulation based on the Peavey 6505.",
+      "basedOn": "Peavey 6505"
+    },
+    "89": {
+      "name": "6505 Higain",
+      "description": "High-gain tone simulation based on the Peavey 6505.",
+      "basedOn": "Peavey 6505"
+    },
+    "90": {
+      "name": "667 Clean",
+      "description": "Clean tone simulation based on the Randall 667.",
+      "basedOn": "Randall 667"
+    },
+    "91": {
+      "name": "667 Drive",
+      "description": "Overdrive tone simulation based on the Randall 667.",
+      "basedOn": "Randall 667"
+    },
+    "92": {
+      "name": "Satan 100w Clean",
+      "description": "Clean tone simulation based on the Randall Satan 100w.",
+      "basedOn": "Randall Satan 100w"
+    },
+    "93": {
+      "name": "Satan 100w Higain",
+      "description": "High-gain tone simulation based on the Randall Satan 100w.",
+      "basedOn": "Randall Satan 100w"
+    },
+    "94": {
+      "name": "Solo 100 Clean",
+      "description": "Clean tone simulation based on the Soldano Solo 100.",
+      "basedOn": "Soldano Solo 100"
+    },
+    "95": {
+      "name": "Solo 100 Drive",
+      "description": "Overdrive tone simulation based on the Soldano Solo 100.",
+      "basedOn": "Soldano Solo 100"
+    },
+    "96": {
+      "name": "Solo 100 Higain",
+      "description": "High-gain tone simulation based on the Soldano Solo 100.",
+      "basedOn": "Soldano Solo 100"
+    },
+    "97": {
+      "name": "AC30 Clean",
+      "description": "Clean tone simulation based on the Vox AC30.",
+      "basedOn": "Vox AC30"
+    },
+    "98": {
+      "name": "AC30 Drive",
+      "description": "Overdrive tone simulation based on the Vox Ac30.",
+      "basedOn": "Vox Ac30"
+    }
+  },
+  "cabinets": {
+    "1": {
+      "name": "B 18N 118",
+      "description": "Cabinet simulation based on the Ampeg B 18N.",
+      "basedOn": "Ampeg B 18N"
+    },
+    "2": {
+      "name": "B15RW Portaflex 115",
+      "description": "Cabinet simulation based on the Ampeg B15RW Portaflex 115.",
+      "basedOn": "Ampeg B15RW Portaflex 115"
+    },
+    "3": {
+      "name": "PPC 412",
+      "description": "Cabinet simulation based on the Orange PPC 412.",
+      "basedOn": "Orange PPC 412"
+    },
+    "4": {
+      "name": "1922 212",
+      "description": "Cabinet simulation based on the Marshall 1922.",
+      "basedOn": "Marshall 1922"
+    },
+    "5": {
+      "name": "E 412",
+      "description": "Cabinet simulation based on the Engl E 412.",
+      "basedOn": "Engl E 412"
+    },
+    "6": {
+      "name": "DZ 212",
+      "description": "Cabinet simulation based on the DrZ 212.",
+      "basedOn": "DrZ 212"
+    },
+    "7": {
+      "name": "DZ Maz 18 112",
+      "description": "Cabinet simulation based on the DrZ Maz 18.",
+      "basedOn": "DrZ Maz 18"
+    },
+    "8": {
+      "name": "65 Deluxe Reverb 112",
+      "description": "Cabinet simulation based on the Fender 65 Deluxe Reverb 112.",
+      "basedOn": "Fender 65 Deluxe Reverb 112"
+    },
+    "9": {
+      "name": "Blues Deluxe 112",
+      "description": "Cabinet simulation based on the Fender Blues Deluxe 112.",
+      "basedOn": "Fender Blues Deluxe 112"
+    },
+    "10": {
+      "name": "Super Reverb 410",
+      "description": "Cabinet simulation based on the Fender Super Reverb 410.",
+      "basedOn": "Fender Super Reverb 410"
+    },
+    "11": {
+      "name": "Twin Amp 57",
+      "description": "Cabinet simulation based on the Fender Twin Amp 57.",
+      "basedOn": "Fender Twin Amp 57"
+    },
+    "12": {
+      "name": "Twin Reverb 212",
+      "description": "Cabinet simulation based on the Fender Twin Reverb 212.",
+      "basedOn": "Fender Twin Reverb 212"
+    },
+    "13": {
+      "name": "Jazz chorus 120 212",
+      "description": "Cabinet simulation based on the Jazz Chorus 120 212.",
+      "basedOn": "Jazz Chorus 120 212"
+    },
+    "14": {
+      "name": "PPC 112",
+      "description": "Cabinet simulation based on the Jet City Orange PPC112.",
+      "basedOn": "Jet City Orange PPC112"
+    },
+    "15": {
+      "name": "2551A 412",
+      "description": "Cabinet simulation based on the Marshall 2551A.",
+      "basedOn": "Marshall 2551A"
+    },
+    "16": {
+      "name": "1960A 412",
+      "description": "Cabinet simulation based on the Marshall 1960A.",
+      "basedOn": "Marshall 1960A"
+    },
+    "17": {
+      "name": "Recto Traditional 412",
+      "description": "Cabinet simulation based on the Mesa Recto Traditional.",
+      "basedOn": "Mesa Recto Traditional"
+    },
+    "18": {
+      "name": "Mark III 112",
+      "description": "Cabinet simulation based on the Mesa Boogie Mark III 112.",
+      "basedOn": "Mesa Boogie Mark III 112"
+    },
+    "19": {
+      "name": "Boogie 212",
+      "description": "Cabinet simulation based on the Mesa Boogie 212.",
+      "basedOn": "Mesa Boogie 212"
+    },
+    "20": {
+      "name": "Horizontal 212",
+      "description": "Cabinet simulation based on the Mesa Recto Horizontal.",
+      "basedOn": "Mesa Recto Horizontal"
+    },
+    "21": {
+      "name": "PPC412HP8 412",
+      "description": "Cabinet simulation based on the Orange PPC412HP8.",
+      "basedOn": "Orange PPC412HP8"
+    },
+    "22": {
+      "name": "PPC Slope 412",
+      "description": "Cabinet simulation based on the Orange PPC412 Slope.",
+      "basedOn": "Orange PPC412 Slope"
+    },
+    "23": {
+      "name": "PPC 412",
+      "description": "Cabinet simulation based on the Orange PPC412.",
+      "basedOn": "Orange PPC412"
+    },
+    "24": {
+      "name": "5150 412",
+      "description": "Cabinet simulation based on the Peavey 5150.",
+      "basedOn": "Peavey 5150"
+    },
+    "25": {
+      "name": "AC30 212",
+      "description": "Cabinet simulation based on the Vox AC30 212.",
+      "basedOn": "Vox AC30 212"
+    },
+    "26": {
+      "name": "AC10 210",
+      "description": "Cabinet simulation based on the Vox AC10 210.",
+      "basedOn": "Vox AC10 210"
+    },
+    "27": {
+      "name": "Princeton 110",
+      "description": "Cabinet simulation based on the Fender Princeton 110.",
+      "basedOn": "Fender Princeton 110"
+    },
+    "28": {
+      "name": "G12M 412",
+      "description": "Cabinet simulation based on the Marshall G12M 412.",
+      "basedOn": "Marshall G12M 412"
+    },
+    "29": {
+      "name": "Pf 115HE 115",
+      "description": "Cabinet simulation based on the Ampeg Pf 115HE 115.",
+      "basedOn": "Ampeg Pf 115HE 115"
+    },
+    "30": {
+      "name": "FBT Superbass 250w 115",
+      "description": "Cabinet simulation based on the Ampeg FBT Superbass 250w 115.",
+      "basedOn": "Ampeg FBT Superbass 250w 115"
+    },
+    "31": {
+      "name": "Bassman G12M Greenbacks 212",
+      "description": "Cabinet simulation based on the Fender Bassman G12M Greenbacks 212.",
+      "basedOn": "Fender Bassman G12M Greenbacks 212"
+    },
+    "32": {
+      "name": "HT5 Emulated 412",
+      "description": "Cabinet simulation based on the Blackstar HT5 Emulated 412.",
+      "basedOn": "Blackstar HT5 Emulated 412"
+    },
+    "33": {
+      "name": "1960 TV 412",
+      "description": "Cabinet simulation based on the Marshall 1960 TV 412.",
+      "basedOn": "Marshall 1960 TV 412"
+    },
+    "34": {
+      "name": "Cali V30 412",
+      "description": "Cabinet simulation based on the Mesa V30 412.",
+      "basedOn": "Mesa V30 412"
+    },
+    "35": {
+      "name": "Bug 412",
+      "description": "Cabinet simulation based on the Bugera 412.",
+      "basedOn": "Bugera 412"
+    },
+    "36": {
+      "name": "Einstein 112",
+      "description": "Cabinet simulation based on the Diezel Einstein 112.",
+      "basedOn": "Diezel Einstein 112"
+    },
+    "37": {
+      "name": "RT 412",
+      "description": "Cabinet simulation based on the Diezel RT 412.",
+      "basedOn": "Diezel RT 412"
+    },
+    "38": {
+      "name": "Div13 Alnico Blue 112",
+      "description": "Cabinet simulation based on the Divid 13 Alnico Blue 112.",
+      "basedOn": "Divid 13 Alnico Blue 112"
+    },
+    "39": {
+      "name": "Match 212",
+      "description": "Cabinet simulation based on the Matchless 212.",
+      "basedOn": "Matchless 212"
+    },
+    "40": {
+      "name": "Match Dumble Overdrive JB85 112",
+      "description": "Cabinet simulation based on the Matchless Dumble Overdrive JB85 112.",
+      "basedOn": "Matchless Dumble Overdrive JB85 112"
+    },
+    "41": {
+      "name": "Tweaker 112",
+      "description": "Cabinet simulation based on the Egnater Tweaker 112.",
+      "basedOn": "Egnater Tweaker 112"
+    },
+    "42": {
+      "name": "E11 110",
+      "description": "Cabinet simulation based on the Engl E11 110.",
+      "basedOn": "Engl E11 110"
+    },
+    "43": {
+      "name": "YIR 212",
+      "description": "Cabinet simulation based on the Orange YIR 212.",
+      "basedOn": "Orange YIR 212"
+    },
+    "44": {
+      "name": "Vintage E 412",
+      "description": "Cabinet simulation based on the Engl Vintage E 412.",
+      "basedOn": "Engl Vintage E 412"
+    },
+    "45": {
+      "name": "260CBCV 212",
+      "description": "Cabinet simulation based on the Dragoon 260CBCV 212.",
+      "basedOn": "Dragoon 260CBCV 212"
+    },
+    "46": {
+      "name": "Frankenkab 412",
+      "description": "Cabinet simulation based on the Marshall Frankenkab 412.",
+      "basedOn": "Marshall Frankenkab 412"
+    },
+    "47": {
+      "name": "Edge Alnico blue 112",
+      "description": "Cabinet simulation based on the Fender Edge Alnico Blue 112.",
+      "basedOn": "Fender Edge Alnico Blue 112"
+    },
+    "48": {
+      "name": "Uber 412",
+      "description": "Cabinet simulation based on the Bogner Uber 412.",
+      "basedOn": "Bogner Uber 412"
+    },
+    "49": {
+      "name": "Bog 212CB",
+      "description": "Cabinet simulation based on the Bogner 212CB.",
+      "basedOn": "Bogner 212CB"
+    },
+    "50": {
+      "name": "1969 412",
+      "description": "Cabinet simulation based on the Marshall 1969 412.",
+      "basedOn": "Marshall 1969 412"
+    },
+    "51": {
+      "name": "Special P12R 112",
+      "description": "Cabinet simulation based on the Jensen Special P12R 112.",
+      "basedOn": "Jensen Special P12R 112"
+    },
+    "52": {
+      "name": "Dr103 412",
+      "description": "Cabinet simulation based on the Hiwatt Dr103 412.",
+      "basedOn": "Hiwatt Dr103 412"
+    },
+    "53": {
+      "name": "GS412LA 412",
+      "description": "Cabinet simulation based on the Laney GS412LA 412.",
+      "basedOn": "Laney GS412LA 412"
+    },
+    "54": {
+      "name": "5150III G12 412",
+      "description": "Cabinet simulation based on the EVH 5150III G12 412.",
+      "basedOn": "EVH 5150III G12 412"
+    },
+    "55": {
+      "name": "1968 HolyGrail 412",
+      "description": "Cabinet simulation based on the Marshall 1968 Holy Grail 412.",
+      "basedOn": "Marshall 1968 Holy Grail 412"
+    }
+  },
+  "effects": {
+    "1100": {
+      "name": "Treble Boost",
+      "description": "A bright and pronounced boost effect.",
+      "basedOn": null
+    },
+    "1101": {
+      "name": "RC Drive",
+      "description": "Overdrive based on the Xotic RC Booster.",
+      "basedOn": "Xotic RC Booster"
+    },
+    "1102": {
+      "name": "SunSet",
+      "description": "Overdrive based on the Strymon Sunset.",
+      "basedOn": "Strymon Sunset"
+    },
+    "1103": {
+      "name": "Green Drive",
+      "description": "Overdrive based on the Ibanez TS808.",
+      "basedOn": "Ibanez TS808"
+    },
+    "1104": {
+      "name": "Drive One",
+      "description": "Overdrive based on the Boss OD1.",
+      "basedOn": "Boss OD1"
+    },
+    "1105": {
+      "name": "Moller Drive",
+      "description": "Overdrive based on the T-Rex Moller Drive.",
+      "basedOn": "T-Rex Moller Drive"
+    },
+    "1106": {
+      "name": "Clone Drive",
+      "description": "Overdrive based on the Klon Centaur Gold.",
+      "basedOn": "Klon Centaur Gold"
+    },
+    "1107": {
+      "name": "Tube Drive",
+      "description": "Overdrive based on the B.K. Butler Tube Drive.",
+      "basedOn": "B.K. Butler Tube Drive"
+    },
+    "1108": {
+      "name": "PI Fuzz",
+      "description": "Fuzz effect based on the EHX Big Muff Pi V7.",
+      "basedOn": "EHX Big Muff Pi V7"
+    },
+    "1109": {
+      "name": "Face Fuzz",
+      "description": "Fuzz effect based on the Dunlop Fuzz Face.",
+      "basedOn": "Dunlop Fuzz Face"
+    },
+    "1110": {
+      "name": "Mouse Dist",
+      "description": "Distortion effect based on the ProCo The Rat Big Box.",
+      "basedOn": "ProCo The Rat Big Box"
+    },
+    "1111": {
+      "name": "Dist One",
+      "description": "Overdrive based on the Boss DS1.",
+      "basedOn": "Boss DS1"
+    },
+    "1112": {
+      "name": "Full Drive",
+      "description": "Overdrive based on the Fulltone Fulldrive2.",
+      "basedOn": "Fulltone Fulldrive2"
+    },
+    "1113": {
+      "name": "Legacy Drive",
+      "description": "Overdrive based on the Carvin VLD1 Legacy Drive.",
+      "basedOn": "Carvin VLD1 Legacy Drive"
+    },
+    "1114": {
+      "name": "HM Two",
+      "description": "Distortion effect based on the Boss HM-2.",
+      "basedOn": "Boss HM-2"
+    },
+    "1115": {
+      "name": "Industrial Fuzz",
+      "description": "Fuzz effect based on the Fuzz Factory.",
+      "basedOn": "Fuzz Factory"
+    },
+    "1116": {
+      "name": "Ampeg Scrambler",
+      "description": "Overdrive based on the Ampeg Scrambler.",
+      "basedOn": "Ampeg Scrambler"
+    },
+    "1117": {
+      "name": "OD250",
+      "description": "Overdrive based on the DOD Overdrive Preamp/250.",
+      "basedOn": "DOD Overdrive Preamp/250"
+    },
+    "1118": {
+      "name": "Zone",
+      "description": "Distortion effect based on the Boss MT-2.",
+      "basedOn": "Boss MT-2"
+    },
+    "1119": {
+      "name": "Classic Dist",
+      "description": "Distortion effect based on the ProCo Rat.",
+      "basedOn": "ProCo Rat"
+    },
+    "1120": {
+      "name": "Muff Fuzz",
+      "description": "Fuzz effect based on the EHX Big Muff Pi.",
+      "basedOn": "EHX Big Muff Pi"
+    },
+    "1121": {
+      "name": "Plus Dist",
+      "description": "Distortion effect based on the MXR Distortion Plus.",
+      "basedOn": "MXR Distortion Plus"
+    },
+    "1200": {
+      "name": "Dyna Comp",
+      "description": "Compression effect based on the MXR Dyna Comp.",
+      "basedOn": "MXR Dyna Comp"
+    },
+    "1201": {
+      "name": "CS Comp",
+      "description": "Compression effect based on the Boss CS.",
+      "basedOn": "Boss CS"
+    },
+    "1202": {
+      "name": "SP Comp",
+      "description": "Compression effect based on the Xotic SP Comp.",
+      "basedOn": "Xotic SP Comp"
+    },
+    "1203": {
+      "name": "Cali Comp",
+      "description": "Compression effect based on the Cali76.",
+      "basedOn": "Cali76"
+    },
+    "1300": {
+      "name": "Q Point Filter",
+      "description": "Filter effect based on the EHX Q-tron.",
+      "basedOn": "EHX Q-tron"
+    },
+    "1301": {
+      "name": "Dynamic Wah",
+      "description": "Wah effect generated automatically based on pick attack.",
+      "basedOn": "pick attack"
+    },
+    "1302": {
+      "name": "VX Wah",
+      "description": "Wah effect based on the Vox V846.",
+      "basedOn": "Vox V846"
+    },
+    "1303": {
+      "name": "Cry Baby Wah",
+      "description": "Wah effect based on the Dunlop Cry Baby.",
+      "basedOn": "Dunlop Cry Baby"
+    },
+    "1304": {
+      "name": "Fasel Wah",
+      "description": "Wah effect based on the Dunlop Cry Baby Fasel Model 310.",
+      "basedOn": "Dunlop Cry Baby Fasel Model 310"
+    },
+    "1400": {
+      "name": "Noise Cancellation",
+      "description": "In-house developed noise cancellation effect.",
+      "basedOn": null
+    },
+    "1600": {
+      "name": "3 Band EQ",
+      "description": "A 3-band guitar equalizer effect, typically offering bass, mid, and treble controls.",
+      "basedOn": null
+    },
+    "1601": {
+      "name": "Cali 5-band EQ",
+      "description": "EQ based on the Mark IV Graphic EQ; it provides more frequency bands for more detailed adjustments, ideal for fine-tuning tone.",
+      "basedOn": "Mark IV Graphic EQ; it provides more frequency bands for more detailed adjustments, ideal for fine-tuning tone"
+    },
+    "1602": {
+      "name": "7 band EQ",
+      "description": "EQ based on the Boss GEB7; typically used for bass guitar, offering more precision with 7 adjustable frequency bands.",
+      "basedOn": "Boss GEB7; typically used for bass guitar, offering more precision with 7 adjustable frequency bands"
+    },
+    "1700": {
+      "name": "One17 Flanger",
+      "description": "Based on the MXR 117 Flanger, a classic flanger effect that creates a sweeping, jet-like sound.",
+      "basedOn": "MXR 117 Flanger"
+    },
+    "1701": {
+      "name": "EM Chord Flanger",
+      "description": "Based on EHX Deluxe EM-Flanger, provides a richer, more complex flanger effect with added depth.",
+      "basedOn": "EHX Deluxe EM-Flanger"
+    },
+    "1702": {
+      "name": "Jet Flanger",
+      "description": "Based on Strymon Mobius, mimics the sound of a jet aircraft, with a more dynamic and smooth flanging effect.",
+      "basedOn": "Strymon Mobius"
+    },
+    "1703": {
+      "name": "Nigty Phaser",
+      "description": "Based on the MXR Phase 90, this is a classic phaser that gives a sweeping, almost &quot;liquid&quot; modulation to your tone.",
+      "basedOn": "MXR Phase 90"
+    },
+    "1704": {
+      "name": "Stone Phaser",
+      "description": "Based on EHX Small Stone, this phaser offers a rich, throaty sound with a deep, undulating sweep.",
+      "basedOn": "EHX Small Stone"
+    },
+    "1705": {
+      "name": "70s Phaser",
+      "description": "Based on Strymon Mobius, emulates the iconic 1970s phaser sound with a vintage vibe.",
+      "basedOn": "Strymon Mobius"
+    },
+    "1706": {
+      "name": "Vibrato",
+      "description": "Based on BOSS VB-2, adds subtle, yet deep vibrato modulation for a fluid, wave-like pitch shift.",
+      "basedOn": "BOSS VB-2"
+    },
+    "1707": {
+      "name": "Tri-Chorus",
+      "description": "Based on the DyTronics Tri-Stereo Chorus, a lush 3-dimensional chorus effect for a full, wide sound.",
+      "basedOn": "DyTronics Tri-Stereo Chorus"
+    },
+    "1708": {
+      "name": "Ensemble Chorus",
+      "description": "Based on the BOSS CE-1, a classic chorus pedal known for its smooth, warm, and sweeping chorus sound.",
+      "basedOn": "BOSS CE-1"
+    },
+    "1709": {
+      "name": "Analog Chorus",
+      "description": "Classic analog chorus, known for its warm, natural-sounding modulation with thick, spacious tone.",
+      "basedOn": null
+    },
+    "1710": {
+      "name": "Whammy",
+      "description": "A whammy effect with 9 different pitch modes to shape your tone in unique ways, from subtle shifts to extreme sweeps.",
+      "basedOn": null
+    },
+    "1711": {
+      "name": "AC Tremolo",
+      "description": "Based on the Vox AC-15 Tremolo, creates a rhythmic volume modulation effect to add groove to your sound.",
+      "basedOn": "Vox AC-15 Tremolo"
+    },
+    "1712": {
+      "name": "Opti Tremolo",
+      "description": "Based on Fender&apos;s optical tremolo circuit, this creates a smooth, deep tremolo with a vintage vibe.",
+      "basedOn": "Fender&apos;s optical tremolo circuit"
+    },
+    "1713": {
+      "name": "Rotary",
+      "description": "Emulates the sound of a rotating speaker (Leslie-style), giving your sound a swirling, 3D effect.",
+      "basedOn": null
+    },
+    "1714": {
+      "name": "Pitch Shifter (Mono)",
+      "description": "A pitch shifting effect that works on single notes, allowing you to shift the pitch up or down.",
+      "basedOn": null
+    },
+    "1715": {
+      "name": "Pitch Shifter Poly",
+      "description": "A polyphonic pitch shifter, allowing multiple notes to be shifted together in harmony for a more complex sound.",
+      "basedOn": null
+    },
+    "1716": {
+      "name": "Acoustic Sim",
+      "description": "Based on Boss Acoustic Sim, simulates the tonal qualities of an acoustic guitar, even with an electric instrument.",
+      "basedOn": "Boss Acoustic Sim"
+    },
+    "1717": {
+      "name": "Slow Gear",
+      "description": "Based on Boss Slow Gear, creates a smooth, slow attack for notes, mimicking a &quot;swelling&quot; effect.",
+      "basedOn": "Boss Slow Gear"
+    },
+    "1718": {
+      "name": "Octave",
+      "description": "Based on EH Octave, adds a distinct octave shift either up or down to thicken your tone with harmonies.",
+      "basedOn": "EH Octave"
+    },
+    "1800": {
+      "name": "Digital Delay",
+      "description": "A clear digital delay, producing precise, crisp echoes with no degradation.",
+      "basedOn": null
+    },
+    "1801": {
+      "name": "Analog Delay",
+      "description": "A warm analog delay with a slightly degraded, smooth echo that adds warmth and depth to your tone.",
+      "basedOn": null
+    },
+    "1802": {
+      "name": "Man Delay",
+      "description": "Based on EHX Memory Man, a classic analog delay with a rich, organic tone and modulation that fades out beautifully.",
+      "basedOn": "EHX Memory Man"
+    },
+    "1803": {
+      "name": "DM Delay",
+      "description": "Based on Boss DM, a vintage delay that produces warm, thick echoes with a touch of grit and character.",
+      "basedOn": "Boss DM"
+    },
+    "1804": {
+      "name": "Reverse Delay",
+      "description": "A reverse delay effect that plays the delayed sound backward, creating a haunting, surreal atmosphere.",
+      "basedOn": null
+    },
+    "1805": {
+      "name": "PingPong Delay",
+      "description": "A ping pong delay that alternates the delayed sound between the left and right channels, creating a bouncing, stereo effect.",
+      "basedOn": null
+    },
+    "1806": {
+      "name": "Dynamic Delay",
+      "description": "A dynamic delay that adjusts the effect&apos;s volume based on how hard or soft you play, creating a more responsive and expressive delay.",
+      "basedOn": "how hard or soft you play, creating a more responsive and expressive delay"
+    },
+    "1900": {
+      "name": "Room",
+      "description": "A small room reverb that emulates the reflection of sound in a compact space, giving a sense of closeness and intimacy.",
+      "basedOn": null
+    },
+    "1901": {
+      "name": "Hall",
+      "description": "A larger room reverb, simulating the sound reflections n a big, open hall for a spacious, expansive sound.",
+      "basedOn": null
+    },
+    "1902": {
+      "name": "Plate",
+      "description": "A bright metallic plate reverb, creating a shimmering, smooth reverb with metallic overtones, ideal for clear, lush reflections.",
+      "basedOn": null
+    },
+    "1903": {
+      "name": "Mod Reverb",
+      "description": "A reverb with chorus modulation, which adds a subtle, dreamy modulation to the reverb tail, creating a more lush and dynamic sound.",
+      "basedOn": null
+    },
+    "1904": {
+      "name": "Chicken Reverb",
+      "description": "Based on the Spring Chicken model, this spring reverb effect delivers the iconic sound of mechanical spring reverbs often heard in vintage amps.",
+      "basedOn": "Spring Chicken model"
+    },
+    "1905": {
+      "name": "Cave",
+      "description": "A cavernous, open-space reverb, mimicking the expansive, echoey sound of a large mountain valley, ideal for creating a dramatic, wide atmosphere.",
+      "basedOn": null
+    }
+  }
+}
