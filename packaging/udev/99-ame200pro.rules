@@ -1,5 +1,5 @@
 # AME 200 Pro - allow access to the HID device without root.
-# Normal mode: 0483:0004, bootloader mode: 0483:570f.
+# Normal mode: 0483:0004, bootloader/update mode: 0483:5703 (older docs: 0483:570f).
 #
 # Install:
 #   sudo cp 99-ame200pro.rules /etc/udev/rules.d/
@@ -11,4 +11,5 @@
 # with TAG+="uaccess" to grant access only to the logged-in user.
 
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="0004", MODE="0666"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="5703", MODE="0666"
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="570f", MODE="0666"

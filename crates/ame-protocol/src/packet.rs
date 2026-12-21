@@ -77,6 +77,27 @@ pub fn to_hid_reports(packet: &[u8]) -> Vec<Vec<u8>> {
         .collect()
 }
 
+/// One decoded bootloader packet. The bootloader protocol has no identify
+/// byte: `AA 55 | len | function | data | crc`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BootloaderPacket {
+    pub function: u8,
+    pub data: Vec<u8>,
+}
+
+/// Encodes a bootloader packet (same framing, no identify byte).
+pub fn encode_bootloader(function: u8, data: &[u8]) -> Vec<u8> {
+    let len = data.len() + 1;
+    let mut out = Vec::with_capacity(len + 6);
+    out.extend_from_slice(&MARKER);
+    out.extend_from_slice(&(len as u16).to_le_bytes());
+    out.push(function);
+    out.extend_from_slice(data);
+    let crc = crc16(&out[2..]);
+    out.extend_from_slice(&crc.to_be_bytes());
+    out
+}
+
 /// Incremental stream parser mirroring the vendor's `iParse` state machine.
 #[derive(Debug, Default)]
 pub struct Parser {
@@ -109,6 +130,31 @@ impl Parser {
     /// whole malformed packet is dropped, matching the vendor app's parser.
     pub fn next_packet(&mut self) -> Option<Packet> {
         loop {
+            let body = self.take_frame()?;
+            if body.len() < 2 {
+                continue;
+            }
+            return Some(Packet {
+                identify: body[0],
+                function: body[1],
+                data: body[2..].to_vec(),
+            });
+        }
+    }
+
+    /// Extracts the next bootloader packet (no identify byte).
+    pub fn next_bootloader_packet(&mut self) -> Option<BootloaderPacket> {
+        let body = self.take_frame()?;
+        Some(BootloaderPacket {
+            function: body[0],
+            data: body[1..].to_vec(),
+        })
+    }
+
+    /// Consumes one complete, CRC-valid frame and returns its body
+    /// (`length` bytes after the length field).
+    fn take_frame(&mut self) -> Option<Vec<u8>> {
+        loop {
             let head = self.buffer.windows(2).position(|w| w == MARKER)?;
             if self.buffer.len() < head + 4 {
                 // Keep the partial marker/length for the next feed.
@@ -119,29 +165,25 @@ impl Parser {
                 self.buffer[head + 2],
                 self.buffer[head + 3],
             ]));
+            if length == 0 {
+                // Cannot hold even a function byte; skip the false marker.
+                self.buffer.drain(..head + 2);
+                continue;
+            }
             let total = head + 4 + length + 2;
             if self.buffer.len() < total {
                 self.buffer.drain(..head);
                 return None;
             }
-            if length < 2 {
-                // Cannot hold identify + function; skip the false marker.
-                self.buffer.drain(..head + 2);
-                continue;
-            }
             let expected = crc16(&self.buffer[head + 2..head + 4 + length]);
             let crc_offset = head + 4 + length;
             let actual = u16::from_be_bytes([self.buffer[crc_offset], self.buffer[crc_offset + 1]]);
-            let packet = Packet {
-                identify: self.buffer[head + 4],
-                function: self.buffer[head + 5],
-                data: self.buffer[head + 6..head + 4 + length].to_vec(),
-            };
+            let body = self.buffer[head + 4..head + 4 + length].to_vec();
             self.buffer.drain(..total);
             if expected != actual {
                 continue;
             }
-            return Some(packet);
+            return Some(body);
         }
     }
 
@@ -238,5 +280,21 @@ mod tests {
         let mut parser = Parser::new();
         parser.feed_bytes(&packet.encode());
         assert_eq!(parser.next_packet(), Some(packet));
+    }
+
+    #[test]
+    fn bootloader_packets_round_trip() {
+        let encoded = encode_bootloader(0x04, &[0x00, 0x20, 0xAB, 0xCD]);
+        let mut parser = Parser::new();
+        for report in to_hid_reports(&encoded) {
+            parser.feed_report(&report[1..]);
+        }
+        assert_eq!(
+            parser.next_bootloader_packet(),
+            Some(BootloaderPacket {
+                function: 0x04,
+                data: vec![0x00, 0x20, 0xAB, 0xCD],
+            })
+        );
     }
 }

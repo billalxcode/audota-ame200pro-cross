@@ -3,6 +3,8 @@
 ## Mode bootloader
 
 - Normal: `0x0483:0x0004`. Bootloader: `0x0483:0x570F`.
+  (Verifikasi hardware: PID yang benar-benar muncul adalah `0x5703` -
+  lihat `09-hardware-verification.md`.)
 - Alur: cmd `0x88 [1]` (toggle-device-status) -> tutup HID -> tunggu ±2 dtk ->
   buka HID bootloader -> flashing (lihat 02).
 

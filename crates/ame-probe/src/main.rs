@@ -28,6 +28,7 @@ use ame_protocol::commands::{
     EVT_CURRENT_PRESET_DATA, EVT_DEVICE_SETTING, EVT_EFFECT_PARAM_CHANGE, EVT_IMPORT_PRESET_RESULT,
     EVT_IR_ADT_DATA, EVT_PRESET_BY_INDEX, EVT_PRESET_NAME, EVT_PRESET_SAVE, EVT_VERSION_INFO,
 };
+use ame_protocol::firmware::FirmwareFile;
 use ame_protocol::packet::Packet;
 use ame_protocol::preset::{
     MAX_PRESET_COUNT, PRESET_DATA_SIZE, PRESET_VERSION, Preset, name_to_bytes,
@@ -50,6 +51,49 @@ fn run() -> Result<(), Box<dyn Error>> {
 
     if command == "help" || command == "--help" || command == "-h" {
         print_usage();
+        return Ok(());
+    }
+
+    if command == "firmware-info" {
+        let path = args
+            .get(1)
+            .ok_or("usage: ame-probe firmware-info <file.mr>")?;
+        let firmware = FirmwareFile::parse(&fs::read(path)?)?;
+        print_firmware(&firmware);
+        return Ok(());
+    }
+
+    if command == "firmware-flash" {
+        return flash_firmware(&args);
+    }
+
+    if command == "bootloader-info" {
+        let mut conn = Connection::open_bootloader()?;
+        println!("bootloader connected");
+        conn.send_bootloader(0x00, &[0])?;
+        match conn.read_bootloader_packet(Duration::from_secs(3))? {
+            Some(packet) => println!(
+                "response: function=0x{:02x} data={}",
+                packet.function,
+                hex(&packet.data)
+            ),
+            None => return Err("no response from bootloader".into()),
+        }
+        return Ok(());
+    }
+
+    if command == "bootloader-finish" {
+        let mut conn = Connection::open_bootloader()?;
+        println!("bootloader connected, sending 0xff [0]...");
+        conn.send_bootloader(0xFF, &[0])?;
+        match conn.read_bootloader_packet(Duration::from_secs(5))? {
+            Some(packet) => println!(
+                "response: function=0x{:02x} data={}",
+                packet.function,
+                hex(&packet.data)
+            ),
+            None => println!("no response"),
+        }
         return Ok(());
     }
 
@@ -320,7 +364,13 @@ writes to the device:
   param <effect> <param> <value> change a param of the active preset
   save <index> <name>           save the active preset into a slot
 
-env: AME_PROBE_DEBUG=1 logs raw HID reports"#
+firmware:
+  firmware-info <file.mr>       parse and print a firmware file
+  bootloader-info               read the version from the HID bootloader
+  firmware-flash <file.mr> --yes flash via the HID bootloader (risky!)
+
+env: AME_PROBE_DEBUG=1 logs raw HID reports; AME_PROBE_FAST=1 disables
+vendor-like pacing during bulk reads"#
     );
 }
 
@@ -534,6 +584,107 @@ fn settle_delay(millis: u64) {
     if std::env::var_os("AME_PROBE_FAST").is_none() {
         thread::sleep(Duration::from_millis(millis));
     }
+}
+
+fn print_firmware(firmware: &FirmwareFile) {
+    println!("tag        : {}", firmware.tag);
+    println!("product    : {}", firmware.product);
+    println!("send/rec   : {}/{}", firmware.send_cmd, firmware.rec_cmd);
+    println!("timeout    : {} ms", firmware.timeout_ms);
+    println!("version    : {}", firmware.version);
+    println!("update addr: {}", hex(&firmware.update_addr));
+    println!("blocks     : {}", firmware.blocks.len());
+    for (index, block) in firmware.blocks.iter().enumerate() {
+        let page_size = block.page_size();
+        println!(
+            "  [{index}] {} start=0x{:08x} stop=0x{:08x} size={} send=0x{:02x} rec=0x{:02x} page={} rom={} page_size={} pages={}",
+            block.bar_tag,
+            block.start_addr,
+            block.stop_addr,
+            block.block_size,
+            block.send_cmd,
+            block.rec_cmd,
+            block.start_page,
+            block.rom_id,
+            page_size,
+            block.data.len().div_ceil(page_size)
+        );
+    }
+    println!("total data : {} bytes", firmware.total_data_size());
+}
+
+/// Flashes a firmware file over the HID bootloader.
+///
+/// Requires the device to be in bootloader mode (`0483:570f`). This is
+/// intentionally CLI-only and guarded by `--yes`.
+fn flash_firmware(args: &[String]) -> Result<(), Box<dyn Error>> {
+    let path = args
+        .get(1)
+        .ok_or("usage: ame-probe firmware-flash <file.mr> --yes")?;
+    if !args.iter().any(|arg| arg == "--yes") {
+        return Err("refusing to flash without --yes: a failed update can brick the device".into());
+    }
+    let firmware = FirmwareFile::parse(&fs::read(path)?)?;
+    print_firmware(&firmware);
+
+    let mut conn = Connection::open_bootloader()?;
+    println!("bootloader connected, requesting version...");
+    conn.send_bootloader(0x00, &[0])?;
+    match conn.read_bootloader_packet(Duration::from_secs(3))? {
+        Some(packet) => println!(
+            "bootloader version response: function={} data={}",
+            packet.function,
+            hex(&packet.data)
+        ),
+        None => return Err("bootloader did not answer the version request".into()),
+    }
+
+    println!("erasing...");
+    conn.send_bootloader(firmware.send_cmd, &firmware.erase_data())?;
+    let response = conn
+        .read_bootloader_packet(Duration::from_secs(10))?
+        .ok_or("no erase response")?;
+    if response.function != firmware.rec_cmd || response.data.first() != Some(&1) {
+        return Err(format!(
+            "erase failed: function={} data={}",
+            response.function,
+            hex(&response.data)
+        )
+        .into());
+    }
+
+    let total = firmware.total_data_size();
+    let mut written = 0usize;
+    for (block_index, block) in firmware.blocks.iter().enumerate() {
+        let page_size = block.page_size();
+        let pages = block.data.len().div_ceil(page_size);
+        for (page, chunk) in block.data.chunks(page_size).enumerate() {
+            conn.send_bootloader(block.send_cmd, &block.write_data(page as u32, chunk))?;
+            let response = conn
+                .read_bootloader_packet(Duration::from_secs(3))?
+                .ok_or("no write response")?;
+            if response.function != block.rec_cmd || response.data.first() != Some(&1) {
+                return Err(format!(
+                    "write failed at block {block_index} page {page}: function={} data={}",
+                    response.function,
+                    hex(&response.data)
+                )
+                .into());
+            }
+            written += chunk.len();
+            if page % 64 == 0 || written == total {
+                eprintln!(
+                    "  block {block_index}: {}/{} pages ({written}/{total} bytes)",
+                    page + 1,
+                    pages
+                );
+            }
+        }
+    }
+
+    conn.send_bootloader(0xFF, &[0])?;
+    println!("firmware update finished: {written} bytes written");
+    Ok(())
 }
 
 fn bytes_to_f32(data: &[u8]) -> Vec<f32> {

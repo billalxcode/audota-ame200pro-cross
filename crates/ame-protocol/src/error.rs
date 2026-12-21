@@ -10,6 +10,8 @@ pub enum Error {
     UnsupportedPresetVersion(u32),
     #[error("invalid device setting length {0}: expected 94 bytes")]
     InvalidSettingLength(usize),
+    #[error("invalid firmware file: {0}")]
+    InvalidFirmware(String),
     #[error("HID error: {0}")]
     Hid(String),
     #[error("device not found (VID 0x{vid:04x}, PID 0x{pid:04x})")]

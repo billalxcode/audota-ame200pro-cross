@@ -111,3 +111,21 @@ Dibandingkan byte-per-byte dengan `out/main/index.js` dan slice renderer:
   timeout + korelasi respons kita yang keliru, ditambah pacing yang terlalu
   cepat. Apakah isi flash benar-benar berubah masih belum bisa disimpulkan
   selama perangkat tidak stabil; perlu power cycle lalu bandingkan backup.
+
+## Pemulihan perangkat dan update firmware (V1.3.7 -> V1.3.8)
+
+- `0x88 [1]` (toggle-device-status) disambut perangkat dan membuatnya reboot
+  ke mode update: PID **`0x5703`** (`HID MOOER STUDIO`), bukan `0x570f` seperti
+  tertulis di notes/06.
+- Bootloader (V1.0.0) menjawab perintah versi `0x00 [0]` dengan function `0x01`
+  dan data berisi `AME-200pro` + tiga string `V1.0.0` + `B`.
+- Flashing `AME-200.mr` (format v0, 2 blok) lewat bootloader berhasil penuh:
+  4193 halaman / 2.146.816 byte, setiap halaman di-ACK dengan
+  `function == REC_CMD` blok dan `data[0] == 1`.
+- Perintah akhir `0xFF [0]` tidak dijawab. Bootloader tetap aktif selama ada
+  koneksi; setelah idle ia kembali sendiri ke aplikasi (sekarang V1.3.8).
+- Setelah update: 200 preset, IR dan ADT identik dengan backup awal (selain 4
+  byte ekor dan indeks preset aktif) - tidak ada data pengguna yang hilang.
+- `0x07` (reorder) masih destruktif di V1.3.8, sama seperti V1.3.7; tombol
+  reorder tetap dinonaktifkan.
+- Struct setting tetap 100 byte dengan quirk offset yang sama seperti V1.3.7.

@@ -10,11 +10,14 @@ use std::time::{Duration, Instant};
 use hidapi::{HidApi, HidDevice};
 
 use crate::error::{Error, Result};
-use crate::packet::{Packet, Parser, to_hid_reports};
+use crate::packet::{BootloaderPacket, Packet, Parser, encode_bootloader, to_hid_reports};
 
 pub const VENDOR_ID: u16 = 0x0483;
 pub const PRODUCT_ID: u16 = 0x0004;
-pub const BOOTLOADER_PRODUCT_ID: u16 = 0x570F;
+/// Update/bootloader mode, observed on firmware V1.3.7 (`HID MOOER STUDIO`).
+pub const BOOTLOADER_PRODUCT_ID: u16 = 0x5703;
+/// Bootloader id named in the vendor analysis notes; kept as a fallback.
+pub const BOOTLOADER_PRODUCT_ID_ALT: u16 = 0x570F;
 
 /// Default time to wait for a device response.
 pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(5);
@@ -32,6 +35,14 @@ impl Connection {
     /// Opens the first connected AME 200 Pro (normal mode).
     pub fn open() -> Result<Self> {
         Self::open_with_ids(VENDOR_ID, PRODUCT_ID)
+    }
+
+    /// Opens the device in firmware-update (bootloader) mode.
+    pub fn open_bootloader() -> Result<Self> {
+        match Self::open_with_ids(VENDOR_ID, BOOTLOADER_PRODUCT_ID) {
+            Ok(conn) => Ok(conn),
+            Err(_) => Self::open_with_ids(VENDOR_ID, BOOTLOADER_PRODUCT_ID_ALT),
+        }
     }
 
     /// Opens the first device matching `vendor_id`/`product_id`.
@@ -72,6 +83,43 @@ impl Connection {
     /// Convenience: sends `function` with `data`.
     pub fn send_function(&mut self, function: u8, data: impl Into<Vec<u8>>) -> Result<()> {
         self.send(&Packet::new(function, data))
+    }
+
+    /// Sends a bootloader packet (no identify byte) as HID reports.
+    pub fn send_bootloader(&mut self, function: u8, data: &[u8]) -> Result<()> {
+        let encoded = encode_bootloader(function, data);
+        for report in to_hid_reports(&encoded) {
+            self.device.write(&report)?;
+        }
+        Ok(())
+    }
+
+    /// Blocks until a complete bootloader packet arrives or the timeout
+    /// elapses.
+    pub fn read_bootloader_packet(
+        &mut self,
+        timeout: Duration,
+    ) -> Result<Option<BootloaderPacket>> {
+        let deadline = Instant::now() + timeout;
+        let mut buf = [0u8; 65];
+        loop {
+            if let Some(packet) = self.parser.next_bootloader_packet() {
+                return Ok(Some(packet));
+            }
+            let remaining = deadline.saturating_duration_since(Instant::now());
+            if remaining.is_zero() {
+                return Ok(None);
+            }
+            let timeout_ms = remaining.as_millis().min(i32::MAX as u128) as i32;
+            let read = self.device.read_timeout(&mut buf, timeout_ms)?;
+            if read == 0 {
+                continue;
+            }
+            if self.debug {
+                eprintln!("rx report ({read} bytes): {}", hex(&buf[..read]));
+            }
+            self.parser.feed_report(&buf[..read]);
+        }
     }
 
     /// Blocks until a complete packet arrives or the timeout elapses.
