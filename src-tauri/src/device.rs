@@ -27,7 +27,27 @@ enum DeviceRequest {
         timeout: Duration,
         reply: SyncSender<Result<Option<Packet>, String>>,
     },
+    /// A multi-step operation that needs exclusive use of the connection
+    /// (IR/ADT transfers and other long sequences).
+    Job {
+        job: DeviceJob,
+        reply: SyncSender<Result<(), String>>,
+    },
     Shutdown,
+}
+
+/// Multi-step device operations executed by the worker thread.
+pub enum DeviceJob {
+    WriteIr {
+        position: u8,
+        name: String,
+        data: Vec<u8>,
+    },
+    WriteAdt {
+        position: u8,
+        name: String,
+        data: Vec<u8>,
+    },
 }
 
 struct Pending {
@@ -83,6 +103,13 @@ impl DeviceState {
         let worker = guard.as_ref().ok_or("device not connected")?;
         worker.send(function, data, expected, timeout)
     }
+
+    /// Runs a multi-step job on the worker thread.
+    pub fn run_job(&self, job: DeviceJob) -> Result<(), String> {
+        let guard = self.worker.lock().map_err(|_| "device state is poisoned")?;
+        let worker = guard.as_ref().ok_or("device not connected")?;
+        worker.run_job(job)
+    }
 }
 
 struct DeviceWorker {
@@ -124,6 +151,16 @@ impl DeviceWorker {
             )
         })?
     }
+
+    fn run_job(&self, job: DeviceJob) -> Result<(), String> {
+        let (reply, reply_rx) = mpsc::sync_channel(1);
+        self.tx
+            .send(DeviceRequest::Job { job, reply })
+            .map_err(|_| "device worker stopped".to_string())?;
+        reply_rx
+            .recv_timeout(Duration::from_secs(180))
+            .map_err(|_| "timed out waiting for the device job".to_string())?
+    }
 }
 
 impl Drop for DeviceWorker {
@@ -162,6 +199,23 @@ fn run(mut conn: Connection, requests: Receiver<DeviceRequest>, on_event: impl F
                 }
             }
             Ok(DeviceRequest::Shutdown) | Err(RecvTimeoutError::Disconnected) => return,
+            Ok(DeviceRequest::Job { job, reply }) => {
+                let result = match job {
+                    DeviceJob::WriteIr {
+                        position,
+                        name,
+                        data,
+                    } => conn.write_ir_slot(position, &name, &data),
+                    DeviceJob::WriteAdt {
+                        position,
+                        name,
+                        data,
+                    } => conn.write_adt_slot(position, &name, &data),
+                }
+                .map_err(|err| err.to_string());
+                let _ = reply.send(result);
+                continue;
+            }
             Err(RecvTimeoutError::Timeout) => {}
         }
 

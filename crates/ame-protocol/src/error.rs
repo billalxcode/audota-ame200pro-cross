@@ -12,6 +12,14 @@ pub enum Error {
     InvalidSettingLength(usize),
     #[error("invalid firmware file: {0}")]
     InvalidFirmware(String),
+    #[error("invalid WAV file: {0}")]
+    InvalidWav(String),
+    #[error("invalid IR data length {0}: expected 8192 bytes")]
+    InvalidIrData(usize),
+    #[error("invalid ADT data length {0}: expected 10240 bytes")]
+    InvalidAdtData(usize),
+    #[error("invalid slot index {0}")]
+    InvalidSlot(u8),
     #[error("HID error: {0}")]
     Hid(String),
     #[error("device not found (VID 0x{vid:04x}, PID 0x{pid:04x})")]

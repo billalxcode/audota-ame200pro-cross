@@ -144,7 +144,7 @@ impl Preset {
             *slot = EffectSlot::parse(&data[offset..offset + EFFECT_SIZE]);
         }
         Ok(Self {
-            name: read_name(&data[..NAME_SIZE]),
+            name: name_from_bytes(&data[..NAME_SIZE]),
             bpm_raw: read_f32(data, NAME_SIZE),
             effect_num: data[32],
             effects,
@@ -259,7 +259,7 @@ pub fn mic_param_from_index(index: u16) -> f32 {
 }
 
 /// Reads a NUL-terminated ASCII name.
-fn read_name(bytes: &[u8]) -> String {
+pub fn name_from_bytes(bytes: &[u8]) -> String {
     let end = bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len());
     bytes[..end]
         .iter()
@@ -435,14 +435,14 @@ mod tests {
         let mut buf = [0u8; NAME_SIZE];
         write_name(&mut buf, &"A".repeat(40));
         assert_eq!(buf, [b'A'; NAME_SIZE]);
-        assert_eq!(read_name(&buf), "A".repeat(NAME_SIZE));
+        assert_eq!(name_from_bytes(&buf), "A".repeat(NAME_SIZE));
 
         let mut buf = [0u8; NAME_SIZE];
         write_name(&mut buf, "héllo");
-        assert_eq!(read_name(&buf), "h  llo");
+        assert_eq!(name_from_bytes(&buf), "h  llo");
 
         let encoded = name_to_bytes("hello");
-        assert_eq!(read_name(&encoded), "hello");
+        assert_eq!(name_from_bytes(&encoded), "hello");
     }
 
     #[test]

@@ -1,13 +1,18 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import "./App.css";
 import { events } from "./bindings";
 import { DeviceBar } from "./components/DeviceBar";
+import { IrAdtPanel } from "./components/IrAdtPanel";
 import { PresetEditor } from "./components/PresetEditor";
 import { PresetList } from "./components/PresetList";
 import { useDeviceStore } from "./store/device";
 
+type View = "presets" | "ir";
+
 function App() {
+  const [view, setView] = useState<View>("presets");
+
   useEffect(() => {
     const unlisten = events.deviceEvent.listen(({ payload }) => {
       const store = useDeviceStore.getState();
@@ -28,11 +33,49 @@ function App() {
   return (
     <div className="flex h-full flex-col bg-neutral-950 text-neutral-100">
       <DeviceBar />
+      <nav className="flex items-center gap-1 border-b border-neutral-800 bg-neutral-900/40 px-2 py-1">
+        <TabButton active={view === "presets"} onClick={() => setView("presets")}>
+          Presets
+        </TabButton>
+        <TabButton active={view === "ir"} onClick={() => setView("ir")}>
+          IR / ADT
+        </TabButton>
+      </nav>
       <div className="flex min-h-0 flex-1">
-        <PresetList />
-        <PresetEditor />
+        {view === "presets" ? (
+          <>
+            <PresetList />
+            <PresetEditor />
+          </>
+        ) : (
+          <IrAdtPanel />
+        )}
       </div>
     </div>
+  );
+}
+
+function TabButton({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`rounded px-3 py-1 text-xs transition-colors ${
+        active
+          ? "bg-neutral-800 text-amber-300"
+          : "text-neutral-400 hover:bg-neutral-800/60"
+      }`}
+    >
+      {children}
+    </button>
   );
 }
 

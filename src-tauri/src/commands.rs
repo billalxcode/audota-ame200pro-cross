@@ -9,22 +9,27 @@ use std::time::Duration;
 use ame_protocol::commands::{
     CMD_ADD_NEW_EFFECT, CMD_CHANGE_AMP_MODE, CMD_CHANGE_CAB_MODE, CMD_CHANGE_EFFECT,
     CMD_CHANGE_MIC, CMD_DELETE_EFFECT, CMD_GET_CURRENT_PRESET, CMD_GET_DEVICE_SETTING,
-    CMD_GET_DEVICE_VERSION_INFO, CMD_GET_PRESET_BY_INDEX, CMD_GET_PRESET_LIST_ENTRY,
-    CMD_IMPORT_PRESET, CMD_RENDER_IS_READY, CMD_SAVE_PRESET, CMD_SET_CURRENT_PRESET_INDEX,
-    CMD_SET_EFFECT_PARAM, CMD_SET_EFFECT_POSITION, CMD_SET_EFFECT_STATUS, CMD_SET_PRESET_BPM,
-    CMD_SET_PRESET_NAME, EVT_CURRENT_PRESET_DATA, EVT_DEVICE_SETTING, EVT_IMPORT_PRESET_RESULT,
-    EVT_PRESET_BY_INDEX, EVT_PRESET_NAME, EVT_VERSION_INFO,
+    CMD_GET_DEVICE_VERSION_INFO, CMD_GET_IR_NAME_BY_INDEX, CMD_GET_PRESET_BY_INDEX,
+    CMD_GET_PRESET_LIST_ENTRY, CMD_IMPORT_PRESET, CMD_REMOVE_IR_ADT, CMD_RENDER_IS_READY,
+    CMD_SAVE_PRESET, CMD_SET_CURRENT_PRESET_INDEX, CMD_SET_EFFECT_PARAM, CMD_SET_EFFECT_POSITION,
+    CMD_SET_EFFECT_STATUS, CMD_SET_PRESET_BPM, CMD_SET_PRESET_NAME, EVT_CURRENT_PRESET_DATA,
+    EVT_DEVICE_SETTING, EVT_IMPORT_PRESET_RESULT, EVT_IR_NAME, EVT_PRESET_BY_INDEX,
+    EVT_PRESET_NAME, EVT_VERSION_INFO,
+};
+use ame_protocol::ir::{
+    ADT_POSITION_OFFSET, ADT_SLOT_COUNT, IR_SLOT_COUNT, adt_data_from_container, samples_to_bytes,
+    wav_to_ir_samples,
 };
 use ame_protocol::preset::{
-    EFFECT_SIZE, MAX_PRESET_COUNT, PRESET_DATA_SIZE, PRESET_VERSION, Preset, name_to_bytes,
-    raw_from_bpm,
+    EFFECT_SIZE, MAX_PRESET_COUNT, PRESET_DATA_SIZE, PRESET_VERSION, Preset, name_from_bytes,
+    name_to_bytes, raw_from_bpm,
 };
 use ame_protocol::transport::Connection;
 use tauri::{AppHandle, State};
 use tauri_specta::Event;
 
-use crate::device::DeviceState;
-use crate::dto::{DeviceEvent, DeviceStatus, PresetDto};
+use crate::device::{DeviceJob, DeviceState};
+use crate::dto::{DeviceEvent, DeviceStatus, IrSlotInfo, PresetDto};
 
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(5);
 const IMPORT_TIMEOUT: Duration = Duration::from_secs(10);
@@ -382,6 +387,93 @@ pub fn import_preset_from_file(
         IMPORT_TIMEOUT,
     )?;
     Ok(())
+}
+
+#[tauri::command]
+pub fn get_ir_list(state: State<'_, DeviceState>) -> Result<Vec<IrSlotInfo>, String> {
+    slot_list(&state, 0, IR_SLOT_COUNT as u8)
+}
+
+#[tauri::command]
+pub fn get_adt_list(state: State<'_, DeviceState>) -> Result<Vec<IrSlotInfo>, String> {
+    slot_list(&state, ADT_POSITION_OFFSET, ADT_SLOT_COUNT as u8)
+}
+
+fn slot_list(state: &DeviceState, start: u8, count: u8) -> Result<Vec<IrSlotInfo>, String> {
+    let mut slots = Vec::with_capacity(usize::from(count));
+    for offset in 0..count {
+        let response = state
+            .send(
+                CMD_GET_IR_NAME_BY_INDEX,
+                vec![start + offset],
+                Some(EVT_IR_NAME),
+                REQUEST_TIMEOUT,
+            )?
+            .ok_or("missing device response")?;
+        let status = response.data.get(1).copied().unwrap_or(0);
+        let name = name_from_bytes(response.data.get(2..28).unwrap_or_default());
+        slots.push(IrSlotInfo {
+            index: offset,
+            name,
+            status,
+        });
+    }
+    Ok(slots)
+}
+
+#[tauri::command]
+pub fn import_ir_file(
+    position: u8,
+    path: String,
+    state: State<'_, DeviceState>,
+) -> Result<(), String> {
+    let buffer = std::fs::read(&path).map_err(|err| err.to_string())?;
+    let samples = wav_to_ir_samples(&buffer).map_err(|err| err.to_string())?;
+    let data = samples_to_bytes(&samples);
+    state.run_job(DeviceJob::WriteIr {
+        position,
+        name: file_stem(&path),
+        data,
+    })
+}
+
+#[tauri::command]
+pub fn import_adt_file(
+    position: u8,
+    path: String,
+    state: State<'_, DeviceState>,
+) -> Result<(), String> {
+    let buffer = std::fs::read(&path).map_err(|err| err.to_string())?;
+    let data = adt_data_from_container(&buffer).map_err(|err| err.to_string())?;
+    state.run_job(DeviceJob::WriteAdt {
+        position,
+        name: file_stem(&path),
+        data,
+    })
+}
+
+#[tauri::command]
+pub fn remove_ir(index: u8, state: State<'_, DeviceState>) -> Result<(), String> {
+    let _ = state.send(CMD_REMOVE_IR_ADT, vec![index], None, REQUEST_TIMEOUT)?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn remove_adt(index: u8, state: State<'_, DeviceState>) -> Result<(), String> {
+    let _ = state.send(
+        CMD_REMOVE_IR_ADT,
+        vec![ADT_POSITION_OFFSET + index],
+        None,
+        REQUEST_TIMEOUT,
+    )?;
+    Ok(())
+}
+
+fn file_stem(path: &str) -> String {
+    std::path::Path::new(path)
+        .file_stem()
+        .map(|stem| stem.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "slot".to_string())
 }
 
 /// Decodes a NUL-terminated ASCII payload.

@@ -9,6 +9,8 @@ pub mod commands;
 pub mod crc;
 pub mod error;
 pub mod firmware;
+pub mod ir;
+pub mod ops;
 pub mod packet;
 pub mod preset;
 pub mod settings;

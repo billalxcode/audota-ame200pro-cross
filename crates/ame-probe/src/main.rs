@@ -29,6 +29,10 @@ use ame_protocol::commands::{
     EVT_IR_ADT_DATA, EVT_PRESET_BY_INDEX, EVT_PRESET_NAME, EVT_PRESET_SAVE, EVT_VERSION_INFO,
 };
 use ame_protocol::firmware::FirmwareFile;
+use ame_protocol::ir::{
+    ADT_SLOT_COUNT, IR_SLOT_COUNT, adt_data_from_container, ir_samples_to_wav, samples_to_bytes,
+    wav_to_ir_samples,
+};
 use ame_protocol::packet::Packet;
 use ame_protocol::preset::{
     MAX_PRESET_COUNT, PRESET_DATA_SIZE, PRESET_VERSION, Preset, name_to_bytes,
@@ -318,6 +322,61 @@ fn run() -> Result<(), Box<dyn Error>> {
             let preset = read_preset(&mut conn, index)?;
             println!("slot {index} name now: {}", preset.name);
         }
+        "ir-list" => {
+            for index in 0..IR_SLOT_COUNT as u8 {
+                let (status, name) = conn.slot_name(index)?;
+                println!("IR  {index:2}: [{status}] {name}");
+            }
+            for offset in 0..ADT_SLOT_COUNT as u8 {
+                let (status, name) = conn.slot_name(20 + offset)?;
+                println!("ADT {offset:2}: [{status}] {name}");
+            }
+        }
+        "ir-import" => {
+            let position = parse_arg::<u8>(&args, 1, "ir-import <position> <file.wav>")?;
+            let path = args
+                .get(2)
+                .ok_or("usage: ame-probe ir-import <position> <file.wav>")?;
+            let samples = wav_to_ir_samples(&fs::read(path)?)?;
+            let name = short_file_stem(path);
+            conn.write_ir_slot(position, &name, &samples_to_bytes(&samples))?;
+            println!("IR slot {position} written as {name:?}");
+        }
+        "adt-import" => {
+            let position = parse_arg::<u8>(&args, 1, "adt-import <position> <file.gnr>")?;
+            let path = args
+                .get(2)
+                .ok_or("usage: ame-probe adt-import <position> <file.gnr>")?;
+            let data = adt_data_from_container(&fs::read(path)?)?;
+            let name = short_file_stem(path);
+            conn.write_adt_slot(position, &name, &data)?;
+            println!("ADT slot {position} written as {name:?}");
+        }
+        "ir-export" => {
+            let position = parse_arg::<u8>(&args, 1, "ir-export <position> <file.wav>")?;
+            let path = args
+                .get(2)
+                .ok_or("usage: ame-probe ir-export <position> <file.wav>")?;
+            let (name, data) = conn.read_ir_slot(position)?;
+            let samples: Vec<f32> = data
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .map(|chunk| f32::from_le_bytes(*chunk))
+                .collect();
+            fs::write(path, ir_samples_to_wav(&samples))?;
+            println!("IR slot {position} ({name:?}) exported to {path}");
+        }
+        "ir-remove" => {
+            let position = parse_arg::<u8>(&args, 1, "ir-remove <position>")?;
+            conn.remove_ir(position)?;
+            println!("IR slot {position} removal sent");
+        }
+        "adt-remove" => {
+            let position = parse_arg::<u8>(&args, 1, "adt-remove <position>")?;
+            conn.remove_adt(position)?;
+            println!("ADT slot {position} removal sent");
+        }
         "raw" => {
             let function = parse_hex_byte(&args, 1)?;
             let data = match args.get(2) {
@@ -363,6 +422,14 @@ writes to the device:
   set-name <index> <name>        rename a preset slot
   param <effect> <param> <value> change a param of the active preset
   save <index> <name>           save the active preset into a slot
+
+IR / ADT:
+  ir-list                       names and status of all IR and ADT slots
+  ir-import <pos> <file.wav>     import a WAV into an IR slot
+  ir-export <pos> <file.wav>     export an IR slot to a WAV file
+  ir-remove <pos>               clear an IR slot
+  adt-import <pos> <file.gnr>    import an ADT/GNR into an ADT slot
+  adt-remove <pos>              clear an ADT slot
 
 firmware:
   firmware-info <file.mr>       parse and print a firmware file
@@ -701,6 +768,13 @@ fn default_backup_path() -> String {
         .map(|duration| duration.as_secs())
         .unwrap_or(0);
     format!("AME200-PRO-BACKUP-{secs}.ameprobk")
+}
+
+fn short_file_stem(path: &str) -> String {
+    std::path::Path::new(path)
+        .file_stem()
+        .map(|stem| stem.to_string_lossy().chars().take(28).collect())
+        .unwrap_or_else(|| "slot".to_string())
 }
 
 /// Decodes a NUL-terminated ASCII payload.

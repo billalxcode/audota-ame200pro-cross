@@ -33,6 +33,12 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             commands::change_mic,
             commands::export_preset_to_file,
             commands::import_preset_from_file,
+            commands::get_ir_list,
+            commands::get_adt_list,
+            commands::import_ir_file,
+            commands::import_adt_file,
+            commands::remove_ir,
+            commands::remove_adt,
         ])
         .events(collect_events![dto::DeviceEvent])
 }

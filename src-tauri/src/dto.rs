@@ -22,6 +22,16 @@ pub struct DeviceStatus {
     pub firmware_version: Option<String>,
 }
 
+/// One IR or ADT slot as reported by the device.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct IrSlotInfo {
+    pub index: u8,
+    pub name: String,
+    /// 1 when the slot is in use.
+    pub status: u8,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct EffectDto {

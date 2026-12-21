@@ -30,6 +30,12 @@ export const commands = {
 	changeMic: (index: number, param: number, value: number | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("change_mic", { index, param, value }, options),
 	exportPresetToFile: (index: number, path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("export_preset_to_file", { index, path }, options),
 	importPresetFromFile: (index: number, path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("import_preset_from_file", { index, path }, options),
+	getIrList: (options?: InvokeOptions) => __TAURI_INVOKE<IrSlotInfo[]>("get_ir_list", undefined, options),
+	getAdtList: (options?: InvokeOptions) => __TAURI_INVOKE<IrSlotInfo[]>("get_adt_list", undefined, options),
+	importIrFile: (position: number, path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("import_ir_file", { position, path }, options),
+	importAdtFile: (position: number, path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("import_adt_file", { position, path }, options),
+	removeIr: (index: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_ir", { index }, options),
+	removeAdt: (index: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_adt", { index }, options),
 };
 
 /** Events */
@@ -102,6 +108,14 @@ export type EffectDto = {
 	subStatus: number,
 	/**  All 15 normalized parameter values. */
 	params: (number | null)[],
+};
+
+/**  One IR or ADT slot as reported by the device. */
+export type IrSlotInfo = {
+	index: number,
+	name: string,
+	/**  1 when the slot is in use. */
+	status: number,
 };
 
 export type PresetDto = {

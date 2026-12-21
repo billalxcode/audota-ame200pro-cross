@@ -79,3 +79,5 @@ pub const EVT_CURRENT_PRESET_DATA: u8 = 128;
 pub const EVT_DEVICE_SETTING: u8 = 130;
 /// Response carrying the firmware version string.
 pub const EVT_VERSION_INFO: u8 = 135;
+/// Response carrying an IR/ADT slot name (`CMD_GET_IR_NAME_BY_INDEX`).
+pub const EVT_IR_NAME: u8 = 137;
