@@ -22,7 +22,6 @@ import { GearThumb } from "./GearThumb";
 import { OverdriveFaceplate } from "./OverdriveFaceplate";
 
 export const EFFECT_DRAG_MIME = "application/x-ame-effect-index";
-export const CHAIN_DRAG_MIME = "application/x-ame-chain-index";
 
 /** WebKit hides custom data during dragover, so text/plain carries a tag. */
 function hasEffectDrag(dt: DataTransfer): boolean {
@@ -36,12 +35,7 @@ function readEffectIndex(dt: DataTransfer): number | null {
   return plain.startsWith("fx:") ? Number(plain.slice(3)) : null;
 }
 
-function readChainIndex(dt: DataTransfer): number | null {
-  const raw = dt.getData(CHAIN_DRAG_MIME);
-  if (raw) return Number(raw);
-  const plain = dt.getData("text/plain");
-  return plain.startsWith("chain:") ? Number(plain.slice(6)) : null;
-}
+
 
 function formatBpm(value: number | null | undefined): string {
   return (value ?? 0).toFixed(1).padStart(5, "0");
@@ -64,8 +58,17 @@ export function PresetEditor() {
   const [fileMessage, setFileMessage] = useState<string | null>(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [dragOverChain, setDragOverChain] = useState(false);
-  const [dragFrom, setDragFrom] = useState<number | null>(null);
-  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+  // Chain reordering uses pointer events, not HTML5 drag-and-drop:
+  // WebKitGTK (the Linux Tauri webview) is unreliable with native drags.
+  const pointerDrag = useRef<{
+    from: number;
+    startX: number;
+    startY: number;
+    moved: boolean;
+  } | null>(null);
+  const blockRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [pointerDragFrom, setPointerDragFrom] = useState<number | null>(null);
+  const [pointerDropIndex, setPointerDropIndex] = useState<number | null>(null);
   const [tapFlash, setTapFlash] = useState(false);
   const taps = useRef<number[]>([]);
 
@@ -177,6 +180,70 @@ export function PresetEditor() {
     const def = EFFECTS.find((e) => e.effect_index === effectIndex);
     if (!def) return;
     await addEffect(def);
+  }
+
+  function indexAtX(clientX: number): number | null {
+    let best: number | null = null;
+    let bestDist = Infinity;
+    blockRefs.current.forEach((el, index) => {
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const inside = clientX >= rect.left && clientX <= rect.right;
+      const dist = inside
+        ? 0
+        : Math.min(Math.abs(clientX - rect.left), Math.abs(clientX - rect.right));
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = index;
+      }
+    });
+    return best;
+  }
+
+  function startPointerDrag(index: number, event: React.PointerEvent<HTMLDivElement>) {
+    if (event.button !== 0) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    pointerDrag.current = {
+      from: index,
+      startX: event.clientX,
+      startY: event.clientY,
+      moved: false,
+    };
+    setPointerDragFrom(index);
+  }
+
+  function movePointerDrag(index: number, event: React.PointerEvent<HTMLDivElement>) {
+    const drag = pointerDrag.current;
+    if (!drag || drag.from !== index) return;
+    if (
+      !drag.moved &&
+      Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) > 6
+    ) {
+      drag.moved = true;
+    }
+    if (drag.moved) setPointerDropIndex(indexAtX(event.clientX));
+  }
+
+  function endPointerDrag(index: number, event: React.PointerEvent<HTMLDivElement>) {
+    const drag = pointerDrag.current;
+    if (!drag || drag.from !== index) return;
+    const target = drag.moved ? indexAtX(event.clientX) : null;
+    pointerDrag.current = null;
+    setPointerDragFrom(null);
+    setPointerDropIndex(null);
+    if (!drag.moved) {
+      setSelectedIndex(index);
+      return;
+    }
+    if (target != null && target !== index) {
+      void moveEffect(index, target).then(() => setSelectedIndex(target));
+    }
+  }
+
+  function cancelPointerDrag() {
+    pointerDrag.current = null;
+    setPointerDragFrom(null);
+    setPointerDropIndex(null);
   }
 
   const effectiveSelectedIndex =
@@ -425,59 +492,27 @@ export function PresetEditor() {
               return (
                 <div
                   key={chainIndex}
-                  draggable
-                  onDragStart={(e) => {
-                    // The wrapper carries the drag: WebKit does not reliably
-                    // start native drags from a <button>.
-                    e.dataTransfer.setData(CHAIN_DRAG_MIME, String(chainIndex));
-                    e.dataTransfer.setData("text/plain", `chain:${chainIndex}`);
-                    e.dataTransfer.effectAllowed = "move";
-                    setDragFrom(chainIndex);
+                  ref={(el) => {
+                    blockRefs.current[chainIndex] = el;
                   }}
-                  onDragEnd={() => {
-                    setDragFrom(null);
-                    setDragOverIndex(null);
-                  }}
-                  onDragOver={(e) => {
-                    if (!e.dataTransfer.types.includes("text/plain")) return;
-                    e.preventDefault();
-                    e.dataTransfer.dropEffect = "move";
-                    if (dragOverIndex !== chainIndex) setDragOverIndex(chainIndex);
-                  }}
-                  onDragLeave={() =>
-                    setDragOverIndex((current) =>
-                      current === chainIndex ? null : current,
-                    )
-                  }
-                  onDrop={(e) => {
-                    const from = readChainIndex(e.dataTransfer);
-                    // A library drag dropped on a block falls through to the
-                    // chain container, which adds it.
-                    if (from == null || Number.isNaN(from)) return;
-                    e.preventDefault();
-                    e.stopPropagation();
-                    setDragOverIndex(null);
-                    setDragFrom(null);
-                    if (from === chainIndex) return;
-                    void moveEffect(from, chainIndex).then(() =>
-                      setSelectedIndex(chainIndex),
-                    );
-                  }}
-                  className="flex shrink-0 cursor-grab items-center active:cursor-grabbing"
+                  onPointerDown={(e) => startPointerDrag(chainIndex, e)}
+                  onPointerMove={(e) => movePointerDrag(chainIndex, e)}
+                  onPointerUp={(e) => endPointerDrag(chainIndex, e)}
+                  onPointerCancel={cancelPointerDrag}
+                  className={`flex shrink-0 cursor-grab touch-none select-none items-center active:cursor-grabbing ${
+                    pointerDragFrom === chainIndex ? "opacity-50" : ""
+                  }`}
                 >
                   <Cable />
                   <button
                     type="button"
-                    onClick={() => setSelectedIndex(chainIndex)}
                     title={`${effectName(effect.effectIndex)} (slot ${chainIndex}) - drag to reorder`}
                     className={`at-focus relative flex h-[58px] w-[44px] shrink-0 items-center justify-center overflow-hidden rounded-[2px] border p-0.5 shadow-[0_3px_6px_rgba(0,0,0,0.55)] transition-transform ${
                       active
                         ? "border-[#f0a052] ring-1 ring-[#e78a2e]/60"
                         : "border-black/70 hover:-translate-y-0.5"
                     } ${
-                      dragFrom === chainIndex ? "opacity-40" : ""
-                    } ${
-                      dragOverIndex === chainIndex
+                      pointerDropIndex === chainIndex
                         ? "outline outline-2 outline-offset-1 outline-[var(--at-orange)]"
                         : ""
                     }`}
