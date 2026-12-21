@@ -1,0 +1,16 @@
+[package]
+name = "ame-cli"
+description = "CLI for the AME 200 Pro designed for AI/MCP use"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "ame-cli"
+path = "src/main.rs"
+
+[dependencies]
+ame-protocol = { path = "../ame-protocol" }
+clap = { version = "4", features = ["derive"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+cpal = "0.15"
