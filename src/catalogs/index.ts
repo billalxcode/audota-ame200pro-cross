@@ -127,6 +127,11 @@ export function isOverdriveEffect(effectIndex: number): boolean {
   return effectIndex >= 1100 && effectIndex <= 1121;
 }
 
+/** EQ effects (1600..1602). */
+export function isEqEffect(effectIndex: number): boolean {
+  return effectIndex >= 1600 && effectIndex <= 1602;
+}
+
 export function effectName(effectIndex: number): string {
   const def = effectDef(effectIndex);
   if (!def) return `fx ${effectIndex}`;

@@ -15,6 +15,7 @@ import {
   effectName,
   effectToneSetting,
   isCompressorEffect,
+  isEqEffect,
   isOverdriveEffect,
   paramLabel,
   paramToUi,
@@ -57,7 +58,8 @@ export function EffectCard({
   const hasFaceplate =
     isAmpFamily ||
     isCompressorEffect(effect.effectIndex) ||
-    isOverdriveEffect(effect.effectIndex);
+    isOverdriveEffect(effect.effectIndex) ||
+    isEqEffect(effect.effectIndex);
 
   return (
     <article
