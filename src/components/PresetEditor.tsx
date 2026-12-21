@@ -18,38 +18,13 @@ import { AmpFaceplate } from "./AmpFaceplate";
 import { CompressorFaceplate } from "./CompressorFaceplate";
 import { EffectCard } from "./EffectCard";
 import { EqFaceplate } from "./EqFaceplate";
+import { GearThumb } from "./GearThumb";
 import { OverdriveFaceplate } from "./OverdriveFaceplate";
 
 export const EFFECT_DRAG_MIME = "application/x-ame-effect-index";
 
 function formatBpm(value: number | null | undefined): string {
   return (value ?? 0).toFixed(1).padStart(5, "0");
-}
-
-function pedalStyle(effectIndex: number): { bg: string; ink: string; tag: string } {
-  if (effectIndex === 1502)
-    return { bg: "linear-gradient(180deg,#2b2620,#14110d)", ink: "#efe3c4", tag: "CAB" };
-  if (effectIndex >= 1500 && effectIndex <= 1501)
-    return { bg: "linear-gradient(180deg,#3a3125,#191510)", ink: "#efe3c4", tag: "AMP" };
-  if (effectIndex >= 1100 && effectIndex <= 1121)
-    return { bg: "linear-gradient(180deg,#2f8a4e,#1b6336)", ink: "#f2fff6", tag: "DRIVE" };
-  if (effectIndex >= 1200 && effectIndex <= 1203)
-    return { bg: "linear-gradient(180deg,#b23a3a,#7c2020)", ink: "#fff4f4", tag: "COMP" };
-  if (effectIndex >= 1300 && effectIndex <= 1304)
-    return { bg: "linear-gradient(180deg,#5c4a78,#392d4e)", ink: "#f5f1ff", tag: "FILTER" };
-  if (effectIndex >= 1400 && effectIndex <= 1400)
-    return { bg: "linear-gradient(180deg,#4c4842,#2c2925)", ink: "#f4f4f4", tag: "GATE" };
-  if (effectIndex >= 1600 && effectIndex <= 1602)
-    return { bg: "linear-gradient(180deg,#4f6f57,#30463a)", ink: "#f0f7f1", tag: "EQ" };
-  if (effectIndex >= 1700 && effectIndex <= 1718)
-    return { bg: "linear-gradient(180deg,#3f7d7a,#24514f)", ink: "#effcfa", tag: "MOD" };
-  if (effectIndex >= 1800 && effectIndex <= 1806)
-    return { bg: "linear-gradient(180deg,#46648a,#2b3f58)", ink: "#f0f6ff", tag: "DELAY" };
-  if (effectIndex >= 1900 && effectIndex <= 1905)
-    return { bg: "linear-gradient(180deg,#5a4a80,#372b54)", ink: "#f5f1ff", tag: "VERB" };
-  if (effectIndex >= 2000 && effectIndex <= 2000)
-    return { bg: "linear-gradient(180deg,#555049,#332f2b)", ink: "#f4f4f4", tag: "LEVEL" };
-  return { bg: "linear-gradient(180deg,#444,#262626)", ink: "#eee", tag: "FX" };
 }
 
 export function PresetEditor() {
@@ -431,7 +406,6 @@ export function PresetEditor() {
             <ChainJack label="IN" />
             {preset.effects.map((effect, chainIndex) => {
               const active = chainIndex === effectiveSelectedIndex;
-              const st = pedalStyle(effect.effectIndex);
               return (
                 <div key={chainIndex} className="flex shrink-0 items-center">
                   <Cable />
@@ -439,27 +413,17 @@ export function PresetEditor() {
                     type="button"
                     onClick={() => setSelectedIndex(chainIndex)}
                     title={`${effectName(effect.effectIndex)} (slot ${chainIndex})`}
-                    className={`at-focus relative flex h-[58px] w-[44px] shrink-0 flex-col items-center justify-between overflow-hidden rounded-[2px] border px-1 py-1 shadow-[0_3px_6px_rgba(0,0,0,0.55)] transition-transform ${
+                    className={`at-focus relative flex h-[58px] w-[44px] shrink-0 items-center justify-center overflow-hidden rounded-[2px] border p-0.5 shadow-[0_3px_6px_rgba(0,0,0,0.55)] transition-transform ${
                       active
                         ? "border-[#f0a052] ring-1 ring-[#e78a2e]/60"
                         : "border-black/70 hover:-translate-y-0.5"
                     }`}
-                    style={{
-                      background: st.bg,
-                      color: st.ink,
-                      opacity: effect.status ? 1 : 0.45,
-                    }}
+                    style={{ opacity: effect.status ? 1 : 0.45 }}
                   >
-                    <span className="w-full text-center text-[5.5px] font-bold tracking-[0.12em] opacity-80">
-                      {st.tag}
-                    </span>
-                    <ChainArt effectIndex={effect.effectIndex} />
-                    <span
-                      className={`h-1 w-1 rounded-full ${
-                        effect.status
-                          ? "bg-[#c8ff9a] shadow-[0_0_4px_rgba(200,255,154,0.9)]"
-                          : "bg-black/50"
-                      }`}
+                    <GearThumb
+                      effectIndex={effect.effectIndex}
+                      variant="chain"
+                      powered={effect.status === 1}
                     />
                   </button>
                 </div>
@@ -507,57 +471,6 @@ export function PresetEditor() {
 
       {dialog ? <AddEffectDialog mode={dialog} onClose={() => setDialog(null)} /> : null}
     </section>
-  );
-}
-
-/** Hardware art inside a chain block: amp head, cabinet or stompbox. */
-function ChainArt({ effectIndex }: { effectIndex: number }) {
-  if (effectIndex === 1500 || effectIndex === 1501) {
-    return (
-      <span className="flex w-full flex-col items-center">
-        <span className="at-tolex flex h-[13px] w-full items-center justify-center rounded-t-[1px] border border-black/60 border-b-0">
-          <span className="at-wordmark text-[5px] text-[#d8d0bc]">AME</span>
-        </span>
-        <span className="at-gold flex h-[13px] w-full items-center justify-center gap-[2px] rounded-b-[1px] border border-black/60">
-          <span className="h-[4px] w-[3px] rounded-[1px] bg-[#a3271d]" />
-          {[0, 1, 2, 3].map((i) => (
-            <span key={i} className="h-[4px] w-[4px] rounded-full border border-black/30 bg-[#efe7d2]" />
-          ))}
-        </span>
-      </span>
-    );
-  }
-  if (effectIndex === 1502) {
-    return (
-      <span className="at-tolex flex w-full items-center justify-center rounded-[1px] border border-black/60 p-[2px]">
-        <span className="at-grille flex h-[22px] w-full items-center justify-center gap-[2px] rounded-[1px] border border-black/50">
-          {[0, 1].map((i) => (
-            <span
-              key={i}
-              className="h-[9px] w-[9px] rounded-full"
-              style={{
-                background:
-                  "radial-gradient(circle at 50% 50%, #444 0 18%, #161616 19% 36%, #333 37% 60%, #101010 61%)",
-              }}
-            />
-          ))}
-        </span>
-      </span>
-    );
-  }
-  return (
-    <span className="flex flex-wrap items-center justify-center gap-[3px]">
-      {[0, 1, 2].map((i) => (
-        <span
-          key={i}
-          className="h-[7px] w-[7px] rounded-full border border-black/40"
-          style={{
-            background:
-              "radial-gradient(circle at 35% 30%, rgba(255,255,255,0.55), rgba(0,0,0,0.35))",
-          }}
-        />
-      ))}
-    </span>
   );
 }
 
