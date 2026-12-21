@@ -132,6 +132,16 @@ export function isEqEffect(effectIndex: number): boolean {
   return effectIndex >= 1600 && effectIndex <= 1602;
 }
 
+/** Filter effects (1300..1304): envelope filter, auto-wah and wah models. */
+export function isFilterEffect(effectIndex: number): boolean {
+  return effectIndex >= 1300 && effectIndex <= 1304;
+}
+
+/** Noise cancellation / gate (1400). */
+export function isNoiseGateEffect(effectIndex: number): boolean {
+  return effectIndex === 1400;
+}
+
 export function effectName(effectIndex: number): string {
   const def = effectDef(effectIndex);
   if (!def) return `fx ${effectIndex}`;

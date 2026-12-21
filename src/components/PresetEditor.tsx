@@ -10,6 +10,8 @@ import {
   effectName,
   isCompressorEffect,
   isEqEffect,
+  isFilterEffect,
+  isNoiseGateEffect,
   isOverdriveEffect,
 } from "../catalogs";
 import { useDeviceStore } from "../store/device";
@@ -18,7 +20,9 @@ import { AmpFaceplate } from "./AmpFaceplate";
 import { CompressorFaceplate } from "./CompressorFaceplate";
 import { EffectCard } from "./EffectCard";
 import { EqFaceplate } from "./EqFaceplate";
+import { FilterFaceplate } from "./FilterFaceplate";
 import { GearThumb } from "./GearThumb";
+import { NoiseGateFaceplate } from "./NoiseGateFaceplate";
 import { OverdriveFaceplate } from "./OverdriveFaceplate";
 
 export const EFFECT_DRAG_MIME = "application/x-ame-effect-index";
@@ -261,11 +265,17 @@ export function PresetEditor() {
   const selectedIsOverdrive =
     selectedEffect && isOverdriveEffect(selectedEffect.effectIndex);
   const selectedIsEq = selectedEffect && isEqEffect(selectedEffect.effectIndex);
+  const selectedIsFilter =
+    selectedEffect && isFilterEffect(selectedEffect.effectIndex);
+  const selectedIsNoiseGate =
+    selectedEffect && isNoiseGateEffect(selectedEffect.effectIndex);
   const selectedHasFaceplate =
     !!selectedIsAmpFamily ||
     !!selectedIsCompressor ||
     !!selectedIsOverdrive ||
-    !!selectedIsEq;
+    !!selectedIsEq ||
+    !!selectedIsFilter ||
+    !!selectedIsNoiseGate;
 
   const chainCount = preset.effects.length;
   const cycleSelection = (delta: number) => {
@@ -383,6 +393,16 @@ export function PresetEditor() {
         {selectedIsEq && selectedEffect ? (
           <div className="p-3">
             <EqFaceplate chainIndex={effectiveSelectedIndex} effect={selectedEffect} />
+          </div>
+        ) : null}
+        {selectedIsFilter && selectedEffect ? (
+          <div className="p-3">
+            <FilterFaceplate chainIndex={effectiveSelectedIndex} effect={selectedEffect} />
+          </div>
+        ) : null}
+        {selectedIsNoiseGate && selectedEffect ? (
+          <div className="p-3">
+            <NoiseGateFaceplate chainIndex={effectiveSelectedIndex} effect={selectedEffect} />
           </div>
         ) : null}
 

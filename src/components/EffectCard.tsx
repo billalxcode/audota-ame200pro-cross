@@ -8,6 +8,8 @@ import {
   isAmpFamilyEffect,
   isCompressorEffect,
   isEqEffect,
+  isFilterEffect,
+  isNoiseGateEffect,
   isOverdriveEffect,
   paramLabel,
   paramToUi,
@@ -43,7 +45,9 @@ export function EffectCard({
     isAmpFamilyEffect(effect.effectIndex) ||
     isCompressorEffect(effect.effectIndex) ||
     isOverdriveEffect(effect.effectIndex) ||
-    isEqEffect(effect.effectIndex);
+    isEqEffect(effect.effectIndex) ||
+    isFilterEffect(effect.effectIndex) ||
+    isNoiseGateEffect(effect.effectIndex);
 
   return (
     <article
