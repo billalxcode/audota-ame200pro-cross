@@ -45,9 +45,9 @@ export function DeviceBar() {
             type="button"
             disabled={status === "connecting"}
             onClick={() => void connect()}
-            className="rounded-md border border-amber-500/50 bg-amber-500/10 px-3 py-1 text-xs text-amber-300 transition-colors hover:bg-amber-500/20 disabled:opacity-50"
+            className="rounded-md bg-amber-500 px-4 py-1.5 text-sm font-semibold text-black shadow transition-colors hover:bg-amber-400 disabled:cursor-wait disabled:opacity-60"
           >
-            Connect
+            {status === "connecting" ? "Connecting…" : "Connect device"}
           </button>
         )}
       </div>

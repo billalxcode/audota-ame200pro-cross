@@ -108,6 +108,9 @@ export const useDeviceStore = create<DeviceStore>()((set, get) => ({
   presetLoading: false,
 
   connect: async () => {
+    // Guard against double invocation (initial auto-connect plus a click,
+    // or React StrictMode's double effect in development).
+    if (get().status !== "disconnected") return;
     set({ status: "connecting", error: null });
     try {
       const status = await commands.deviceConnect();

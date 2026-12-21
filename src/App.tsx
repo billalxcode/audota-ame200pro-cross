@@ -31,6 +31,12 @@ function App() {
     };
   }, []);
 
+  // Try to connect once on startup; the Connect button in the header stays
+  // available as a manual retry when no device answers.
+  useEffect(() => {
+    void useDeviceStore.getState().connect();
+  }, []);
+
   return (
     <div className="flex h-full flex-col bg-neutral-950 text-neutral-100">
       <DeviceBar />
