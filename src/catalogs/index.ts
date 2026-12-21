@@ -122,6 +122,11 @@ export function isCompressorEffect(effectIndex: number): boolean {
   return effectIndex >= 1200 && effectIndex <= 1203;
 }
 
+/** Overdrive/distortion/fuzz effects (OD group, 1100..1121). */
+export function isOverdriveEffect(effectIndex: number): boolean {
+  return effectIndex >= 1100 && effectIndex <= 1121;
+}
+
 export function effectName(effectIndex: number): string {
   const def = effectDef(effectIndex);
   if (!def) return `fx ${effectIndex}`;

@@ -8,12 +8,14 @@ import {
   FX_INDEX_CAB,
   effectName,
   isCompressorEffect,
+  isOverdriveEffect,
 } from "../catalogs";
 import { useDeviceStore } from "../store/device";
 import { AddEffectDialog, type EffectDialogMode } from "./AddEffectDialog";
 import { AmpFaceplate } from "./AmpFaceplate";
 import { CompressorFaceplate } from "./CompressorFaceplate";
 import { EffectCard } from "./EffectCard";
+import { OverdriveFaceplate } from "./OverdriveFaceplate";
 
 /** f32 values are `number | null` in the bindings (NaN/Infinity become null). */
 function format(value: number | null, digits: number): string {
@@ -120,6 +122,8 @@ export function PresetEditor() {
       selectedEffect.effectIndex === FX_INDEX_CAB);
   const selectedIsCompressor =
     selectedEffect && isCompressorEffect(selectedEffect.effectIndex);
+  const selectedIsOverdrive =
+    selectedEffect && isOverdriveEffect(selectedEffect.effectIndex);
 
   return (
     <section className="flex min-w-0 flex-1 flex-col">
@@ -234,6 +238,15 @@ export function PresetEditor() {
       {selectedIsCompressor && selectedEffect ? (
         <div className="shrink-0 px-4 pt-3">
           <CompressorFaceplate
+            chainIndex={effectiveSelectedIndex}
+            effect={selectedEffect}
+          />
+        </div>
+      ) : null}
+
+      {selectedIsOverdrive && selectedEffect ? (
+        <div className="shrink-0 px-4 pt-3">
+          <OverdriveFaceplate
             chainIndex={effectiveSelectedIndex}
             effect={selectedEffect}
           />
