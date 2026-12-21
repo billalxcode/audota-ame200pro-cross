@@ -127,6 +127,11 @@ export function PresetEditor() {
   const selectedIsOverdrive =
     selectedEffect && isOverdriveEffect(selectedEffect.effectIndex);
   const selectedIsEq = selectedEffect && isEqEffect(selectedEffect.effectIndex);
+  const selectedHasFaceplate =
+    !!selectedIsAmpFamily ||
+    !!selectedIsCompressor ||
+    !!selectedIsOverdrive ||
+    !!selectedIsEq;
 
   return (
     <section className="flex min-w-0 flex-1 flex-col">
@@ -265,26 +270,25 @@ export function PresetEditor() {
         </div>
       ) : null}
 
-      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-4">
-        {preset.effects.length === 0 ? (
+      {preset.effects.length === 0 ? (
+        <div className="min-h-0 flex-1 overflow-y-auto p-4">
           <p className="text-sm text-neutral-500">
             This preset has no effects yet.
           </p>
-        ) : (
-          preset.effects.map((effect, chainIndex) => (
-            <EffectCard
-              key={chainIndex}
-              chainIndex={chainIndex}
-              effect={effect}
-              selected={chainIndex === effectiveSelectedIndex}
-              onSelect={setSelectedIndex}
-              onReplace={(index) =>
-                setDialog({ kind: "replace", chainIndex: index })
-              }
-            />
-          ))
-        )}
-      </div>
+        </div>
+      ) : selectedEffect && !selectedHasFaceplate ? (
+        <div className="min-h-0 flex-1 overflow-y-auto p-4">
+          <EffectCard
+            chainIndex={effectiveSelectedIndex}
+            effect={selectedEffect}
+            selected
+            onSelect={setSelectedIndex}
+            onReplace={(index) =>
+              setDialog({ kind: "replace", chainIndex: index })
+            }
+          />
+        </div>
+      ) : null}
 
       {dialog ? (
         <AddEffectDialog mode={dialog} onClose={() => setDialog(null)} />
