@@ -79,15 +79,14 @@ export function EffectCard({
         </button>
         <div className="ml-auto flex items-center gap-1">
           <IconButton
-            label="Move up - disabled: device firmware mishandles reordering (0x07)"
-            disabled
+            label="Move up"
+            disabled={chainIndex === 0}
             onClick={() => void moveEffect(chainIndex, chainIndex - 1)}
           >
             ↑
           </IconButton>
           <IconButton
-            label="Move down - disabled: device firmware mishandles reordering (0x07)"
-            disabled
+            label="Move down"
             onClick={() => void moveEffect(chainIndex, chainIndex + 1)}
           >
             ↓

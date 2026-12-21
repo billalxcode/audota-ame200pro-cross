@@ -22,6 +22,7 @@ import { GearThumb } from "./GearThumb";
 import { OverdriveFaceplate } from "./OverdriveFaceplate";
 
 export const EFFECT_DRAG_MIME = "application/x-ame-effect-index";
+export const CHAIN_DRAG_MIME = "application/x-ame-chain-index";
 
 function formatBpm(value: number | null | undefined): string {
   return (value ?? 0).toFixed(1).padStart(5, "0");
@@ -36,6 +37,7 @@ export function PresetEditor() {
   const refreshPreset = useDeviceStore((state) => state.refreshPreset);
   const refreshNames = useDeviceStore((state) => state.refreshNames);
   const addEffect = useDeviceStore((state) => state.addEffect);
+  const moveEffect = useDeviceStore((state) => state.moveEffect);
 
   const [name, setName] = useState("");
   const [bpm, setBpmInput] = useState("");
@@ -43,6 +45,8 @@ export function PresetEditor() {
   const [fileMessage, setFileMessage] = useState<string | null>(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [dragOverChain, setDragOverChain] = useState(false);
+  const [dragFrom, setDragFrom] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const [tapFlash, setTapFlash] = useState(false);
   const taps = useRef<number[]>([]);
 
@@ -411,12 +415,51 @@ export function PresetEditor() {
                   <Cable />
                   <button
                     type="button"
+                    draggable
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData(CHAIN_DRAG_MIME, String(chainIndex));
+                      e.dataTransfer.effectAllowed = "move";
+                      setDragFrom(chainIndex);
+                    }}
+                    onDragEnd={() => {
+                      setDragFrom(null);
+                      setDragOverIndex(null);
+                    }}
+                    onDragOver={(e) => {
+                      if (!e.dataTransfer.types.includes(CHAIN_DRAG_MIME)) return;
+                      e.preventDefault();
+                      e.dataTransfer.dropEffect = "move";
+                      if (dragOverIndex !== chainIndex) setDragOverIndex(chainIndex);
+                    }}
+                    onDragLeave={() =>
+                      setDragOverIndex((current) =>
+                        current === chainIndex ? null : current,
+                      )
+                    }
+                    onDrop={(e) => {
+                      const raw = e.dataTransfer.getData(CHAIN_DRAG_MIME);
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setDragOverIndex(null);
+                      setDragFrom(null);
+                      const from = Number(raw);
+                      if (!Number.isFinite(from) || from === chainIndex) return;
+                      void moveEffect(from, chainIndex).then(() =>
+                        setSelectedIndex(chainIndex),
+                      );
+                    }}
                     onClick={() => setSelectedIndex(chainIndex)}
-                    title={`${effectName(effect.effectIndex)} (slot ${chainIndex})`}
-                    className={`at-focus relative flex h-[58px] w-[44px] shrink-0 items-center justify-center overflow-hidden rounded-[2px] border p-0.5 shadow-[0_3px_6px_rgba(0,0,0,0.55)] transition-transform ${
+                    title={`${effectName(effect.effectIndex)} (slot ${chainIndex}) - drag to reorder`}
+                    className={`at-focus relative flex h-[58px] w-[44px] shrink-0 cursor-grab items-center justify-center overflow-hidden rounded-[2px] border p-0.5 shadow-[0_3px_6px_rgba(0,0,0,0.55)] transition-transform active:cursor-grabbing ${
                       active
                         ? "border-[#f0a052] ring-1 ring-[#e78a2e]/60"
                         : "border-black/70 hover:-translate-y-0.5"
+                    } ${
+                      dragFrom === chainIndex ? "opacity-40" : ""
+                    } ${
+                      dragOverIndex === chainIndex
+                        ? "outline outline-2 outline-offset-1 outline-[var(--at-orange)]"
+                        : ""
                     }`}
                     style={{ opacity: effect.status ? 1 : 0.45 }}
                   >
