@@ -13,7 +13,7 @@ export const commands = {
 	getCurrentPreset: (options?: InvokeOptions) => __TAURI_INVOKE<PresetDto>("get_current_preset", undefined, options),
 	getPreset: (index: number, options?: InvokeOptions) => __TAURI_INVOKE<PresetDto>("get_preset", { index }, options),
 	getPresetNames: (options?: InvokeOptions) => __TAURI_INVOKE<string[]>("get_preset_names", undefined, options),
-	getDeviceSetting: (options?: InvokeOptions) => __TAURI_INVOKE<number[]>("get_device_setting", undefined, options),
+	getDeviceSetting: (options?: InvokeOptions) => __TAURI_INVOKE<SettingsDto>("get_device_setting", undefined, options),
 	importPreset: (index: number, data: number[], options?: InvokeOptions) => __TAURI_INVOKE<null>("import_preset", { index, data }, options),
 	setEffectParam: (effect: number, param: number, value: number | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_effect_param", { effect, param, value }, options),
 	setEffectStatus: (index: number, status: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_effect_status", { index, status }, options),
@@ -36,6 +36,10 @@ export const commands = {
 	importAdtFile: (position: number, path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("import_adt_file", { position, path }, options),
 	removeIr: (index: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_ir", { index }, options),
 	removeAdt: (index: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_adt", { index }, options),
+	setGlobalBpm: (bpm: number | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_global_bpm", { bpm }, options),
+	setGlobalBpmStatus: (enabled: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_global_bpm_status", { enabled }, options),
+	setGlobalCab: (enabled: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_global_cab", { enabled }, options),
+	setLanguage: (language: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_language", { language }, options),
 };
 
 /** Events */
@@ -125,6 +129,29 @@ export type PresetDto = {
 	effectNum: number,
 	/**  The active effect chain (`effect_num` entries). */
 	effects: EffectDto[],
+};
+
+/**  Parsed device settings plus the raw 100-byte struct. */
+export type SettingsDto = {
+	raw: number[],
+	currentPresetIndex: number,
+	/**  0 = Chinese, 1 = English. */
+	language: number,
+	globalBpmStatus: number,
+	/**  Normalized wire value. */
+	globalBpm: number | null,
+	/**  BPM in the 40..260 range. */
+	globalBpmValue: number | null,
+	systemCab: number,
+	/**  Global cab status (byte 90; written by command 0x27). */
+	cabSw: number,
+	brightness: number,
+	ctrlFunState: number,
+	ctrlEffectState: number,
+	usbWetL: number | null,
+	usbWetR: number | null,
+	usbPlaybackL: number | null,
+	usbPlaybackR: number | null,
 };
 
 /* Tauri Specta runtime */

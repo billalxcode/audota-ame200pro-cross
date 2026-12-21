@@ -129,3 +129,10 @@ Dibandingkan byte-per-byte dengan `out/main/index.js` dan slice renderer:
 - `0x07` (reorder) masih destruktif di V1.3.8, sama seperti V1.3.7; tombol
   reorder tetap dinonaktifkan.
 - Struct setting tetap 100 byte dengan quirk offset yang sama seperti V1.3.7.
+
+## Setter setting (terverifikasi di V1.3.8)
+
+- `0x35 [0/1]` menulis `currentLanguage` (offset 1): 1 -> 0 -> 1 terbukti.
+- `0x27 [0/1]` (global cab) menulis **byte 90 (`cabSw`)**, bukan `systemCab`
+  (offset 73) yang tetap bernilai 1. Setelah perintah, perangkat mengirim
+  event 67 (sibuk) lalu event 3 (setting tersimpan).

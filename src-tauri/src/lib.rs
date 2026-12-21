@@ -39,6 +39,10 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             commands::import_adt_file,
             commands::remove_ir,
             commands::remove_adt,
+            commands::set_global_bpm,
+            commands::set_global_bpm_status,
+            commands::set_global_cab,
+            commands::set_language,
         ])
         .events(collect_events![dto::DeviceEvent])
 }

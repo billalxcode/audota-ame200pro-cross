@@ -156,7 +156,7 @@ export const useDeviceStore = create<DeviceStore>()((set, get) => ({
       ]);
       set({
         preset,
-        currentIndex: setting[0] ?? get().currentIndex,
+        currentIndex: setting.currentPresetIndex ?? get().currentIndex,
         presetLoading: false,
       });
     } catch (error) {

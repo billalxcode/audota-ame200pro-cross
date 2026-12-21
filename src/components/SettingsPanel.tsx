@@ -1,0 +1,247 @@
+import { useCallback, useEffect, useState } from "react";
+
+import { commands, type SettingsDto } from "../bindings";
+import { useDeviceStore } from "../store/device";
+
+export function SettingsPanel() {
+  const status = useDeviceStore((state) => state.status);
+  const [settings, setSettings] = useState<SettingsDto | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    if (status !== "connected") return;
+    setBusy(true);
+    try {
+      setSettings(await commands.getDeviceSetting());
+      setMessage(null);
+    } catch (error) {
+      setMessage(String(error));
+    } finally {
+      setBusy(false);
+    }
+  }, [status]);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  async function apply(action: () => Promise<unknown>, label: string) {
+    setBusy(true);
+    try {
+      await action();
+      setMessage(`${label} applied`);
+      await refresh();
+    } catch (error) {
+      setBusy(false);
+      setMessage(String(error));
+    }
+  }
+
+  if (status !== "connected") {
+    return (
+      <section className="flex flex-1 items-center justify-center p-6 text-sm text-neutral-500">
+        Connect to view device settings.
+      </section>
+    );
+  }
+
+  if (!settings) {
+    return (
+      <section className="flex flex-1 items-center justify-center p-6 text-sm text-neutral-500">
+        {busy ? "Loading settings…" : "No settings loaded."}
+      </section>
+    );
+  }
+
+  const usb = (value: number | null) => `${((value ?? 0) * 100).toFixed(0)}%`;
+
+  return (
+    <section className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4">
+      {message ? (
+        <p className="mb-2 truncate text-xs text-neutral-400" title={message}>
+          {message}
+        </p>
+      ) : null}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card title="Global">
+          <Row label="Global BPM">
+            <BpmField
+              value={settings.globalBpmValue ?? 120}
+              onCommit={(bpm) =>
+                void apply(() => commands.setGlobalBpm(bpm), "Global BPM")
+              }
+            />
+          </Row>
+          <Row label="Global BPM status">
+            <Toggle
+              checked={settings.globalBpmStatus === 1}
+              onChange={(enabled) =>
+                void apply(
+                  () => commands.setGlobalBpmStatus(enabled),
+                  "BPM status",
+                )
+              }
+            />
+          </Row>
+          <Row label="Global cab">
+            <Toggle
+              checked={settings.cabSw === 1}
+              onChange={(enabled) =>
+                void apply(() => commands.setGlobalCab(enabled), "Global cab")
+              }
+            />
+          </Row>
+          <Row label="Language">
+            <select
+              value={settings.language}
+              onChange={(event) =>
+                void apply(
+                  () => commands.setLanguage(Number(event.target.value)),
+                  "Language",
+                )
+              }
+              className="rounded border border-neutral-700 bg-neutral-900 px-2 py-1 text-xs focus:border-amber-500 focus:outline-none"
+            >
+              <option value={1}>English</option>
+              <option value={0}>Chinese</option>
+            </select>
+          </Row>
+        </Card>
+
+        <Card title="Device state">
+          <Info label="Active preset" value={`#${settings.currentPresetIndex}`} />
+          <Info label="System cab" value={String(settings.systemCab)} />
+          <Info label="Brightness" value={String(settings.brightness)} />
+          <Info
+            label="Ctrl function"
+            value={String(settings.ctrlFunState)}
+          />
+          <Info
+            label="Ctrl effect mask"
+            value={`0x${settings.ctrlEffectState.toString(16).padStart(4, "0")}`}
+          />
+          <Info label="USB wet L/R" value={`${usb(settings.usbWetL)} / ${usb(settings.usbWetR)}`} />
+          <Info
+            label="USB playback L/R"
+            value={`${usb(settings.usbPlaybackL)} / ${usb(settings.usbPlaybackR)}`}
+          />
+        </Card>
+
+        <Card title={`Raw struct (${settings.raw.length} bytes)`}>
+          <code className="block break-all font-mono text-[10px] leading-4 text-neutral-500">
+            {settings.raw.map((b) => b.toString(16).padStart(2, "0")).join(" ")}
+          </code>
+          {busy ? (
+            <p className="mt-1 animate-pulse text-[11px] text-amber-400">
+              talking to device…
+            </p>
+          ) : null}
+        </Card>
+      </div>
+    </section>
+  );
+}
+
+function Card({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <article className="rounded-lg border border-neutral-800 bg-neutral-900/60">
+      <header className="border-b border-neutral-800 px-3 py-2 text-sm font-medium">
+        {title}
+      </header>
+      <div className="space-y-2 p-3">{children}</div>
+    </article>
+  );
+}
+
+function Row({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3 text-xs">
+      <span className="text-neutral-400">{label}</span>
+      {children}
+    </div>
+  );
+}
+
+function Info({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3 text-xs">
+      <span className="text-neutral-400">{label}</span>
+      <span className="font-mono text-neutral-200">{value}</span>
+    </div>
+  );
+}
+
+function Toggle({
+  checked,
+  onChange,
+}: {
+  checked: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className={`relative h-5 w-9 rounded-full transition-colors ${
+        checked ? "bg-emerald-500/70" : "bg-neutral-700"
+      }`}
+    >
+      <span
+        className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${
+          checked ? "left-[18px]" : "left-0.5"
+        }`}
+      />
+    </button>
+  );
+}
+
+function BpmField({
+  value,
+  onCommit,
+}: {
+  value: number;
+  onCommit: (value: number) => void;
+}) {
+  const [text, setText] = useState(value.toFixed(1));
+
+  useEffect(() => {
+    setText(value.toFixed(1));
+  }, [value]);
+
+  function commit() {
+    const parsed = Number.parseFloat(text);
+    if (Number.isFinite(parsed) && parsed >= 40 && parsed <= 260) {
+      onCommit(parsed);
+    } else {
+      setText(value.toFixed(1));
+    }
+  }
+
+  return (
+    <input
+      value={text}
+      onChange={(event) => setText(event.target.value)}
+      onBlur={commit}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") commit();
+      }}
+      inputMode="decimal"
+      className="w-16 rounded border border-neutral-700 bg-neutral-900 px-2 py-1 text-right font-mono text-xs focus:border-amber-500 focus:outline-none"
+    />
+  );
+}

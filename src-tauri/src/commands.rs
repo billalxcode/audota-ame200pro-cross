@@ -10,9 +10,10 @@ use ame_protocol::commands::{
     CMD_ADD_NEW_EFFECT, CMD_CHANGE_AMP_MODE, CMD_CHANGE_CAB_MODE, CMD_CHANGE_EFFECT,
     CMD_CHANGE_MIC, CMD_DELETE_EFFECT, CMD_GET_CURRENT_PRESET, CMD_GET_DEVICE_SETTING,
     CMD_GET_DEVICE_VERSION_INFO, CMD_GET_IR_NAME_BY_INDEX, CMD_GET_PRESET_BY_INDEX,
-    CMD_GET_PRESET_LIST_ENTRY, CMD_IMPORT_PRESET, CMD_REMOVE_IR_ADT, CMD_RENDER_IS_READY,
-    CMD_SAVE_PRESET, CMD_SET_CURRENT_PRESET_INDEX, CMD_SET_EFFECT_PARAM, CMD_SET_EFFECT_POSITION,
-    CMD_SET_EFFECT_STATUS, CMD_SET_PRESET_BPM, CMD_SET_PRESET_NAME, EVT_CURRENT_PRESET_DATA,
+    CMD_GET_PRESET_LIST_ENTRY, CMD_GLOBAL_BPM_STATUS, CMD_GLOBAL_CAB, CMD_IMPORT_PRESET,
+    CMD_REMOVE_IR_ADT, CMD_RENDER_IS_READY, CMD_SAVE_PRESET, CMD_SET_CURRENT_PRESET_INDEX,
+    CMD_SET_EFFECT_PARAM, CMD_SET_EFFECT_POSITION, CMD_SET_EFFECT_STATUS, CMD_SET_GLOBAL_BPM,
+    CMD_SET_LANGUAGE, CMD_SET_PRESET_BPM, CMD_SET_PRESET_NAME, EVT_CURRENT_PRESET_DATA,
     EVT_DEVICE_SETTING, EVT_IMPORT_PRESET_RESULT, EVT_IR_NAME, EVT_PRESET_BY_INDEX,
     EVT_PRESET_NAME, EVT_VERSION_INFO,
 };
@@ -21,15 +22,16 @@ use ame_protocol::ir::{
     wav_to_ir_samples,
 };
 use ame_protocol::preset::{
-    EFFECT_SIZE, MAX_PRESET_COUNT, PRESET_DATA_SIZE, PRESET_VERSION, Preset, name_from_bytes,
-    name_to_bytes, raw_from_bpm,
+    BPM_MAX, BPM_MIN, EFFECT_SIZE, MAX_PRESET_COUNT, PRESET_DATA_SIZE, PRESET_VERSION, Preset,
+    name_from_bytes, name_to_bytes, raw_from_bpm,
 };
+use ame_protocol::settings::DeviceSetting;
 use ame_protocol::transport::Connection;
 use tauri::{AppHandle, State};
 use tauri_specta::Event;
 
 use crate::device::{DeviceJob, DeviceState};
-use crate::dto::{DeviceEvent, DeviceStatus, IrSlotInfo, PresetDto};
+use crate::dto::{DeviceEvent, DeviceStatus, IrSlotInfo, PresetDto, SettingsDto};
 
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(5);
 const IMPORT_TIMEOUT: Duration = Duration::from_secs(10);
@@ -149,7 +151,7 @@ pub fn get_preset_names(state: State<'_, DeviceState>) -> Result<Vec<String>, St
 }
 
 #[tauri::command]
-pub fn get_device_setting(state: State<'_, DeviceState>) -> Result<Vec<u8>, String> {
+pub fn get_device_setting(state: State<'_, DeviceState>) -> Result<SettingsDto, String> {
     let response = state
         .send(
             CMD_GET_DEVICE_SETTING,
@@ -158,7 +160,64 @@ pub fn get_device_setting(state: State<'_, DeviceState>) -> Result<Vec<u8>, Stri
             REQUEST_TIMEOUT,
         )?
         .ok_or("missing device response")?;
-    Ok(response.data)
+    let raw = response.data;
+    let setting = DeviceSetting::parse(&raw).map_err(|err| err.to_string())?;
+    Ok(SettingsDto {
+        current_preset_index: setting.current_preset_index,
+        language: setting.current_language,
+        global_bpm_status: setting.global_bpm_status,
+        global_bpm: setting.global_bpm,
+        global_bpm_value: setting.global_bpm * (BPM_MAX - BPM_MIN) + BPM_MIN,
+        system_cab: setting.system_cab,
+        cab_sw: setting.cab_sw,
+        brightness: setting.current_brightness,
+        ctrl_fun_state: setting.ctrl_fun_state,
+        ctrl_effect_state: setting.ctrl_effect_state,
+        usb_wet_l: setting.usb_audio_wet_l,
+        usb_wet_r: setting.usb_audio_wet_r,
+        usb_playback_l: setting.usb_audio_playback_l,
+        usb_playback_r: setting.usb_audio_playback_r,
+        raw,
+    })
+}
+
+#[tauri::command]
+pub fn set_global_bpm(bpm: f32, state: State<'_, DeviceState>) -> Result<(), String> {
+    let _ = state.send(
+        CMD_SET_GLOBAL_BPM,
+        raw_from_bpm(bpm).to_le_bytes().to_vec(),
+        None,
+        REQUEST_TIMEOUT,
+    )?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn set_global_bpm_status(enabled: bool, state: State<'_, DeviceState>) -> Result<(), String> {
+    let _ = state.send(
+        CMD_GLOBAL_BPM_STATUS,
+        vec![u8::from(enabled)],
+        None,
+        REQUEST_TIMEOUT,
+    )?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn set_global_cab(enabled: bool, state: State<'_, DeviceState>) -> Result<(), String> {
+    let _ = state.send(
+        CMD_GLOBAL_CAB,
+        vec![u8::from(enabled)],
+        None,
+        REQUEST_TIMEOUT,
+    )?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn set_language(language: u8, state: State<'_, DeviceState>) -> Result<(), String> {
+    let _ = state.send(CMD_SET_LANGUAGE, vec![language], None, REQUEST_TIMEOUT)?;
+    Ok(())
 }
 
 #[tauri::command]

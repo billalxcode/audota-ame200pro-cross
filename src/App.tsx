@@ -6,9 +6,10 @@ import { DeviceBar } from "./components/DeviceBar";
 import { IrAdtPanel } from "./components/IrAdtPanel";
 import { PresetEditor } from "./components/PresetEditor";
 import { PresetList } from "./components/PresetList";
+import { SettingsPanel } from "./components/SettingsPanel";
 import { useDeviceStore } from "./store/device";
 
-type View = "presets" | "ir";
+type View = "presets" | "ir" | "settings";
 
 function App() {
   const [view, setView] = useState<View>("presets");
@@ -40,6 +41,12 @@ function App() {
         <TabButton active={view === "ir"} onClick={() => setView("ir")}>
           IR / ADT
         </TabButton>
+        <TabButton
+          active={view === "settings"}
+          onClick={() => setView("settings")}
+        >
+          Settings
+        </TabButton>
       </nav>
       <div className="flex min-h-0 flex-1">
         {view === "presets" ? (
@@ -47,8 +54,10 @@ function App() {
             <PresetList />
             <PresetEditor />
           </>
-        ) : (
+        ) : view === "ir" ? (
           <IrAdtPanel />
+        ) : (
+          <SettingsPanel />
         )}
       </div>
     </div>

@@ -32,6 +32,31 @@ pub struct IrSlotInfo {
     pub status: u8,
 }
 
+/// Parsed device settings plus the raw 100-byte struct.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct SettingsDto {
+    pub raw: Vec<u8>,
+    pub current_preset_index: u8,
+    /// 0 = Chinese, 1 = English.
+    pub language: u8,
+    pub global_bpm_status: u8,
+    /// Normalized wire value.
+    pub global_bpm: f32,
+    /// BPM in the 40..260 range.
+    pub global_bpm_value: f32,
+    pub system_cab: u8,
+    /// Global cab status (byte 90; written by command 0x27).
+    pub cab_sw: u8,
+    pub brightness: u8,
+    pub ctrl_fun_state: u8,
+    pub ctrl_effect_state: u16,
+    pub usb_wet_l: f32,
+    pub usb_wet_r: f32,
+    pub usb_playback_l: f32,
+    pub usb_playback_r: f32,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct EffectDto {
