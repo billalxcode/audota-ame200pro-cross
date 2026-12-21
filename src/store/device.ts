@@ -72,15 +72,19 @@ function patchEffect(
   };
 }
 
-// One retry for the current-preset read: the device occasionally drops a
-// request while it is busy loading a preset.
+// The device drops a current-preset read (0x80) while it is still switching
+// presets, so retry a few times with a pause instead of surfacing a timeout.
 async function readCurrentPresetWithRetry(): Promise<PresetDto> {
-  try {
-    return await commands.getCurrentPreset();
-  } catch {
-    await new Promise((resolve) => setTimeout(resolve, 250));
-    return commands.getCurrentPreset();
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      return await commands.getCurrentPreset();
+    } catch (error) {
+      lastError = error;
+      await new Promise((resolve) => setTimeout(resolve, 350));
+    }
   }
+  throw lastError;
 }
 
 // De-duplicated preset refresh (see refreshPreset). A refresh requested
@@ -237,6 +241,9 @@ export const useDeviceStore = create<DeviceStore>()((set, get) => ({
     set({ presetLoading: true, currentIndex: index });
     try {
       await commands.setCurrentPreset(index);
+      // The pedal is busy for a few hundred ms after a switch and drops a
+      // 0x80 sent in that window; let it settle first.
+      await new Promise((resolve) => setTimeout(resolve, 350));
       // Share the single-flight read with the event-driven refresh so the
       // device never gets two 0x80 requests for one preset switch.
       await get().refreshPreset();
