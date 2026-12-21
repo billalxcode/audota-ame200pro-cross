@@ -423,42 +423,123 @@ export function AmpFaceplate({ chainIndex, effect }: AmpFaceplateProps) {
 
       {hasCab ? (
         <div className="border-t border-neutral-800 bg-neutral-950/70 p-3">
-          <div
-            className="flex h-20 items-center justify-center rounded-sm border border-black/60"
-            style={{
-              background:
-                "repeating-linear-gradient(-45deg,#2b2b2b 0 3px,#1b1b1b 3px 6px), #202020",
-            }}
-          >
-            <span
-              className="px-4 text-center text-lg italic"
+          <div className="overflow-hidden rounded-md border border-black/70 shadow-lg">
+            {/* Speaker cabinet */}
+            <div
+              className="p-2"
               style={{
-                fontFamily:
-                  "'Segoe Script','Brush Script MT','Apple Chancery',cursive",
-                color: "rgba(245,240,225,0.75)",
-                textShadow: "0 2px 6px rgba(0,0,0,0.8)",
+                background:
+                  "linear-gradient(180deg,#4a3424,#2f2016)",
               }}
             >
-              {cabLabel}
-            </span>
-          </div>
-          <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-5">
-            {cabSliderParams.map((paramIndex) => {
-              const param = def.effect_param_list[paramIndex];
-              if (!param) return null;
-              const normalized = effect.params[paramIndex] ?? 0;
-              return (
-                <MiniSlider
-                  key={paramIndex}
-                  label={paramLabel(param.label)}
-                  param={param}
-                  normalized={normalized}
-                  onChange={(value) =>
-                    updateEffectParam(chainIndex, paramIndex, value)
-                  }
-                />
-              );
-            })}
+              <div
+                className="relative flex items-center justify-center rounded-sm border border-black/60"
+                style={{
+                  minHeight: hasAmp ? 96 : 140,
+                  background:
+                    "radial-gradient(circle at 50% 55%, #3a3a3a 0 18%, #1a1a1a 19%, #2a2a2a 20%, #1a1a1a 21%, transparent 22%), repeating-linear-gradient(45deg,#2a2a2a 0 3px,#171717 3px 6px), #1f1f1f",
+                }}
+              >
+                {/* speaker cones */}
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center gap-6 opacity-50">
+                  {(hasAmp ? [0, 1] : [0, 1, 2]).map((i) => (
+                    <div
+                      key={i}
+                      className="rounded-full border border-neutral-700"
+                      style={{
+                        width: hasAmp ? 56 : 72,
+                        height: hasAmp ? 56 : 72,
+                        background:
+                          "radial-gradient(circle at 50% 50%, #4a4a4a 0 12%, #2a2a2a 13% 18%, #3a3a3a 19% 32%, #1f1f1f 33% 35%, #333 36% 52%, #1a1a1a 53%)",
+                        boxShadow: "inset 0 0 10px rgba(0,0,0,0.8)",
+                      }}
+                    />
+                  ))}
+                </div>
+                <div className="relative z-10 px-4 text-center">
+                  <div
+                    className="text-[9px] font-bold uppercase tracking-[0.35em] text-neutral-400"
+                    style={{ textShadow: "0 1px 3px rgba(0,0,0,0.9)" }}
+                  >
+                    Speaker Cabinet
+                  </div>
+                  <div
+                    className="mt-1 text-lg italic"
+                    style={{
+                      fontFamily:
+                        "'Segoe Script','Brush Script MT','Apple Chancery',cursive",
+                      color: "rgba(245,240,225,0.85)",
+                      textShadow: "0 2px 6px rgba(0,0,0,0.9)",
+                    }}
+                  >
+                    {cabLabel}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Cab / mic controls */}
+            <div className="space-y-3 bg-neutral-900/80 p-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label className="block text-[11px]">
+                  <span className="mb-1 block text-neutral-400">Cabinet</span>
+                  <select
+                    value={cabIndex}
+                    onChange={(e) =>
+                      void setCabModel(chainIndex, Number(e.target.value))
+                    }
+                    className="w-full rounded border border-neutral-700 bg-neutral-950 px-2 py-1.5 text-xs text-neutral-100 outline-none focus:border-amber-500"
+                  >
+                    {CAB_TYPES.map((cab, i) => (
+                      <option key={i} value={i}>
+                        {cabToneSetting(i)?.basedOn
+                          ? `${cab.name} — ${cabToneSetting(i)?.basedOn}`
+                          : cab.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block text-[11px]">
+                  <span className="mb-1 block text-neutral-400">Microphone</span>
+                  <select
+                    value={micIndex}
+                    onChange={(e) =>
+                      void setMicModel(
+                        chainIndex,
+                        micParamIndex,
+                        Number(e.target.value),
+                      )
+                    }
+                    className="w-full rounded border border-neutral-700 bg-neutral-950 px-2 py-1.5 text-xs text-neutral-100 outline-none focus:border-amber-500"
+                  >
+                    {MIC_TYPES.map((mic, i) => (
+                      <option key={i} value={i}>
+                        {mic.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-5">
+                {cabSliderParams.map((paramIndex) => {
+                  const param = def.effect_param_list[paramIndex];
+                  if (!param) return null;
+                  const normalized = effect.params[paramIndex] ?? 0;
+                  return (
+                    <MiniSlider
+                      key={paramIndex}
+                      label={paramLabel(param.label)}
+                      param={param}
+                      normalized={normalized}
+                      onChange={(value) =>
+                        updateEffectParam(chainIndex, paramIndex, value)
+                      }
+                    />
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
       ) : null}
