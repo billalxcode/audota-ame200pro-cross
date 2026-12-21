@@ -40,10 +40,13 @@ export const commands = {
 	setGlobalBpmStatus: (enabled: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_global_bpm_status", { enabled }, options),
 	setGlobalCab: (enabled: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_global_cab", { enabled }, options),
 	setLanguage: (language: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_language", { language }, options),
+	exportBackupToFile: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("export_backup_to_file", { path }, options),
+	restoreBackupFromFile: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("restore_backup_from_file", { path }, options),
 };
 
 /** Events */
 export const events = {
+	backupProgressEvent: makeEvent<BackupProgressEvent, BackupProgressEvent>("backup-progress-event"),
 	deviceEvent: makeEvent<DeviceEvent, DeviceEvent>("device-event"),
 };
 
@@ -84,6 +87,14 @@ export const tauriEvents = {
 };
 
 /* Types */
+/**  Progress of a long backup export/restore job. */
+export type BackupProgressEvent = {
+	/**  "preset", "ir", "adt" or "config". */
+	stage: string,
+	done: number,
+	total: number,
+};
+
 /**
  *  A packet received from the device that no command was waiting for
  *  (knob turns, footswitch changes, status updates, ...).

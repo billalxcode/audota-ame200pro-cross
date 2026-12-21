@@ -57,6 +57,16 @@ pub struct SettingsDto {
     pub usb_playback_r: f32,
 }
 
+/// Progress of a long backup export/restore job.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type, Event)]
+#[serde(rename_all = "camelCase")]
+pub struct BackupProgressEvent {
+    /// "preset", "ir", "adt" or "config".
+    pub stage: String,
+    pub done: u32,
+    pub total: u32,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct EffectDto {

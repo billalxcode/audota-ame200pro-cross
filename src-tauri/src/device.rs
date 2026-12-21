@@ -11,6 +11,7 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender, SyncSender};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
+use ame_protocol::backup::{Backup, BackupProgress};
 use ame_protocol::packet::Packet;
 use ame_protocol::transport::Connection;
 
@@ -48,6 +49,10 @@ pub enum DeviceJob {
         name: String,
         data: Vec<u8>,
     },
+    /// Reads a full backup and writes it as JSON to `path`.
+    ExportBackup { path: String },
+    /// Restores a previously exported full backup.
+    RestoreBackup { backup: Box<Backup> },
 }
 
 struct Pending {
@@ -68,12 +73,13 @@ impl DeviceState {
         &self,
         conn: Connection,
         on_event: impl Fn(Packet) + Send + 'static,
+        on_progress: impl Fn(BackupProgress) + Send + 'static,
     ) -> Result<(), String> {
         let mut guard = self.worker.lock().map_err(|_| "device state is poisoned")?;
         if guard.is_some() {
             return Err("device already connected".into());
         }
-        *guard = Some(DeviceWorker::spawn(conn, on_event));
+        *guard = Some(DeviceWorker::spawn(conn, on_event, on_progress));
         Ok(())
     }
 
@@ -118,9 +124,13 @@ struct DeviceWorker {
 }
 
 impl DeviceWorker {
-    fn spawn(conn: Connection, on_event: impl Fn(Packet) + Send + 'static) -> Self {
+    fn spawn(
+        conn: Connection,
+        on_event: impl Fn(Packet) + Send + 'static,
+        on_progress: impl Fn(BackupProgress) + Send + 'static,
+    ) -> Self {
         let (tx, rx) = mpsc::channel();
-        let join = thread::spawn(move || run(conn, rx, on_event));
+        let join = thread::spawn(move || run(conn, rx, on_event, on_progress));
         Self {
             tx,
             join: Some(join),
@@ -158,7 +168,7 @@ impl DeviceWorker {
             .send(DeviceRequest::Job { job, reply })
             .map_err(|_| "device worker stopped".to_string())?;
         reply_rx
-            .recv_timeout(Duration::from_secs(180))
+            .recv_timeout(Duration::from_secs(900))
             .map_err(|_| "timed out waiting for the device job".to_string())?
     }
 }
@@ -172,7 +182,12 @@ impl Drop for DeviceWorker {
     }
 }
 
-fn run(mut conn: Connection, requests: Receiver<DeviceRequest>, on_event: impl Fn(Packet)) {
+fn run(
+    mut conn: Connection,
+    requests: Receiver<DeviceRequest>,
+    on_event: impl Fn(Packet),
+    on_progress: impl Fn(BackupProgress),
+) {
     let mut pending: VecDeque<Pending> = VecDeque::new();
     loop {
         match requests.recv_timeout(POLL_INTERVAL) {
@@ -205,14 +220,27 @@ fn run(mut conn: Connection, requests: Receiver<DeviceRequest>, on_event: impl F
                         position,
                         name,
                         data,
-                    } => conn.write_ir_slot(position, &name, &data),
+                    } => conn
+                        .write_ir_slot(position, &name, &data)
+                        .map_err(|err| err.to_string()),
                     DeviceJob::WriteAdt {
                         position,
                         name,
                         data,
-                    } => conn.write_adt_slot(position, &name, &data),
-                }
-                .map_err(|err| err.to_string());
+                    } => conn
+                        .write_adt_slot(position, &name, &data)
+                        .map_err(|err| err.to_string()),
+                    DeviceJob::ExportBackup { path } => conn
+                        .export_backup(&on_progress)
+                        .map_err(|err| err.to_string())
+                        .and_then(|backup| {
+                            let json = backup.to_json().map_err(|err| err.to_string())?;
+                            std::fs::write(&path, json).map_err(|err| err.to_string())
+                        }),
+                    DeviceJob::RestoreBackup { backup } => conn
+                        .restore_backup(&backup, &on_progress)
+                        .map_err(|err| err.to_string()),
+                };
                 let _ = reply.send(result);
                 continue;
             }
@@ -268,8 +296,11 @@ mod tests {
         let conn = Connection::open().expect("open device");
         let events = Arc::new(Mutex::new(Vec::new()));
         let collected = Arc::clone(&events);
-        let worker =
-            DeviceWorker::spawn(conn, move |packet| collected.lock().unwrap().push(packet));
+        let worker = DeviceWorker::spawn(
+            conn,
+            move |packet| collected.lock().unwrap().push(packet),
+            |_| {},
+        );
 
         let response = worker
             .send(

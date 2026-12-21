@@ -9,6 +9,7 @@
 //! ame-probe settings          device setting struct
 //! ame-probe names [limit]     preset names (default: all 200)
 //! ame-probe backup [path]     full backup (.ameprobk JSON)
+//! ame-probe restore <file>    restore a full backup (overwrites)
 //! ame-probe raw <fn> [hex]     send an arbitrary command and print events
 //! ```
 //!
@@ -18,15 +19,13 @@ use std::error::Error;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use std::{fs, thread};
 
-use ame_protocol::backup::{
-    ADT_DATA_FRAMES, AdtSlot, BACKUP_VERSION, Backup, IR_DATA_FRAMES, IrSlot,
-};
+use ame_protocol::backup::Backup;
 use ame_protocol::commands::{
     CMD_GET_CURRENT_PRESET, CMD_GET_DEVICE_SETTING, CMD_GET_DEVICE_VERSION_INFO,
-    CMD_GET_IR_ADT_DATA, CMD_GET_PRESET_BY_INDEX, CMD_GET_PRESET_LIST_ENTRY, CMD_IMPORT_PRESET,
-    CMD_RENDER_IS_READY, CMD_SAVE_PRESET, CMD_SET_EFFECT_PARAM, CMD_SET_PRESET_NAME,
-    EVT_CURRENT_PRESET_DATA, EVT_DEVICE_SETTING, EVT_EFFECT_PARAM_CHANGE, EVT_IMPORT_PRESET_RESULT,
-    EVT_IR_ADT_DATA, EVT_PRESET_BY_INDEX, EVT_PRESET_NAME, EVT_PRESET_SAVE, EVT_VERSION_INFO,
+    CMD_GET_PRESET_BY_INDEX, CMD_GET_PRESET_LIST_ENTRY, CMD_IMPORT_PRESET, CMD_RENDER_IS_READY,
+    CMD_SAVE_PRESET, CMD_SET_EFFECT_PARAM, CMD_SET_PRESET_NAME, EVT_CURRENT_PRESET_DATA,
+    EVT_DEVICE_SETTING, EVT_EFFECT_PARAM_CHANGE, EVT_IMPORT_PRESET_RESULT, EVT_PRESET_BY_INDEX,
+    EVT_PRESET_NAME, EVT_PRESET_SAVE, EVT_VERSION_INFO,
 };
 use ame_protocol::firmware::FirmwareFile;
 use ame_protocol::ir::{
@@ -34,9 +33,7 @@ use ame_protocol::ir::{
     wav_to_ir_samples,
 };
 use ame_protocol::packet::Packet;
-use ame_protocol::preset::{
-    MAX_PRESET_COUNT, PRESET_DATA_SIZE, PRESET_VERSION, Preset, name_to_bytes,
-};
+use ame_protocol::preset::{MAX_PRESET_COUNT, PRESET_VERSION, Preset, name_to_bytes};
 use ame_protocol::settings::DeviceSetting;
 use ame_protocol::transport::Connection;
 
@@ -171,54 +168,12 @@ fn run() -> Result<(), Box<dyn Error>> {
         }
         "backup" => {
             let path = args.get(1).cloned().unwrap_or_else(default_backup_path);
-
-            eprintln!("reading {MAX_PRESET_COUNT} presets...");
-            let mut preset_list = Vec::with_capacity(MAX_PRESET_COUNT);
-            for index in 0..MAX_PRESET_COUNT {
-                preset_list.push(read_preset_bytes(&mut conn, index as u8)?);
-                // The vendor app waits 100 ms between preset reads.
-                settle_delay(100);
-                if index % 20 == 19 {
-                    eprintln!("  {}/{MAX_PRESET_COUNT}", index + 1);
+            let backup = conn.export_backup(|progress| {
+                if progress.done == 1 || progress.done % 20 == 0 || progress.done == progress.total
+                {
+                    eprintln!("{}: {}/{}", progress.stage, progress.done, progress.total);
                 }
-            }
-
-            eprintln!("reading IR slots...");
-            let mut ir_list = Vec::with_capacity(20);
-            for index in 0..20u8 {
-                let (name, data) = read_ir_adt(&mut conn, index, IR_DATA_FRAMES)?;
-                ir_list.push(IrSlot {
-                    status: u8::from(name != "Empty"),
-                    buffer: bytes_to_f32(&data),
-                    name,
-                });
-                eprintln!("  IR {}/20", index + 1);
-            }
-
-            eprintln!("reading ADT slots...");
-            let mut adt_list = Vec::with_capacity(10);
-            for index in 0..10u8 {
-                let (name, data) = read_ir_adt(&mut conn, 20 + index, ADT_DATA_FRAMES)?;
-                adt_list.push(AdtSlot {
-                    status: u8::from(name != "Empty"),
-                    buffer: data,
-                    name,
-                });
-                eprintln!("  ADT {}/10", index + 1);
-            }
-
-            eprintln!("reading device settings...");
-            let config = conn
-                .request(CMD_GET_DEVICE_SETTING, [], EVT_DEVICE_SETTING, TIMEOUT)?
-                .data;
-
-            let backup = Backup {
-                version: BACKUP_VERSION,
-                preset_list,
-                ir_list,
-                adt_list,
-                config,
-            };
+            })?;
             let json = backup.to_json()?;
             fs::write(&path, &json)?;
 
@@ -237,6 +192,27 @@ fn run() -> Result<(), Box<dyn Error>> {
             println!("  IR used : {ir_used}/20");
             println!("  ADT used: {adt_used}/10");
             println!("  config  : {} bytes", backup.config.len());
+        }
+        "restore" => {
+            let path = args
+                .get(1)
+                .cloned()
+                .ok_or("usage: ame-probe restore <file.ameprobk>")?;
+            let backup = Backup::from_json(&fs::read(&path)?)?;
+            eprintln!(
+                "restoring {path}: {} presets, {} IR, {} ADT, config {} bytes",
+                backup.preset_list.len(),
+                backup.ir_list.len(),
+                backup.adt_list.len(),
+                backup.config.len()
+            );
+            conn.restore_backup(&backup, |progress| {
+                if progress.done == 1 || progress.done % 20 == 0 || progress.done == progress.total
+                {
+                    eprintln!("{}: {}/{}", progress.stage, progress.done, progress.total);
+                }
+            })?;
+            println!("restore finished");
         }
         "dump" => {
             let index = parse_arg::<u8>(&args, 1, "dump <index> <file>")?;
@@ -414,6 +390,7 @@ read-only:
   settings            device setting struct
   names [limit]       preset names (default: all 200)
   backup [path]       full backup (.ameprobk JSON)
+  restore <file>      restore a full backup (overwrites presets/IR/ADT)
   dump <index> <file> save a preset slot to a .ame200pro file
   raw <fn> [hex]      send an arbitrary command and print events
 
@@ -436,8 +413,7 @@ firmware:
   bootloader-info               read the version from the HID bootloader
   firmware-flash <file.mr> --yes flash via the HID bootloader (risky!)
 
-env: AME_PROBE_DEBUG=1 logs raw HID reports; AME_PROBE_FAST=1 disables
-vendor-like pacing during bulk reads"#
+env: AME_PROBE_DEBUG=1 logs raw HID reports"#
     );
 }
 
@@ -555,55 +531,7 @@ fn print_packet(packet: &Packet) {
 }
 
 fn read_preset_bytes(conn: &mut Connection, index: u8) -> Result<Vec<u8>, Box<dyn Error>> {
-    let response = conn.request(
-        CMD_GET_PRESET_BY_INDEX,
-        [index],
-        EVT_PRESET_BY_INDEX,
-        TIMEOUT,
-    )?;
-    if response.data.len() < 4 + PRESET_DATA_SIZE {
-        return Err(format!(
-            "preset {index}: unexpected response length {}",
-            response.data.len()
-        )
-        .into());
-    }
-    Ok(response.data[4..4 + PRESET_DATA_SIZE].to_vec())
-}
-
-fn read_ir_adt(
-    conn: &mut Connection,
-    index: u8,
-    frames: usize,
-) -> Result<(String, Vec<u8>), Box<dyn Error>> {
-    let start = if frames == IR_DATA_FRAMES { 0u8 } else { 18 };
-    let mut name = String::new();
-    let mut data = Vec::with_capacity(frames * 512);
-    for offset in 0..=frames {
-        let frame = start + offset as u8;
-        let response = conn.request(
-            CMD_GET_IR_ADT_DATA,
-            [index, frame],
-            EVT_IR_ADT_DATA,
-            TIMEOUT,
-        )?;
-        // The vendor app waits 200 ms between IR/ADT frames.
-        settle_delay(200);
-        if offset == 0 {
-            name = ascii(&response.data[1..]);
-        } else {
-            data.extend_from_slice(&response.data);
-        }
-    }
-    if data.len() != frames * 512 {
-        return Err(format!(
-            "slot {index}: expected {} data bytes, got {}",
-            frames * 512,
-            data.len()
-        )
-        .into());
-    }
-    Ok((name, data))
+    Ok(conn.read_preset_bytes(index)?)
 }
 
 fn read_preset(conn: &mut Connection, index: u8) -> Result<Preset, Box<dyn Error>> {
@@ -644,13 +572,6 @@ fn presets_match(expected: &Preset, actual: &Preset) -> bool {
                         .zip(&right.params)
                         .all(|(a, b)| (a - b).abs() < 1e-6)
             })
-}
-
-/// Vendor-like pacing for bulk reads; `AME_PROBE_FAST=1` disables it.
-fn settle_delay(millis: u64) {
-    if std::env::var_os("AME_PROBE_FAST").is_none() {
-        thread::sleep(Duration::from_millis(millis));
-    }
 }
 
 fn print_firmware(firmware: &FirmwareFile) {
@@ -752,14 +673,6 @@ fn flash_firmware(args: &[String]) -> Result<(), Box<dyn Error>> {
     conn.send_bootloader(0xFF, &[0])?;
     println!("firmware update finished: {written} bytes written");
     Ok(())
-}
-
-fn bytes_to_f32(data: &[u8]) -> Vec<f32> {
-    data.as_chunks::<4>()
-        .0
-        .iter()
-        .map(|chunk| f32::from_le_bytes(*chunk))
-        .collect()
 }
 
 fn default_backup_path() -> String {

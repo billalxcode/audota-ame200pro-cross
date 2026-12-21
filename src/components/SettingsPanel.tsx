@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
+import { confirm, open, save } from "@tauri-apps/plugin-dialog";
 
-import { commands, type SettingsDto } from "../bindings";
+import { commands, events, type SettingsDto } from "../bindings";
 import { useDeviceStore } from "../store/device";
 
 export function SettingsPanel() {
@@ -8,6 +9,17 @@ export function SettingsPanel() {
   const [settings, setSettings] = useState<SettingsDto | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [backupBusy, setBackupBusy] = useState(false);
+  const [backupProgress, setBackupProgress] = useState<string | null>(null);
+
+  useEffect(() => {
+    const unlisten = events.backupProgressEvent.listen(({ payload }) => {
+      setBackupProgress(`${payload.stage}: ${payload.done}/${payload.total}`);
+    });
+    return () => {
+      void unlisten.then((stop) => stop());
+    };
+  }, []);
 
   const refresh = useCallback(async () => {
     if (status !== "connected") return;
@@ -35,6 +47,52 @@ export function SettingsPanel() {
     } catch (error) {
       setBusy(false);
       setMessage(String(error));
+    }
+  }
+
+  async function handleExportBackup() {
+    const path = await save({
+      defaultPath: "AME200-PRO-BACKUP.ameprobk",
+      filters: [{ name: "AME 200 Pro backup", extensions: ["ameprobk"] }],
+    });
+    if (typeof path !== "string") return;
+    setBackupBusy(true);
+    setBackupProgress("preset: 0/200");
+    try {
+      await commands.exportBackupToFile(path);
+      setMessage(`Backup exported to ${path}`);
+    } catch (error) {
+      setMessage(String(error));
+    } finally {
+      setBackupBusy(false);
+      setBackupProgress(null);
+    }
+  }
+
+  async function handleRestoreBackup() {
+    const path = await open({
+      multiple: false,
+      filters: [{ name: "AME 200 Pro backup", extensions: ["ameprobk"] }],
+    });
+    if (typeof path !== "string") return;
+    const ok = await confirm(
+      "Restore this backup? ALL presets, IR/ADT slots and device settings on the pedal will be overwritten.",
+      { title: "Restore backup", kind: "warning" },
+    );
+    if (!ok) return;
+    setBackupBusy(true);
+    setBackupProgress("preset: 0/200");
+    try {
+      await commands.restoreBackupFromFile(path);
+      setMessage(
+        "Restore finished. If the pedal rebooted, reconnect the device.",
+      );
+      await refresh();
+    } catch (error) {
+      setMessage(String(error));
+    } finally {
+      setBackupBusy(false);
+      setBackupProgress(null);
     }
   }
 
@@ -126,6 +184,37 @@ export function SettingsPanel() {
             label="USB playback L/R"
             value={`${usb(settings.usbPlaybackL)} / ${usb(settings.usbPlaybackR)}`}
           />
+        </Card>
+
+        <Card title="Backup">
+          <p className="text-[11px] text-neutral-500">
+            Export restores the full device contents (200 presets, IR/ADT
+            slots, settings) to a .ameprobk file. Restore overwrites all of
+            them and can take several minutes.
+          </p>
+          {backupProgress ? (
+            <p className="animate-pulse font-mono text-[11px] text-amber-400">
+              {backupProgress}
+            </p>
+          ) : null}
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={backupBusy}
+              onClick={() => void handleExportBackup()}
+              className="rounded-md border border-amber-500/50 bg-amber-500/10 px-3 py-1 text-xs text-amber-300 transition-colors hover:bg-amber-500/20 disabled:opacity-50"
+            >
+              Export backup
+            </button>
+            <button
+              type="button"
+              disabled={backupBusy}
+              onClick={() => void handleRestoreBackup()}
+              className="rounded-md border border-red-500/50 bg-red-500/10 px-3 py-1 text-xs text-red-300 transition-colors hover:bg-red-500/20 disabled:opacity-50"
+            >
+              Restore backup
+            </button>
+          </div>
         </Card>
 
         <Card title={`Raw struct (${settings.raw.length} bytes)`}>

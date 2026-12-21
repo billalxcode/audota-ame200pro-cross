@@ -43,8 +43,10 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             commands::set_global_bpm_status,
             commands::set_global_cab,
             commands::set_language,
+            commands::export_backup_to_file,
+            commands::restore_backup_from_file,
         ])
-        .events(collect_events![dto::DeviceEvent])
+        .events(collect_events![dto::DeviceEvent, dto::BackupProgressEvent])
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

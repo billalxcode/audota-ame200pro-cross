@@ -136,3 +136,23 @@ Dibandingkan byte-per-byte dengan `out/main/index.js` dan slice renderer:
 - `0x27 [0/1]` (global cab) menulis **byte 90 (`cabSw`)**, bukan `systemCab`
   (offset 73) yang tetap bernilai 1. Setelah perintah, perangkat mengirim
   event 67 (sibuk) lalu event 3 (setting tersimpan).
+
+## Backup penuh di jalur baru (export terverifikasi, restore belum diuji)
+
+- Export sekarang diorkestrasi di `ame-protocol` (`Connection::export_backup`):
+  200 preset (jeda 100 ms antar preset seperti vendor), 20 IR, 10 ADT,
+  setting. Probe dan aplikasi Tauri memakai jalur yang sama.
+- Bacaan bulk sewaktu-waktu tidak dijawab perangkat (timeout 5 dtk); vendor
+  menunggu tanpa timeout. Export menangani ini dengan retry per item
+  (maks. 3x, khusus timeout) - tanpa retry backup gagal di preset ~90,
+  dengan retry selesai penuh.
+- Perangkat juga sesekali putus koneksi (re-enumerasi USB, error hidapi
+  "No such device"/"Protocol error") di tengah fase IR/ADT, baik dengan
+  maupun tanpa lock. Karena itu export **tidak** memakai lock `0x43`
+  (restore masih memakai lock seperti vendor). Putus di tengah export
+  mengharuskan mengulang export; data di perangkat tidak berubah.
+- Export terverifikasi: isi identik dengan backup `post-firmware`
+  (200 preset hanya berbeda pada 4 byte ekor 848..851, IR/ADT identik,
+  config hanya berbeda di byte 90).
+- Restore (`Connection::restore_backup`, probe `restore`, UI) belum diuji
+  di perangkat karena sifatnya menimpa seluruh isi pedal.

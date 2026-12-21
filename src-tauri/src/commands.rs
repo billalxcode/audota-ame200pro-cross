@@ -6,6 +6,7 @@
 
 use std::time::Duration;
 
+use ame_protocol::backup::Backup;
 use ame_protocol::commands::{
     CMD_ADD_NEW_EFFECT, CMD_CHANGE_AMP_MODE, CMD_CHANGE_CAB_MODE, CMD_CHANGE_EFFECT,
     CMD_CHANGE_MIC, CMD_DELETE_EFFECT, CMD_GET_CURRENT_PRESET, CMD_GET_DEVICE_SETTING,
@@ -31,7 +32,9 @@ use tauri::{AppHandle, State};
 use tauri_specta::Event;
 
 use crate::device::{DeviceJob, DeviceState};
-use crate::dto::{DeviceEvent, DeviceStatus, IrSlotInfo, PresetDto, SettingsDto};
+use crate::dto::{
+    BackupProgressEvent, DeviceEvent, DeviceStatus, IrSlotInfo, PresetDto, SettingsDto,
+};
 
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(5);
 const IMPORT_TIMEOUT: Duration = Duration::from_secs(10);
@@ -47,13 +50,25 @@ pub fn device_connect(
     std::thread::sleep(Duration::from_millis(200));
 
     let handle = app.clone();
-    state.connect(conn, move |packet| {
-        let event = DeviceEvent {
-            function: packet.function,
-            data: packet.data,
-        };
-        let _ = event.emit(&handle);
-    })?;
+    let progress_handle = app.clone();
+    state.connect(
+        conn,
+        move |packet| {
+            let event = DeviceEvent {
+                function: packet.function,
+                data: packet.data,
+            };
+            let _ = event.emit(&handle);
+        },
+        move |progress| {
+            let event = BackupProgressEvent {
+                stage: progress.stage.to_string(),
+                done: progress.done as u32,
+                total: progress.total as u32,
+            };
+            let _ = event.emit(&progress_handle);
+        },
+    )?;
 
     match firmware_version(state.inner()) {
         Ok(version) => Ok(DeviceStatus {
@@ -526,6 +541,20 @@ pub fn remove_adt(index: u8, state: State<'_, DeviceState>) -> Result<(), String
         REQUEST_TIMEOUT,
     )?;
     Ok(())
+}
+
+#[tauri::command]
+pub fn export_backup_to_file(path: String, state: State<'_, DeviceState>) -> Result<(), String> {
+    state.run_job(DeviceJob::ExportBackup { path })
+}
+
+#[tauri::command]
+pub fn restore_backup_from_file(path: String, state: State<'_, DeviceState>) -> Result<(), String> {
+    let buffer = std::fs::read(&path).map_err(|err| err.to_string())?;
+    let backup = Backup::from_json(&buffer).map_err(|err| err.to_string())?;
+    state.run_job(DeviceJob::RestoreBackup {
+        backup: Box::new(backup),
+    })
 }
 
 fn file_stem(path: &str) -> String {
