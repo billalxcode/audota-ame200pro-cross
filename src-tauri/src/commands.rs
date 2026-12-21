@@ -38,6 +38,9 @@ use crate::dto::{
 
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(5);
 const IMPORT_TIMEOUT: Duration = Duration::from_secs(10);
+// The settings read often follows a write (amp/cab change); the device can be
+// busy for a few seconds before it answers 0x82.
+const SETTINGS_TIMEOUT: Duration = Duration::from_secs(10);
 
 #[tauri::command]
 pub fn device_connect(
@@ -172,7 +175,7 @@ pub fn get_device_setting(state: State<'_, DeviceState>) -> Result<SettingsDto, 
             CMD_GET_DEVICE_SETTING,
             vec![],
             Some(EVT_DEVICE_SETTING),
-            REQUEST_TIMEOUT,
+            SETTINGS_TIMEOUT,
         )?
         .ok_or("missing device response")?;
     let raw = response.data;

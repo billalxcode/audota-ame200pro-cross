@@ -71,6 +71,9 @@ function patchEffect(
   };
 }
 
+// De-duplicated preset refresh (see refreshPreset).
+let refreshInFlight: Promise<void> | null = null;
+
 // Throttled parameter writes: sliders fire on every pixel, the device gets the
 // latest value at most every 50 ms.
 const paramTimers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -151,20 +154,34 @@ export const useDeviceStore = create<DeviceStore>()((set, get) => ({
   },
 
   refreshPreset: async () => {
-    set({ presetLoading: true });
-    try {
-      const [preset, setting] = await Promise.all([
-        commands.getCurrentPreset(),
-        commands.getDeviceSetting(),
-      ]);
-      set({
-        preset,
-        currentIndex: setting.currentPresetIndex ?? get().currentIndex,
-        presetLoading: false,
-      });
-    } catch (error) {
-      set({ error: errorMessage(error), presetLoading: false });
-    }
+    // Single-flight: the device event handler and a command both refresh
+    // after a write. Two concurrent settings reads (0x82) leave the second
+    // request unanswered and it times out.
+    if (refreshInFlight) return refreshInFlight;
+    refreshInFlight = (async () => {
+      set({ presetLoading: true });
+      try {
+        const preset = await commands.getCurrentPreset();
+        set({ preset });
+        // The settings read is secondary (it only tracks the active index).
+        // After an amp/cab write the device may be busy, so a timeout here
+        // must not fail the preset refresh that already succeeded.
+        try {
+          const setting = await commands.getDeviceSetting();
+          if (setting.currentPresetIndex != null) {
+            set({ currentIndex: setting.currentPresetIndex });
+          }
+        } catch {
+          // Keep the current index; the next refresh will retry.
+        }
+      } catch (error) {
+        set({ error: errorMessage(error) });
+      } finally {
+        refreshInFlight = null;
+        set({ presetLoading: false });
+      }
+    })();
+    return refreshInFlight;
   },
 
   selectPreset: async (index) => {
@@ -280,6 +297,8 @@ export const useDeviceStore = create<DeviceStore>()((set, get) => ({
         chainIndex,
         effectBufferFromDto({ ...effect, params }),
       );
+      // Let the device settle the new amp model before reading it back.
+      await new Promise((resolve) => setTimeout(resolve, 300));
       await get().refreshPreset();
     } catch (error) {
       set({ error: errorMessage(error) });
