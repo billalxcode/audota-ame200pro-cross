@@ -2,18 +2,10 @@ import type { ReactNode } from "react";
 
 import type { EffectDto } from "../bindings";
 import {
-  AMP_DENOM,
-  AMP_TYPES,
-  CAB_DENOM,
-  CAB_TYPES,
-  FX_INDEX_AMP,
-  FX_INDEX_AMP_CAB,
-  FX_INDEX_CAB,
-  MIC_DENOM,
-  MIC_TYPES,
   effectDef,
   effectName,
   effectToneSetting,
+  isAmpFamilyEffect,
   isCompressorEffect,
   isEqEffect,
   isOverdriveEffect,
@@ -24,10 +16,6 @@ import {
 } from "../catalogs";
 
 import { useDeviceStore } from "../store/device";
-
-const AMP_CAB_ID = FX_INDEX_AMP_CAB;
-const AMP_ID = FX_INDEX_AMP;
-const CAB_ID = FX_INDEX_CAB;
 
 interface EffectCardProps {
   chainIndex: number;
@@ -51,12 +39,8 @@ export function EffectCard({
   const def = effectDef(effect.effectIndex);
   const params = def?.effect_param_list ?? [];
   const toneSetting = effectToneSetting(effect.effectIndex);
-  const isAmpFamily =
-    effect.effectIndex === AMP_ID ||
-    effect.effectIndex === AMP_CAB_ID ||
-    effect.effectIndex === CAB_ID;
   const hasFaceplate =
-    isAmpFamily ||
+    isAmpFamilyEffect(effect.effectIndex) ||
     isCompressorEffect(effect.effectIndex) ||
     isOverdriveEffect(effect.effectIndex) ||
     isEqEffect(effect.effectIndex);
@@ -129,26 +113,26 @@ export function EffectCard({
         </p>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 lg:grid-cols-3">
-        {effect.params.map((normalized, paramIndex) => {
-          const param = params[paramIndex];
-          if (!param || param.hidden) return null;
-          if (paramIndex >= effect.paramNum) return null;
-          // The selected amp/cab/compressor effect is edited on its
-          // faceplate instead.
-          if (selected && hasFaceplate) return null;
-          return (
-            <ParamControl
-              key={paramIndex}
-              chainIndex={chainIndex}
-              paramIndex={paramIndex}
-              param={param}
-              normalized={normalized ?? 0}
-              effect={effect}
-            />
-          );
-        })}
-      </div>
+      {/* Effects with a faceplate are edited on the faceplate; keep the card
+          as a compact chain-list item only (no duplicate legacy sliders). */}
+      {hasFaceplate ? null : (
+        <div className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 lg:grid-cols-3">
+          {effect.params.map((normalized, paramIndex) => {
+            const param = params[paramIndex];
+            if (!param || param.hidden) return null;
+            if (paramIndex >= effect.paramNum) return null;
+            return (
+              <ParamControl
+                key={paramIndex}
+                chainIndex={chainIndex}
+                paramIndex={paramIndex}
+                param={param}
+                normalized={normalized ?? 0}
+              />
+            );
+          })}
+        </div>
+      )}
     </article>
   );
 }
@@ -186,7 +170,6 @@ interface ParamControlProps {
   paramIndex: number;
   param: EffectParamDef;
   normalized: number;
-  effect: EffectDto;
 }
 
 function ParamControl({
@@ -194,92 +177,9 @@ function ParamControl({
   paramIndex,
   param,
   normalized,
-  effect,
 }: ParamControlProps) {
   const updateEffectParam = useDeviceStore((state) => state.updateEffectParam);
-  const setAmpModel = useDeviceStore((state) => state.setAmpModel);
-  const setCabModel = useDeviceStore((state) => state.setCabModel);
-  const setMicModel = useDeviceStore((state) => state.setMicModel);
-
-  const trueIndex = param.trueIndex ?? paramIndex;
   const uiValue = paramToUi(param, normalized);
-
-  const isAmpType =
-    (effect.effectIndex === AMP_ID || effect.effectIndex === AMP_CAB_ID) &&
-    trueIndex === 0;
-  const isCabType =
-    (effect.effectIndex === CAB_ID && trueIndex === 0) ||
-    (effect.effectIndex === AMP_CAB_ID && trueIndex === 7);
-  const isMic = param.type === "mic";
-
-  if (isAmpType) {
-    const ampIndex = Math.round(normalized * AMP_DENOM);
-    return (
-      <Field label={paramLabel(param.label)}>
-        <select
-          value={ampIndex}
-          onChange={(event) => void setAmpModel(chainIndex, Number(event.target.value))}
-          className={selectClass}
-        >
-          {AMP_TYPES.map((amp, index) => (
-            <option key={index} value={index}>
-              {index}: {amp.name}
-            </option>
-          ))}
-          {ampIndex >= AMP_TYPES.length ? (
-            <option value={ampIndex}>
-              ADT {ampIndex - AMP_TYPES.length + 1}
-            </option>
-          ) : null}
-        </select>
-      </Field>
-    );
-  }
-
-  if (isCabType) {
-    const cabIndex = Math.round(normalized * CAB_DENOM);
-    return (
-      <Field label={paramLabel(param.label)}>
-        <select
-          value={cabIndex}
-          onChange={(event) => void setCabModel(chainIndex, Number(event.target.value))}
-          className={selectClass}
-        >
-          {CAB_TYPES.map((cab, index) => (
-            <option key={index} value={index}>
-              {index}: {cab.name}
-            </option>
-          ))}
-          {cabIndex >= CAB_TYPES.length ? (
-            <option value={cabIndex}>
-              IR {cabIndex - CAB_TYPES.length + 1}
-            </option>
-          ) : null}
-        </select>
-      </Field>
-    );
-  }
-
-  if (isMic) {
-    const micIndex = Math.round(normalized * MIC_DENOM);
-    return (
-      <Field label={paramLabel(param.label)}>
-        <select
-          value={micIndex}
-          onChange={(event) =>
-            void setMicModel(chainIndex, trueIndex, Number(event.target.value))
-          }
-          className={selectClass}
-        >
-          {MIC_TYPES.map((mic, index) => (
-            <option key={index} value={index}>
-              {index}: {mic.name}
-            </option>
-          ))}
-        </select>
-      </Field>
-    );
-  }
 
   if (param.enum) {
     const selected = Math.round(uiValue);
