@@ -2,8 +2,15 @@ import { useEffect, useState } from "react";
 import { open, save } from "@tauri-apps/plugin-dialog";
 
 import { commands } from "../bindings";
+import {
+  FX_INDEX_AMP,
+  FX_INDEX_AMP_CAB,
+  FX_INDEX_CAB,
+  effectName,
+} from "../catalogs";
 import { useDeviceStore } from "../store/device";
 import { AddEffectDialog, type EffectDialogMode } from "./AddEffectDialog";
+import { AmpFaceplate } from "./AmpFaceplate";
 import { EffectCard } from "./EffectCard";
 
 /** f32 values are `number | null` in the bindings (NaN/Infinity become null). */
@@ -24,6 +31,20 @@ export function PresetEditor() {
   const [bpm, setBpmInput] = useState("");
   const [dialog, setDialog] = useState<EffectDialogMode | null>(null);
   const [fileMessage, setFileMessage] = useState<string | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+
+  // When the slot changes, focus the amp/cab effect if the preset has one
+  // (that is what the faceplate editor is for), otherwise the first effect.
+  useEffect(() => {
+    const effects = useDeviceStore.getState().preset?.effects ?? [];
+    const ampIndex = effects.findIndex(
+      (effect) =>
+        effect.effectIndex === FX_INDEX_AMP_CAB ||
+        effect.effectIndex === FX_INDEX_AMP ||
+        effect.effectIndex === FX_INDEX_CAB,
+    );
+    setSelectedIndex(ampIndex >= 0 ? ampIndex : 0);
+  }, [currentIndex]);
 
   const presetName = preset?.name;
   const presetBpm = preset?.bpm;
@@ -84,6 +105,17 @@ export function PresetEditor() {
       setFileMessage(`Import failed: ${String(error)}`);
     }
   }
+
+  const effectiveSelectedIndex =
+    selectedIndex >= 0 && selectedIndex < preset.effects.length
+      ? selectedIndex
+      : 0;
+  const selectedEffect = preset.effects[effectiveSelectedIndex];
+  const selectedIsAmpFamily =
+    selectedEffect &&
+    (selectedEffect.effectIndex === FX_INDEX_AMP_CAB ||
+      selectedEffect.effectIndex === FX_INDEX_AMP ||
+      selectedEffect.effectIndex === FX_INDEX_CAB);
 
   return (
     <section className="flex min-w-0 flex-1 flex-col">
@@ -155,6 +187,46 @@ export function PresetEditor() {
         ) : null}
       </div>
 
+      {preset.effects.length > 0 ? (
+        <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-neutral-800 px-4 py-2">
+          <span className="shrink-0 text-[10px] uppercase tracking-wider text-neutral-500">
+            Chain
+          </span>
+          {preset.effects.map((effect, chainIndex) => {
+            const active = chainIndex === effectiveSelectedIndex;
+            return (
+              <button
+                key={chainIndex}
+                type="button"
+                onClick={() => setSelectedIndex(chainIndex)}
+                className={`flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] transition-colors ${
+                  active
+                    ? "border-amber-500/70 bg-amber-500/15 text-amber-200"
+                    : "border-neutral-800 bg-neutral-900/60 text-neutral-400 hover:border-neutral-600"
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    effect.status ? "bg-emerald-400" : "bg-neutral-600"
+                  }`}
+                />
+                <span className="font-mono text-neutral-500">{chainIndex}</span>
+                {effectName(effect.effectIndex)}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+
+      {selectedIsAmpFamily && selectedEffect ? (
+        <div className="shrink-0 px-4 pt-3">
+          <AmpFaceplate
+            chainIndex={effectiveSelectedIndex}
+            effect={selectedEffect}
+          />
+        </div>
+      ) : null}
+
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-4">
         {preset.effects.length === 0 ? (
           <p className="text-sm text-neutral-500">
@@ -166,6 +238,8 @@ export function PresetEditor() {
               key={chainIndex}
               chainIndex={chainIndex}
               effect={effect}
+              selected={chainIndex === effectiveSelectedIndex}
+              onSelect={setSelectedIndex}
               onReplace={(index) =>
                 setDialog({ kind: "replace", chainIndex: index })
               }

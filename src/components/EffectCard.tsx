@@ -29,19 +29,40 @@ interface EffectCardProps {
   chainIndex: number;
   effect: EffectDto;
   onReplace: (chainIndex: number) => void;
+  selected?: boolean;
+  onSelect?: (chainIndex: number) => void;
 }
 
-export function EffectCard({ chainIndex, effect, onReplace }: EffectCardProps) {
+export function EffectCard({
+  chainIndex,
+  effect,
+  onReplace,
+  selected = false,
+  onSelect,
+}: EffectCardProps) {
   const toggleEffect = useDeviceStore((state) => state.toggleEffect);
   const removeEffect = useDeviceStore((state) => state.removeEffect);
   const moveEffect = useDeviceStore((state) => state.moveEffect);
 
   const def = effectDef(effect.effectIndex);
   const params = def?.effect_param_list ?? [];
+  const isAmpFamily =
+    effect.effectIndex === AMP_ID ||
+    effect.effectIndex === AMP_CAB_ID ||
+    effect.effectIndex === CAB_ID;
 
   return (
-    <article className="rounded-lg border border-neutral-800 bg-neutral-900/60">
-      <header className="flex items-center gap-2 border-b border-neutral-800/70 px-3 py-2">
+    <article
+      className={`rounded-lg border bg-neutral-900/60 ${
+        selected
+          ? "border-amber-500/70 ring-1 ring-amber-500/40"
+          : "border-neutral-800"
+      }`}
+    >
+      <header
+        className="flex cursor-pointer items-center gap-2 border-b border-neutral-800/70 px-3 py-2"
+        onClick={() => onSelect?.(chainIndex)}
+      >
         <span className="rounded bg-neutral-800 px-1.5 py-0.5 font-mono text-[11px] text-neutral-400">
           {chainIndex}
         </span>
@@ -94,6 +115,8 @@ export function EffectCard({ chainIndex, effect, onReplace }: EffectCardProps) {
           const param = params[paramIndex];
           if (!param || param.hidden) return null;
           if (paramIndex >= effect.paramNum) return null;
+          // The selected amp/cab effect is edited on its faceplate instead.
+          if (selected && isAmpFamily) return null;
           return (
             <ParamControl
               key={paramIndex}
