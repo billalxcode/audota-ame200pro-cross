@@ -128,7 +128,7 @@ export function CompressorFaceplate({
 
       <div className="flex justify-center bg-[#111] p-4">
         <div
-          className="relative w-full max-w-md rounded-[2px] border border-black/70 px-5 pb-4 pt-3 shadow-xl"
+          className="at-texture at-bevel relative w-full max-w-md rounded-[2px] border border-black/70 px-5 pb-4 pt-3"
           style={{ background: style.body, color: style.text }}
         >
           {/* Corner screws */}

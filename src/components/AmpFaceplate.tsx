@@ -308,7 +308,7 @@ export function AmpFaceplate({ chainIndex, effect }: AmpFaceplateProps) {
           <div className="relative mx-auto max-w-3xl">
             {/* Head cabinet */}
             <div
-              className="relative overflow-hidden rounded-[3px] border border-black shadow-[0_10px_22px_rgba(0,0,0,0.65)]"
+              className="at-texture relative overflow-hidden rounded-[3px] border border-black shadow-[0_10px_22px_rgba(0,0,0,0.65)]"
               style={{ background: palette.tolex }}
             >
               {/* leather handle */}
@@ -334,7 +334,7 @@ export function AmpFaceplate({ chainIndex, effect }: AmpFaceplateProps) {
 
                 {/* Brass control panel */}
                 <div
-                  className="relative mt-1.5 flex flex-wrap items-end gap-x-4 gap-y-2 rounded-[1px] border border-black/60 px-3 pb-2 pt-2"
+                  className="at-texture at-brushed at-bevel relative mt-1.5 flex flex-wrap items-end gap-x-4 gap-y-2 rounded-[1px] border border-black/60 px-3 pb-2 pt-2"
                   style={{ background: palette.panel, color: palette.panelText }}
                 >
                   {/* Power rocker + pilot lamp */}
@@ -419,7 +419,7 @@ export function AmpFaceplate({ chainIndex, effect }: AmpFaceplateProps) {
         <div className="border-t border-[var(--at-line)] bg-[#141414] p-3">
           <div className="mx-auto max-w-3xl overflow-hidden rounded-[2px] border border-[var(--at-line)]">
             {/* Speaker cabinet */}
-            <div className="at-tolex p-2">
+            <div className="at-tolex at-texture p-2">
               <div
                 className="at-grille relative flex items-center justify-center rounded-[1px] border border-black/60 shadow-[inset_0_0_20px_rgba(0,0,0,0.8)]"
                 style={{ minHeight: hasAmp ? 92 : 132 }}

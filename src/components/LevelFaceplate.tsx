@@ -58,7 +58,7 @@ export function LevelFaceplate({ chainIndex, effect }: LevelFaceplateProps) {
 
       <div className="flex justify-center bg-[#0f0f0f] p-4">
         <div
-          className="relative w-full max-w-sm rounded-[3px] border border-black/70 px-6 pb-4 pt-4 shadow-[0_8px_18px_rgba(0,0,0,0.6)]"
+          className="at-texture at-bevel relative w-full max-w-sm rounded-[3px] border border-black/70 px-6 pb-4 pt-4 "
           style={{
             background:
               "linear-gradient(180deg,#3a3d40,#26282a 55%,#171819)",

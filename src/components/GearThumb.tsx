@@ -237,7 +237,7 @@ export function GearThumb({
 
   return (
     <div
-      className={`relative flex flex-col items-center justify-between border border-black/60 px-1 py-1 shadow-inner ${enclosureSize} ${
+      className={`at-texture at-bevel relative flex flex-col items-center justify-between border border-black/60 px-1 py-1 ${enclosureSize} ${
         isRound ? "rounded-full" : "rounded-[2px]"
       }`}
       style={{ background: `linear-gradient(180deg, ${look.from}, ${look.to})`, color: look.ink }}

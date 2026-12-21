@@ -83,7 +83,7 @@ export function NoiseGateFaceplate({
 
       <div className="flex justify-center bg-[#0f0f0f] p-4">
         <div
-          className="relative w-full max-w-md rounded-[3px] border border-black/70 px-5 pb-4 pt-3 shadow-[0_8px_18px_rgba(0,0,0,0.6)]"
+          className="at-texture at-bevel relative w-full max-w-md rounded-[3px] border border-black/70 px-5 pb-4 pt-3 "
           style={{
             background:
               "linear-gradient(180deg,#3d4245,#25292b 60%,#16191a)",

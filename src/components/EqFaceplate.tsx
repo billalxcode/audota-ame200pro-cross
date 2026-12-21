@@ -222,7 +222,7 @@ export function EqFaceplate({ chainIndex, effect }: EqFaceplateProps) {
 
       <div className="flex justify-center bg-[#111] p-4">
         <div
-          className={`relative w-full rounded-[2px] border border-black/70 px-5 pb-4 pt-3 shadow-xl ${style.wide ? "max-w-2xl" : "max-w-md"}`}
+          className={`at-texture at-bevel relative w-full rounded-[2px] border border-black/70 px-5 pb-4 pt-3 ${style.wide ? "max-w-2xl" : "max-w-md"}`}
           style={{ background: style.body, color: style.text }}
         >
           {["left-1.5 top-1.5", "right-1.5 top-1.5", "bottom-1.5 left-1.5", "bottom-1.5 right-1.5"].map((pos) => (
