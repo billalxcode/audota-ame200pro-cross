@@ -13,6 +13,7 @@ export function DeviceBar({
   const firmwareVersion = useDeviceStore((state) => state.firmwareVersion);
   const error = useDeviceStore((state) => state.error);
   const connect = useDeviceStore((state) => state.connect);
+  const reconnect = useDeviceStore((state) => state.reconnect);
   const disconnect = useDeviceStore((state) => state.disconnect);
   const currentIndex = useDeviceStore((state) => state.currentIndex);
   const preset = useDeviceStore((state) => state.preset);
@@ -124,13 +125,27 @@ export function DeviceBar({
               : "offline"}
         </span>
         {connected ? (
-          <button
-            type="button"
-            onClick={() => void disconnect()}
-            className="at-btn at-focus px-2.5 py-1 text-[10px] uppercase tracking-[0.08em]"
-          >
-            Disconnect
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={() => void reconnect()}
+              title="Reconnect the device"
+              aria-label="Reconnect device"
+              className="at-btn at-focus flex h-7 w-7 items-center justify-center"
+            >
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M10.2 5A4.4 4.4 0 1 0 10 7.6" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+                <path d="M10.4 1.8v3.4H7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={() => void disconnect()}
+              className="at-btn at-focus px-2.5 py-1 text-[10px] uppercase tracking-[0.08em]"
+            >
+              Disconnect
+            </button>
+          </>
         ) : (
           <button
             type="button"

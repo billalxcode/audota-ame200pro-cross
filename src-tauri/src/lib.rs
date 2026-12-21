@@ -11,6 +11,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
         .commands(collect_commands![
             commands::device_connect,
             commands::device_disconnect,
+            commands::device_reconnect,
             commands::device_status,
             commands::get_firmware_version,
             commands::get_current_preset,

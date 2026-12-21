@@ -50,6 +50,12 @@ pub fn device_connect(
     app: AppHandle,
     state: State<'_, DeviceState>,
 ) -> Result<DeviceStatus, String> {
+    // Reclaim a stale worker (the device re-enumerated, or the frontend lost
+    // sync after an error) instead of failing with "device already connected".
+    if state.is_connected() {
+        state.disconnect();
+        std::thread::sleep(Duration::from_millis(120));
+    }
     let mut conn = Connection::open().map_err(|err| err.to_string())?;
     conn.send_function(CMD_RENDER_IS_READY, [0u8])
         .map_err(|err| err.to_string())?;
@@ -92,6 +98,16 @@ pub fn device_connect(
 pub fn device_disconnect(state: State<'_, DeviceState>) -> Result<(), String> {
     state.disconnect();
     Ok(())
+}
+
+#[tauri::command]
+pub fn device_reconnect(
+    app: AppHandle,
+    state: State<'_, DeviceState>,
+) -> Result<DeviceStatus, String> {
+    state.disconnect();
+    std::thread::sleep(Duration::from_millis(120));
+    device_connect(app, state)
 }
 
 #[tauri::command]

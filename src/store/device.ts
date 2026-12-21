@@ -27,6 +27,7 @@ interface DeviceStore {
   presetLoading: boolean;
 
   connect: () => Promise<void>;
+  reconnect: () => Promise<void>;
   disconnect: () => Promise<void>;
   refreshNames: () => Promise<void>;
   refreshPreset: () => Promise<void>;
@@ -124,6 +125,24 @@ export const useDeviceStore = create<DeviceStore>()((set, get) => ({
       await Promise.all([get().refreshNames(), get().refreshPreset()]);
     } catch (error) {
       set({ status: "disconnected", error: errorMessage(error) });
+    }
+  },
+
+  reconnect: async () => {
+    set({ status: "connecting", error: null });
+    try {
+      const status = await commands.deviceReconnect();
+      set({
+        status: "connected",
+        firmwareVersion: status.firmwareVersion ?? null,
+      });
+      await Promise.all([get().refreshNames(), get().refreshPreset()]);
+    } catch (error) {
+      set({
+        status: "disconnected",
+        firmwareVersion: null,
+        error: errorMessage(error),
+      });
     }
   },
 

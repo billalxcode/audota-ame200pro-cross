@@ -8,6 +8,7 @@ import * as __TAURI_EVENT from "@tauri-apps/api/event";
 export const commands = {
 	deviceConnect: (options?: InvokeOptions) => __TAURI_INVOKE<DeviceStatus_Serialize>("device_connect", undefined, options),
 	deviceDisconnect: (options?: InvokeOptions) => __TAURI_INVOKE<null>("device_disconnect", undefined, options),
+	deviceReconnect: (options?: InvokeOptions) => __TAURI_INVOKE<DeviceStatus_Serialize>("device_reconnect", undefined, options),
 	deviceStatus: (options?: InvokeOptions) => __TAURI_INVOKE<DeviceStatus_Serialize>("device_status", undefined, options),
 	getFirmwareVersion: (options?: InvokeOptions) => __TAURI_INVOKE<string>("get_firmware_version", undefined, options),
 	getCurrentPreset: (options?: InvokeOptions) => __TAURI_INVOKE<PresetDto>("get_current_preset", undefined, options),
