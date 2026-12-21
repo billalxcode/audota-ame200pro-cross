@@ -72,8 +72,11 @@ function patchEffect(
   };
 }
 
-// De-duplicated preset refresh (see refreshPreset).
+// De-duplicated preset refresh (see refreshPreset). A refresh requested
+// while one is running is queued: joining the running read could return the
+// preset that was active before a switch.
 let refreshInFlight: Promise<void> | null = null;
+let refreshAgain = false;
 
 // Throttled parameter writes: sliders fire on every pixel, the device gets the
 // latest value at most every 50 ms.
@@ -176,30 +179,40 @@ export const useDeviceStore = create<DeviceStore>()((set, get) => ({
     // Single-flight: the device event handler and a command both refresh
     // after a write. Two concurrent settings reads (0x82) leave the second
     // request unanswered and it times out.
-    if (refreshInFlight) return refreshInFlight;
+    if (refreshInFlight) {
+      refreshAgain = true;
+      return refreshInFlight;
+    }
     refreshInFlight = (async () => {
       set({ presetLoading: true });
       try {
-        const preset = await commands.getCurrentPreset();
-        set({ preset });
-        // The index normally arrives from the preset-change event or the
-        // click that switched presets. Read the settings struct only once on
-        // startup: after a switch the device may be busy and 0x82 can time out
-        // (which made the window look unresponsive).
-        if (get().currentIndex == null) {
-          try {
-            const setting = await commands.getDeviceSetting();
-            if (setting.currentPresetIndex != null) {
-              set({ currentIndex: setting.currentPresetIndex });
+        do {
+          refreshAgain = false;
+          const preset = await commands.getCurrentPreset();
+          set({ preset });
+          // The index normally arrives from the preset-change event or the
+          // click that switched presets. Read the settings struct only once
+          // on startup: after a switch the device may be busy and 0x82 can
+          // time out (which made the window look unresponsive).
+          if (get().currentIndex == null) {
+            try {
+              const setting = await commands.getDeviceSetting();
+              if (setting.currentPresetIndex != null) {
+                set({ currentIndex: setting.currentPresetIndex });
+              }
+            } catch {
+              // Keep going; the next preset event will provide the index.
             }
-          } catch {
-            // Keep going; the next preset event will provide the index.
           }
-        }
+          if (refreshAgain) {
+            await new Promise((resolve) => setTimeout(resolve, 80));
+          }
+        } while (refreshAgain);
       } catch (error) {
         set({ error: errorMessage(error) });
       } finally {
         refreshInFlight = null;
+        refreshAgain = false;
         set({ presetLoading: false });
       }
     })();
