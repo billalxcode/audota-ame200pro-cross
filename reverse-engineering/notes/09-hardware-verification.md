@@ -71,8 +71,7 @@ Semua temuan di bawah adalah observasi langsung, bukan inferensi statis.
 - `0x07` (set-effect-position) dengan payload `[from, to]` seperti vendor diuji
   lewat `raw 07 00 01` dan `raw 07 04 00` pada preset aktif: rantai bergeser dan
   efek di indeks `from` **hilang** (slot terakhir terisi duplikat atau kosong),
-  bukan berpindah posisi. Tombol reorder di UI dinonaktifkan sampai semantik
-  firmware dipastikan.
+  bukan berpindah posisi. (Observasi awal; lihat uji ulang 2026-12-21 di bawah.)
 - Saat perangkat sedang aktif/sibuk, satu bacaan bisa mengembalikan data tak
   konsisten (mis. `0x82` berisi potongan data preset, `0x83`/`0x81` kosong atau
   biner). Bacaan sejenis setelahnya kembali normal. Aplikasi perlu retry dan
@@ -126,8 +125,16 @@ Dibandingkan byte-per-byte dengan `out/main/index.js` dan slice renderer:
   koneksi; setelah idle ia kembali sendiri ke aplikasi (sekarang V1.3.8).
 - Setelah update: 200 preset, IR dan ADT identik dengan backup awal (selain 4
   byte ekor dan indeks preset aktif) - tidak ada data pengguna yang hilang.
-- `0x07` (reorder) masih destruktif di V1.3.8, sama seperti V1.3.7; tombol
-  reorder tetap dinonaktifkan.
+- `0x07` (reorder): observasi awal (sesi pertama V1.3.8) terlihat destruktif,
+  tetapi **uji ulang 2026-12-21** di V1.3.8 (slot 0 "Twin Cave", chain 6 efek)
+  menunjukkan perilaku benar untuk kasus yang diuji:
+  `raw 07 0001` (swap adjacent 0<->1) dan `raw 07 0003` (pindah 0 ke 3) keduanya
+  menghasilkan urutan yang bersih (count tetap, tidak ada drop/duplikat), sesuai
+  semantik vendor (`splice(from,1); splice(to,0,item)`). Payload dikonfirmasi
+  identik vendor (`packingCommandForPC(7,[from,to])`, tanpa command tambahan).
+  Kemungkinan observasi awal dipengaruhi read-back basi/kondisi perangkat sibuk
+  (lihat quirk read-back). Tetap perlu uji lebih luas sebelum dianggap aman penuh;
+  UI reorder tetap dinonaktifkan default sampai ada konfirmasi lebih banyak kasus.
 - Struct setting tetap 100 byte dengan quirk offset yang sama seperti V1.3.7.
 
 ## Setter setting (terverifikasi di V1.3.8)
