@@ -7,11 +7,13 @@ import {
   effectToneSetting,
   isAmpFamilyEffect,
   isCompressorEffect,
+  isDelayEffect,
   isEqEffect,
   isFilterEffect,
   isLevelEffect,
   isNoiseGateEffect,
   isOverdriveEffect,
+  isReverbEffect,
   paramLabel,
   paramToUi,
   uiToParam,
@@ -49,7 +51,9 @@ export function EffectCard({
     isEqEffect(effect.effectIndex) ||
     isFilterEffect(effect.effectIndex) ||
     isNoiseGateEffect(effect.effectIndex) ||
-    isLevelEffect(effect.effectIndex);
+    isLevelEffect(effect.effectIndex) ||
+    isDelayEffect(effect.effectIndex) ||
+    isReverbEffect(effect.effectIndex);
 
   return (
     <article

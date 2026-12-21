@@ -9,22 +9,26 @@ import {
   FX_INDEX_CAB,
   effectName,
   isCompressorEffect,
+  isDelayEffect,
   isEqEffect,
   isFilterEffect,
   isLevelEffect,
   isNoiseGateEffect,
   isOverdriveEffect,
+  isReverbEffect,
 } from "../catalogs";
 import { useDeviceStore } from "../store/device";
 import { AddEffectDialog, type EffectDialogMode } from "./AddEffectDialog";
 import { AmpFaceplate } from "./AmpFaceplate";
 import { CompressorFaceplate } from "./CompressorFaceplate";
+import { DelayFaceplate } from "./DelayFaceplate";
 import { EffectCard } from "./EffectCard";
 import { EqFaceplate } from "./EqFaceplate";
 import { FilterFaceplate } from "./FilterFaceplate";
 import { GearThumb } from "./GearThumb";
 import { LevelFaceplate } from "./LevelFaceplate";
 import { NoiseGateFaceplate } from "./NoiseGateFaceplate";
+import { ReverbFaceplate } from "./ReverbFaceplate";
 import { OverdriveFaceplate } from "./OverdriveFaceplate";
 
 export const EFFECT_DRAG_MIME = "application/x-ame-effect-index";
@@ -273,6 +277,10 @@ export function PresetEditor() {
     selectedEffect && isNoiseGateEffect(selectedEffect.effectIndex);
   const selectedIsLevel =
     selectedEffect && isLevelEffect(selectedEffect.effectIndex);
+  const selectedIsDelay =
+    selectedEffect && isDelayEffect(selectedEffect.effectIndex);
+  const selectedIsReverb =
+    selectedEffect && isReverbEffect(selectedEffect.effectIndex);
   const selectedHasFaceplate =
     !!selectedIsAmpFamily ||
     !!selectedIsCompressor ||
@@ -280,7 +288,9 @@ export function PresetEditor() {
     !!selectedIsEq ||
     !!selectedIsFilter ||
     !!selectedIsNoiseGate ||
-    !!selectedIsLevel;
+    !!selectedIsLevel ||
+    !!selectedIsDelay ||
+    !!selectedIsReverb;
 
   const chainCount = preset.effects.length;
   const cycleSelection = (delta: number) => {
@@ -413,6 +423,16 @@ export function PresetEditor() {
         {selectedIsLevel && selectedEffect ? (
           <div className="p-3">
             <LevelFaceplate chainIndex={effectiveSelectedIndex} effect={selectedEffect} />
+          </div>
+        ) : null}
+        {selectedIsDelay && selectedEffect ? (
+          <div className="p-3">
+            <DelayFaceplate chainIndex={effectiveSelectedIndex} effect={selectedEffect} />
+          </div>
+        ) : null}
+        {selectedIsReverb && selectedEffect ? (
+          <div className="p-3">
+            <ReverbFaceplate chainIndex={effectiveSelectedIndex} effect={selectedEffect} />
           </div>
         ) : null}
 

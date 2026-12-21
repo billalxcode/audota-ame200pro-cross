@@ -147,6 +147,16 @@ export function isLevelEffect(effectIndex: number): boolean {
   return effectIndex === 2000;
 }
 
+/** Delay effects (1800..1806). */
+export function isDelayEffect(effectIndex: number): boolean {
+  return effectIndex >= 1800 && effectIndex <= 1806;
+}
+
+/** Reverb effects (1900..1905). */
+export function isReverbEffect(effectIndex: number): boolean {
+  return effectIndex >= 1900 && effectIndex <= 1905;
+}
+
 export function effectName(effectIndex: number): string {
   const def = effectDef(effectIndex);
   if (!def) return `fx ${effectIndex}`;
