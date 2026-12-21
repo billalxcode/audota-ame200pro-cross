@@ -64,6 +64,17 @@ struct Pending {
     deadline: Instant,
 }
 
+/// A request that has not been written to the device yet. Requests are sent
+/// one at a time: the device drops or misroutes commands when several are
+/// outstanding (the vendor app also waits for each answer).
+struct Queued {
+    function: u8,
+    data: Vec<u8>,
+    expected: Option<u8>,
+    timeout: Duration,
+    replies: Vec<SyncSender<Result<Option<Packet>, String>>>,
+}
+
 /// Managed Tauri state holding the current device worker, if connected.
 #[derive(Default)]
 pub struct DeviceState {
@@ -192,6 +203,9 @@ fn run(
     on_progress: impl Fn(BackupProgress),
 ) {
     let mut pending: VecDeque<Pending> = VecDeque::new();
+    let mut queued: VecDeque<Queued> = VecDeque::new();
+    let mut deferred_job: Option<(DeviceJob, SyncSender<Result<(), String>>)> = None;
+
     loop {
         match requests.recv_timeout(POLL_INTERVAL) {
             Ok(DeviceRequest::Send {
@@ -200,68 +214,100 @@ fn run(
                 expected,
                 timeout,
                 reply,
-            }) => match expected {
-                Some(code) => {
-                    // Coalesce an identical request that is still waiting:
-                    // send the command once and fan the response out to every
-                    // caller. The device does not reliably answer duplicates
-                    // (the vendor app also resolves all waiters from one event).
-                    if let Some(queued) = pending
-                        .iter_mut()
-                        .find(|queued| queued.code == code && queued.data == data)
-                    {
-                        queued.replies.push(reply);
-                    } else if let Err(err) = conn.send_function(function, data.clone()) {
-                        let _ = reply.send(Err(err.to_string()));
-                    } else {
-                        pending.push_back(Pending {
-                            code,
-                            data,
-                            replies: vec![reply],
-                            deadline: Instant::now() + timeout,
-                        });
-                    }
-                }
-                None => {
-                    if let Err(err) = conn.send_function(function, data) {
-                        let _ = reply.send(Err(err.to_string()));
-                    } else {
-                        let _ = reply.send(Ok(None));
-                    }
-                }
-            },
-            Ok(DeviceRequest::Shutdown) | Err(RecvTimeoutError::Disconnected) => return,
-            Ok(DeviceRequest::Job { job, reply }) => {
-                let result = match job {
-                    DeviceJob::WriteIr {
-                        position,
-                        name,
+            }) => {
+                // Coalesce an identical request that is already waiting:
+                // send the command once and fan the response out to every
+                // caller. The device does not reliably answer duplicates
+                // (the vendor app also resolves all waiters from one event).
+                if let Some(queued) = pending
+                    .iter_mut()
+                    .find(|p| Some(p.code) == expected && p.data == data)
+                    .map(|p| &mut p.replies)
+                    .or_else(|| {
+                        queued
+                            .iter_mut()
+                            .find(|q| q.expected == expected && q.data == data)
+                            .map(|q| &mut q.replies)
+                    })
+                {
+                    queued.push(reply);
+                } else {
+                    queued.push_back(Queued {
+                        function,
                         data,
-                    } => conn
-                        .write_ir_slot(position, &name, &data)
-                        .map_err(|err| err.to_string()),
-                    DeviceJob::WriteAdt {
-                        position,
-                        name,
-                        data,
-                    } => conn
-                        .write_adt_slot(position, &name, &data)
-                        .map_err(|err| err.to_string()),
-                    DeviceJob::ExportBackup { path } => conn
-                        .export_backup(&on_progress)
-                        .map_err(|err| err.to_string())
-                        .and_then(|backup| {
-                            let json = backup.to_json().map_err(|err| err.to_string())?;
-                            std::fs::write(&path, json).map_err(|err| err.to_string())
-                        }),
-                    DeviceJob::RestoreBackup { backup } => conn
-                        .restore_backup(&backup, &on_progress)
-                        .map_err(|err| err.to_string()),
-                };
-                let _ = reply.send(result);
-                continue;
+                        expected,
+                        timeout,
+                        replies: vec![reply],
+                    });
+                }
             }
+            Ok(DeviceRequest::Job { job, reply }) => deferred_job = Some((job, reply)),
+            Ok(DeviceRequest::Shutdown) | Err(RecvTimeoutError::Disconnected) => return,
             Err(RecvTimeoutError::Timeout) => {}
+        }
+
+        // A job needs the link to itself: run it only when nothing else waits.
+        if pending.is_empty()
+            && queued.is_empty()
+            && let Some((job, reply)) = deferred_job.take()
+        {
+            let result = match job {
+                DeviceJob::WriteIr {
+                    position,
+                    name,
+                    data,
+                } => conn
+                    .write_ir_slot(position, &name, &data)
+                    .map_err(|err| err.to_string()),
+                DeviceJob::WriteAdt {
+                    position,
+                    name,
+                    data,
+                } => conn
+                    .write_adt_slot(position, &name, &data)
+                    .map_err(|err| err.to_string()),
+                DeviceJob::ExportBackup { path } => conn
+                    .export_backup(&on_progress)
+                    .map_err(|err| err.to_string())
+                    .and_then(|backup| {
+                        let json = backup.to_json().map_err(|err| err.to_string())?;
+                        std::fs::write(&path, json).map_err(|err| err.to_string())
+                    }),
+                DeviceJob::RestoreBackup { backup } => conn
+                    .restore_backup(&backup, &on_progress)
+                    .map_err(|err| err.to_string()),
+            };
+            let _ = reply.send(result);
+        }
+
+        // Dispatch the next request when the link is free.
+        if pending.is_empty()
+            && let Some(next) = queued.pop_front()
+        {
+            match next.expected {
+                Some(code) => match conn.send_function(next.function, next.data.clone()) {
+                    Ok(()) => pending.push_back(Pending {
+                        code,
+                        data: next.data,
+                        replies: next.replies,
+                        deadline: Instant::now() + next.timeout,
+                    }),
+                    Err(err) => {
+                        for reply in next.replies {
+                            let _ = reply.send(Err(err.to_string()));
+                        }
+                    }
+                },
+                None => {
+                    let result = conn
+                        .send_function(next.function, next.data)
+                        .map(|()| None)
+                        .map_err(|err| err.to_string());
+                    for reply in next.replies {
+                        let _ = reply.send(result.clone());
+                    }
+                }
+            }
         }
 
         expire(&mut pending);
@@ -279,6 +325,11 @@ fn run(
             Err(err) => {
                 for pending in pending.drain(..) {
                     for reply in pending.replies {
+                        let _ = reply.send(Err(err.to_string()));
+                    }
+                }
+                for queued in queued.drain(..) {
+                    for reply in queued.replies {
                         let _ = reply.send(Err(err.to_string()));
                     }
                 }

@@ -72,6 +72,17 @@ function patchEffect(
   };
 }
 
+// One retry for the current-preset read: the device occasionally drops a
+// request while it is busy loading a preset.
+async function readCurrentPresetWithRetry(): Promise<PresetDto> {
+  try {
+    return await commands.getCurrentPreset();
+  } catch {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    return commands.getCurrentPreset();
+  }
+}
+
 // De-duplicated preset refresh (see refreshPreset). A refresh requested
 // while one is running is queued: joining the running read could return the
 // preset that was active before a switch.
@@ -188,7 +199,7 @@ export const useDeviceStore = create<DeviceStore>()((set, get) => ({
       try {
         do {
           refreshAgain = false;
-          const preset = await commands.getCurrentPreset();
+          const preset = await readCurrentPresetWithRetry();
           set({ preset });
           // The index normally arrives from the preset-change event or the
           // click that switched presets. Read the settings struct only once
