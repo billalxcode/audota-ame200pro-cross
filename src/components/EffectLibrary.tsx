@@ -64,6 +64,9 @@ export function EffectLibrary() {
 
   function onDragStart(e: React.DragEvent, def: EffectDef) {
     e.dataTransfer.setData(EFFECT_DRAG_MIME, String(def.effect_index));
+    // WebKit hides custom data during dragover; a tagged plain-text entry
+    // lets drop targets recognise the drag.
+    e.dataTransfer.setData("text/plain", `fx:${def.effect_index}`);
     e.dataTransfer.effectAllowed = "copy";
   }
 

@@ -24,6 +24,25 @@ import { OverdriveFaceplate } from "./OverdriveFaceplate";
 export const EFFECT_DRAG_MIME = "application/x-ame-effect-index";
 export const CHAIN_DRAG_MIME = "application/x-ame-chain-index";
 
+/** WebKit hides custom data during dragover, so text/plain carries a tag. */
+function hasEffectDrag(dt: DataTransfer): boolean {
+  return dt.types.includes(EFFECT_DRAG_MIME) || dt.types.includes("text/plain");
+}
+
+function readEffectIndex(dt: DataTransfer): number | null {
+  const raw = dt.getData(EFFECT_DRAG_MIME);
+  if (raw) return Number(raw);
+  const plain = dt.getData("text/plain");
+  return plain.startsWith("fx:") ? Number(plain.slice(3)) : null;
+}
+
+function readChainIndex(dt: DataTransfer): number | null {
+  const raw = dt.getData(CHAIN_DRAG_MIME);
+  if (raw) return Number(raw);
+  const plain = dt.getData("text/plain");
+  return plain.startsWith("chain:") ? Number(plain.slice(6)) : null;
+}
+
 function formatBpm(value: number | null | undefined): string {
   return (value ?? 0).toFixed(1).padStart(5, "0");
 }
@@ -152,16 +171,9 @@ export function PresetEditor() {
     }
   }
 
-  function readDroppedEffectIndex(dataTransfer: DataTransfer): number | null {
-    const raw = dataTransfer.getData(EFFECT_DRAG_MIME);
-    if (!raw) return null;
-    const n = Number(raw);
-    return Number.isFinite(n) ? n : null;
-  }
-
   async function handleDrop(dataTransfer: DataTransfer) {
-    const effectIndex = readDroppedEffectIndex(dataTransfer);
-    if (effectIndex == null) return;
+    const effectIndex = readEffectIndex(dataTransfer);
+    if (effectIndex == null || Number.isNaN(effectIndex)) return;
     const def = EFFECTS.find((e) => e.effect_index === effectIndex);
     if (!def) return;
     await addEffect(def);
@@ -200,13 +212,13 @@ export function PresetEditor() {
     <section
       className="flex min-h-0 min-w-0 flex-1 flex-col bg-[var(--at-bg)]"
       onDragOver={(e) => {
-        if (e.dataTransfer.types.includes(EFFECT_DRAG_MIME)) {
+        if (hasEffectDrag(e.dataTransfer)) {
           e.preventDefault();
           e.dataTransfer.dropEffect = "copy";
         }
       }}
       onDrop={(e) => {
-        if (e.dataTransfer.types.includes(EFFECT_DRAG_MIME)) {
+        if (hasEffectDrag(e.dataTransfer)) {
           e.preventDefault();
           setDragOverChain(false);
           void handleDrop(e.dataTransfer);
@@ -378,7 +390,7 @@ export function PresetEditor() {
             : "border-[var(--at-line)] bg-[#161616]"
         }`}
         onDragOver={(e) => {
-          if (e.dataTransfer.types.includes(EFFECT_DRAG_MIME)) {
+          if (hasEffectDrag(e.dataTransfer)) {
             e.preventDefault();
             e.dataTransfer.dropEffect = "copy";
             setDragOverChain(true);
@@ -411,46 +423,54 @@ export function PresetEditor() {
             {preset.effects.map((effect, chainIndex) => {
               const active = chainIndex === effectiveSelectedIndex;
               return (
-                <div key={chainIndex} className="flex shrink-0 items-center">
+                <div
+                  key={chainIndex}
+                  draggable
+                  onDragStart={(e) => {
+                    // The wrapper carries the drag: WebKit does not reliably
+                    // start native drags from a <button>.
+                    e.dataTransfer.setData(CHAIN_DRAG_MIME, String(chainIndex));
+                    e.dataTransfer.setData("text/plain", `chain:${chainIndex}`);
+                    e.dataTransfer.effectAllowed = "move";
+                    setDragFrom(chainIndex);
+                  }}
+                  onDragEnd={() => {
+                    setDragFrom(null);
+                    setDragOverIndex(null);
+                  }}
+                  onDragOver={(e) => {
+                    if (!e.dataTransfer.types.includes("text/plain")) return;
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = "move";
+                    if (dragOverIndex !== chainIndex) setDragOverIndex(chainIndex);
+                  }}
+                  onDragLeave={() =>
+                    setDragOverIndex((current) =>
+                      current === chainIndex ? null : current,
+                    )
+                  }
+                  onDrop={(e) => {
+                    const from = readChainIndex(e.dataTransfer);
+                    // A library drag dropped on a block falls through to the
+                    // chain container, which adds it.
+                    if (from == null || Number.isNaN(from)) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setDragOverIndex(null);
+                    setDragFrom(null);
+                    if (from === chainIndex) return;
+                    void moveEffect(from, chainIndex).then(() =>
+                      setSelectedIndex(chainIndex),
+                    );
+                  }}
+                  className="flex shrink-0 cursor-grab items-center active:cursor-grabbing"
+                >
                   <Cable />
                   <button
                     type="button"
-                    draggable
-                    onDragStart={(e) => {
-                      e.dataTransfer.setData(CHAIN_DRAG_MIME, String(chainIndex));
-                      e.dataTransfer.effectAllowed = "move";
-                      setDragFrom(chainIndex);
-                    }}
-                    onDragEnd={() => {
-                      setDragFrom(null);
-                      setDragOverIndex(null);
-                    }}
-                    onDragOver={(e) => {
-                      if (!e.dataTransfer.types.includes(CHAIN_DRAG_MIME)) return;
-                      e.preventDefault();
-                      e.dataTransfer.dropEffect = "move";
-                      if (dragOverIndex !== chainIndex) setDragOverIndex(chainIndex);
-                    }}
-                    onDragLeave={() =>
-                      setDragOverIndex((current) =>
-                        current === chainIndex ? null : current,
-                      )
-                    }
-                    onDrop={(e) => {
-                      const raw = e.dataTransfer.getData(CHAIN_DRAG_MIME);
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setDragOverIndex(null);
-                      setDragFrom(null);
-                      const from = Number(raw);
-                      if (!Number.isFinite(from) || from === chainIndex) return;
-                      void moveEffect(from, chainIndex).then(() =>
-                        setSelectedIndex(chainIndex),
-                      );
-                    }}
                     onClick={() => setSelectedIndex(chainIndex)}
                     title={`${effectName(effect.effectIndex)} (slot ${chainIndex}) - drag to reorder`}
-                    className={`at-focus relative flex h-[58px] w-[44px] shrink-0 cursor-grab items-center justify-center overflow-hidden rounded-[2px] border p-0.5 shadow-[0_3px_6px_rgba(0,0,0,0.55)] transition-transform active:cursor-grabbing ${
+                    className={`at-focus relative flex h-[58px] w-[44px] shrink-0 items-center justify-center overflow-hidden rounded-[2px] border p-0.5 shadow-[0_3px_6px_rgba(0,0,0,0.55)] transition-transform ${
                       active
                         ? "border-[#f0a052] ring-1 ring-[#e78a2e]/60"
                         : "border-black/70 hover:-translate-y-0.5"

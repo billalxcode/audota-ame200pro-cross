@@ -249,11 +249,31 @@ export const useDeviceStore = create<DeviceStore>()((set, get) => ({
   },
 
   moveEffect: async (from, to) => {
+    const preset = get().preset;
+    if (!preset || from === to) return;
+    if (
+      from < 0 ||
+      to < 0 ||
+      from >= preset.effects.length ||
+      to >= preset.effects.length
+    ) {
+      return;
+    }
+    // Reorder locally right away so the chain never looks stuck; the
+    // read-back below reconciles with what the device actually did.
+    const effects = [...preset.effects];
+    const [moved] = effects.splice(from, 1);
+    effects.splice(to, 0, moved);
+    set({ preset: { ...preset, effects } });
     try {
       await commands.moveEffect(from, to);
+      // The device applies the move asynchronously and an immediate 0x80
+      // read can still return the old order.
+      await new Promise((resolve) => setTimeout(resolve, 350));
       await get().refreshPreset();
     } catch (error) {
       set({ error: errorMessage(error) });
+      await get().refreshPreset();
     }
   },
 
