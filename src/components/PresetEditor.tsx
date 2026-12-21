@@ -7,10 +7,12 @@ import {
   FX_INDEX_AMP_CAB,
   FX_INDEX_CAB,
   effectName,
+  isCompressorEffect,
 } from "../catalogs";
 import { useDeviceStore } from "../store/device";
 import { AddEffectDialog, type EffectDialogMode } from "./AddEffectDialog";
 import { AmpFaceplate } from "./AmpFaceplate";
+import { CompressorFaceplate } from "./CompressorFaceplate";
 import { EffectCard } from "./EffectCard";
 
 /** f32 values are `number | null` in the bindings (NaN/Infinity become null). */
@@ -116,6 +118,8 @@ export function PresetEditor() {
     (selectedEffect.effectIndex === FX_INDEX_AMP_CAB ||
       selectedEffect.effectIndex === FX_INDEX_AMP ||
       selectedEffect.effectIndex === FX_INDEX_CAB);
+  const selectedIsCompressor =
+    selectedEffect && isCompressorEffect(selectedEffect.effectIndex);
 
   return (
     <section className="flex min-w-0 flex-1 flex-col">
@@ -221,6 +225,15 @@ export function PresetEditor() {
       {selectedIsAmpFamily && selectedEffect ? (
         <div className="shrink-0 px-4 pt-3">
           <AmpFaceplate
+            chainIndex={effectiveSelectedIndex}
+            effect={selectedEffect}
+          />
+        </div>
+      ) : null}
+
+      {selectedIsCompressor && selectedEffect ? (
+        <div className="shrink-0 px-4 pt-3">
+          <CompressorFaceplate
             chainIndex={effectiveSelectedIndex}
             effect={selectedEffect}
           />

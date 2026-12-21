@@ -14,6 +14,7 @@ import {
   effectDef,
   effectName,
   effectToneSetting,
+  isCompressorEffect,
   paramLabel,
   paramToUi,
   uiToParam,
@@ -52,6 +53,7 @@ export function EffectCard({
     effect.effectIndex === AMP_ID ||
     effect.effectIndex === AMP_CAB_ID ||
     effect.effectIndex === CAB_ID;
+  const hasFaceplate = isAmpFamily || isCompressorEffect(effect.effectIndex);
 
   return (
     <article
@@ -126,8 +128,9 @@ export function EffectCard({
           const param = params[paramIndex];
           if (!param || param.hidden) return null;
           if (paramIndex >= effect.paramNum) return null;
-          // The selected amp/cab effect is edited on its faceplate instead.
-          if (selected && isAmpFamily) return null;
+          // The selected amp/cab/compressor effect is edited on its
+          // faceplate instead.
+          if (selected && hasFaceplate) return null;
           return (
             <ParamControl
               key={paramIndex}

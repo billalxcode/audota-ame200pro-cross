@@ -108,6 +108,20 @@ export function effectDef(effectIndex: number): EffectDef | undefined {
   return EFFECTS.find((effect) => effect.effect_index === effectIndex);
 }
 
+/** Effects edited on the amp/cabinet faceplate (Amp+Cab, Amp, Cab). */
+export function isAmpFamilyEffect(effectIndex: number): boolean {
+  return (
+    effectIndex === FX_INDEX_AMP_CAB ||
+    effectIndex === FX_INDEX_AMP ||
+    effectIndex === FX_INDEX_CAB
+  );
+}
+
+/** Compressor effects (Dyna Comp, CS Comp, SP Comp, Cali Comp). */
+export function isCompressorEffect(effectIndex: number): boolean {
+  return effectIndex >= 1200 && effectIndex <= 1203;
+}
+
 export function effectName(effectIndex: number): string {
   const def = effectDef(effectIndex);
   if (!def) return `fx ${effectIndex}`;
