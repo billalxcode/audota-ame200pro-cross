@@ -15,7 +15,6 @@ import {
   paramLabel,
   paramToUi,
   uiToParam,
-  type EffectParamDef,
 } from "../catalogs";
 import { useDeviceStore } from "../store/device";
 import { Knob } from "./Knob";
@@ -521,17 +520,27 @@ export function AmpFaceplate({ chainIndex, effect }: AmpFaceplateProps) {
                 </label>
               </div>
 
-              <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-5">
+              <div className="flex flex-wrap items-start justify-center gap-x-5 gap-y-3">
                 {cabSliderParams.map((paramIndex) => {
                   const param = def.effect_param_list[paramIndex];
                   if (!param) return null;
                   const normalized = effect.params[paramIndex] ?? 0;
+                  const ui = paramToUi(param, normalized);
+                  const display =
+                    param.type === "hz" || /cut/i.test(param.label)
+                      ? `${Math.round(ui)} Hz`
+                      : param.type === "db" || param.unit === "dB"
+                        ? `${ui.toFixed(1)} dB`
+                        : ui.toFixed(1);
                   return (
-                    <MiniSlider
+                    <Knob
                       key={paramIndex}
                       label={paramLabel(param.label)}
-                      param={param}
-                      normalized={normalized}
+                      value={normalized}
+                      display={display}
+                      defaultValue={uiToParam(param, param.default)}
+                      textColor="#d4d4d4"
+                      size={56}
                       onChange={(value) =>
                         updateEffectParam(chainIndex, paramIndex, value)
                       }
@@ -547,36 +556,3 @@ export function AmpFaceplate({ chainIndex, effect }: AmpFaceplateProps) {
   );
 }
 
-function MiniSlider({
-  label,
-  param,
-  normalized,
-  onChange,
-}: {
-  label: string;
-  param: EffectParamDef;
-  normalized: number;
-  onChange: (value: number) => void;
-}) {
-  const uiValue = paramToUi(param, normalized);
-  const display = label.includes("Cut")
-    ? `${Math.round(uiValue)} Hz`
-    : uiValue.toFixed(1);
-  return (
-    <label className="block text-[11px]">
-      <span className="flex items-center justify-between gap-2">
-        <span className="truncate text-neutral-400">{label}</span>
-        <span className="shrink-0 font-mono text-neutral-300">{display}</span>
-      </span>
-      <input
-        type="range"
-        min={0}
-        max={1}
-        step={0.001}
-        value={normalized}
-        onChange={(event) => onChange(Number(event.target.value))}
-        className="mt-1 h-1.5 w-full cursor-pointer appearance-none rounded bg-neutral-800 accent-amber-400"
-      />
-    </label>
-  );
-}
