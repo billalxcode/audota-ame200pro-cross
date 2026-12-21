@@ -142,6 +142,11 @@ export function isNoiseGateEffect(effectIndex: number): boolean {
   return effectIndex === 1400;
 }
 
+/** Output level utility (2000). */
+export function isLevelEffect(effectIndex: number): boolean {
+  return effectIndex === 2000;
+}
+
 export function effectName(effectIndex: number): string {
   const def = effectDef(effectIndex);
   if (!def) return `fx ${effectIndex}`;

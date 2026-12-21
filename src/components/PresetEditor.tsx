@@ -11,6 +11,7 @@ import {
   isCompressorEffect,
   isEqEffect,
   isFilterEffect,
+  isLevelEffect,
   isNoiseGateEffect,
   isOverdriveEffect,
 } from "../catalogs";
@@ -22,6 +23,7 @@ import { EffectCard } from "./EffectCard";
 import { EqFaceplate } from "./EqFaceplate";
 import { FilterFaceplate } from "./FilterFaceplate";
 import { GearThumb } from "./GearThumb";
+import { LevelFaceplate } from "./LevelFaceplate";
 import { NoiseGateFaceplate } from "./NoiseGateFaceplate";
 import { OverdriveFaceplate } from "./OverdriveFaceplate";
 
@@ -269,13 +271,16 @@ export function PresetEditor() {
     selectedEffect && isFilterEffect(selectedEffect.effectIndex);
   const selectedIsNoiseGate =
     selectedEffect && isNoiseGateEffect(selectedEffect.effectIndex);
+  const selectedIsLevel =
+    selectedEffect && isLevelEffect(selectedEffect.effectIndex);
   const selectedHasFaceplate =
     !!selectedIsAmpFamily ||
     !!selectedIsCompressor ||
     !!selectedIsOverdrive ||
     !!selectedIsEq ||
     !!selectedIsFilter ||
-    !!selectedIsNoiseGate;
+    !!selectedIsNoiseGate ||
+    !!selectedIsLevel;
 
   const chainCount = preset.effects.length;
   const cycleSelection = (delta: number) => {
@@ -403,6 +408,11 @@ export function PresetEditor() {
         {selectedIsNoiseGate && selectedEffect ? (
           <div className="p-3">
             <NoiseGateFaceplate chainIndex={effectiveSelectedIndex} effect={selectedEffect} />
+          </div>
+        ) : null}
+        {selectedIsLevel && selectedEffect ? (
+          <div className="p-3">
+            <LevelFaceplate chainIndex={effectiveSelectedIndex} effect={selectedEffect} />
           </div>
         ) : null}
 

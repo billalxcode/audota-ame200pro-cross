@@ -9,6 +9,7 @@ import {
   isCompressorEffect,
   isEqEffect,
   isFilterEffect,
+  isLevelEffect,
   isNoiseGateEffect,
   isOverdriveEffect,
   paramLabel,
@@ -47,7 +48,8 @@ export function EffectCard({
     isOverdriveEffect(effect.effectIndex) ||
     isEqEffect(effect.effectIndex) ||
     isFilterEffect(effect.effectIndex) ||
-    isNoiseGateEffect(effect.effectIndex);
+    isNoiseGateEffect(effect.effectIndex) ||
+    isLevelEffect(effect.effectIndex);
 
   return (
     <article
