@@ -98,7 +98,7 @@ export function SettingsPanel() {
 
   if (status !== "connected") {
     return (
-      <section className="flex flex-1 items-center justify-center p-6 text-sm text-neutral-500">
+      <section className="flex flex-1 items-center justify-center p-6 text-sm text-[var(--at-dim)]">
         Connect to view device settings.
       </section>
     );
@@ -106,7 +106,7 @@ export function SettingsPanel() {
 
   if (!settings) {
     return (
-      <section className="flex flex-1 items-center justify-center p-6 text-sm text-neutral-500">
+      <section className="flex flex-1 items-center justify-center p-6 text-sm text-[var(--at-dim)]">
         {busy ? "Loading settings…" : "No settings loaded."}
       </section>
     );
@@ -117,7 +117,7 @@ export function SettingsPanel() {
   return (
     <section className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4">
       {message ? (
-        <p className="mb-2 truncate text-xs text-neutral-400" title={message}>
+        <p className="mb-2 truncate text-xs text-[var(--at-muted)]" title={message}>
           {message}
         </p>
       ) : null}
@@ -159,7 +159,7 @@ export function SettingsPanel() {
                   "Language",
                 )
               }
-              className="rounded border border-neutral-700 bg-neutral-900 px-2 py-1 text-xs focus:border-amber-500 focus:outline-none"
+              className="rounded border border-[var(--at-line)] bg-[var(--at-panel)] px-2 py-1 text-xs focus:border-[var(--at-orange)] focus:outline-none"
             >
               <option value={1}>English</option>
               <option value={0}>Chinese</option>
@@ -187,13 +187,13 @@ export function SettingsPanel() {
         </Card>
 
         <Card title="Backup">
-          <p className="text-[11px] text-neutral-500">
+          <p className="text-[11px] text-[var(--at-dim)]">
             Export restores the full device contents (200 presets, IR/ADT
             slots, settings) to a .ameprobk file. Restore overwrites all of
             them and can take several minutes.
           </p>
           {backupProgress ? (
-            <p className="animate-pulse font-mono text-[11px] text-amber-400">
+            <p className="animate-pulse font-mono text-[11px] text-[var(--at-orange)]">
               {backupProgress}
             </p>
           ) : null}
@@ -202,7 +202,7 @@ export function SettingsPanel() {
               type="button"
               disabled={backupBusy}
               onClick={() => void handleExportBackup()}
-              className="rounded-md border border-amber-500/50 bg-amber-500/10 px-3 py-1 text-xs text-amber-300 transition-colors hover:bg-amber-500/20 disabled:opacity-50"
+              className="rounded-[2px] border border-[#8a5a1c] bg-[#2a2418] px-3 py-1 text-xs text-[var(--at-orange)] transition-colors hover:bg-[#3a3020] disabled:opacity-50"
             >
               Export backup
             </button>
@@ -210,7 +210,7 @@ export function SettingsPanel() {
               type="button"
               disabled={backupBusy}
               onClick={() => void handleRestoreBackup()}
-              className="rounded-md border border-red-500/50 bg-red-500/10 px-3 py-1 text-xs text-red-300 transition-colors hover:bg-red-500/20 disabled:opacity-50"
+              className="rounded-[2px] border border-red-500/50 bg-red-500/10 px-3 py-1 text-xs text-red-300 transition-colors hover:bg-red-500/20 disabled:opacity-50"
             >
               Restore backup
             </button>
@@ -218,11 +218,11 @@ export function SettingsPanel() {
         </Card>
 
         <Card title={`Raw struct (${settings.raw.length} bytes)`}>
-          <code className="block break-all font-mono text-[10px] leading-4 text-neutral-500">
+          <code className="block break-all font-mono text-[10px] leading-4 text-[var(--at-dim)]">
             {settings.raw.map((b) => b.toString(16).padStart(2, "0")).join(" ")}
           </code>
           {busy ? (
-            <p className="mt-1 animate-pulse text-[11px] text-amber-400">
+            <p className="mt-1 animate-pulse text-[11px] text-[var(--at-orange)]">
               talking to device…
             </p>
           ) : null}
@@ -240,8 +240,8 @@ function Card({
   children: React.ReactNode;
 }) {
   return (
-    <article className="rounded-lg border border-neutral-800 bg-neutral-900/60">
-      <header className="border-b border-neutral-800 px-3 py-2 text-sm font-medium">
+    <article className="rounded-[2px] border border-[var(--at-line)] bg-[var(--at-panel)]">
+      <header className="border-b border-[var(--at-line)] px-3 py-2 text-sm font-medium">
         {title}
       </header>
       <div className="space-y-2 p-3">{children}</div>
@@ -258,7 +258,7 @@ function Row({
 }) {
   return (
     <div className="flex items-center justify-between gap-3 text-xs">
-      <span className="text-neutral-400">{label}</span>
+      <span className="text-[var(--at-muted)]">{label}</span>
       {children}
     </div>
   );
@@ -267,8 +267,8 @@ function Row({
 function Info({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-3 text-xs">
-      <span className="text-neutral-400">{label}</span>
-      <span className="font-mono text-neutral-200">{value}</span>
+      <span className="text-[var(--at-muted)]">{label}</span>
+      <span className="font-mono text-[var(--at-ink)]">{value}</span>
     </div>
   );
 }
@@ -330,7 +330,7 @@ function BpmField({
         if (event.key === "Enter") commit();
       }}
       inputMode="decimal"
-      className="w-16 rounded border border-neutral-700 bg-neutral-900 px-2 py-1 text-right font-mono text-xs focus:border-amber-500 focus:outline-none"
+      className="w-16 rounded border border-[var(--at-line)] bg-[var(--at-panel)] px-2 py-1 text-right font-mono text-xs focus:border-[var(--at-orange)] focus:outline-none"
     />
   );
 }

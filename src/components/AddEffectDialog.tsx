@@ -40,10 +40,10 @@ export function AddEffectDialog({ mode, onClose }: AddEffectDialogProps) {
       onClick={onClose}
     >
       <div
-        className="flex h-[min(560px,80vh)] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-neutral-700 bg-neutral-900 shadow-2xl"
+        className="flex h-[min(560px,80vh)] w-full max-w-3xl flex-col overflow-hidden rounded-[2px] border border-[var(--at-line)] bg-[var(--at-panel)] shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
-        <header className="flex items-center gap-3 border-b border-neutral-800 px-4 py-3">
+        <header className="flex items-center gap-3 border-b border-[var(--at-line)] px-4 py-3">
           <h3 className="text-sm font-semibold">
             {mode.kind === "add"
               ? "Add effect"
@@ -52,13 +52,13 @@ export function AddEffectDialog({ mode, onClose }: AddEffectDialogProps) {
           <button
             type="button"
             onClick={onClose}
-            className="ml-auto rounded border border-neutral-700 px-2 py-0.5 text-xs text-neutral-400 hover:text-neutral-200"
+            className="ml-auto rounded border border-[var(--at-line)] px-2 py-0.5 text-xs text-[var(--at-muted)] hover:text-[var(--at-ink)]"
           >
             Close
           </button>
         </header>
         <div className="flex min-h-0 flex-1">
-          <nav className="w-44 shrink-0 overflow-y-auto border-r border-neutral-800 p-2">
+          <nav className="w-44 shrink-0 overflow-y-auto border-r border-[var(--at-line)] p-2">
             {GROUP_ORDER.map((groupName_) => (
               <button
                 key={groupName_}
@@ -66,8 +66,8 @@ export function AddEffectDialog({ mode, onClose }: AddEffectDialogProps) {
                 onClick={() => setGroup(groupName_)}
                 className={`block w-full rounded px-2 py-1.5 text-left text-xs transition-colors ${
                   group === groupName_
-                    ? "bg-amber-500/15 text-amber-300"
-                    : "text-neutral-400 hover:bg-neutral-800"
+                    ? "bg-[#33291a] text-[var(--at-orange)]"
+                    : "text-[var(--at-muted)] hover:bg-[var(--at-panel-3)]"
                 }`}
               >
                 {groupName(groupName_)}
@@ -80,13 +80,13 @@ export function AddEffectDialog({ mode, onClose }: AddEffectDialogProps) {
                 key={def.effect_index}
                 type="button"
                 onClick={() => void choose(def)}
-                className="flex w-full items-center gap-3 rounded px-3 py-2 text-left text-sm text-neutral-300 transition-colors hover:bg-neutral-800"
+                className="flex w-full items-center gap-3 rounded px-3 py-2 text-left text-sm text-[var(--at-ink)] transition-colors hover:bg-[var(--at-panel-3)]"
               >
-                <span className="font-mono text-[11px] text-neutral-600">
+                <span className="font-mono text-[11px] text-[var(--at-dim)]">
                   {def.effect_index}
                 </span>
                 <span>{effectName(def.effect_index)}</span>
-                <span className="ml-auto text-[11px] text-neutral-600">
+                <span className="ml-auto text-[11px] text-[var(--at-dim)]">
                   {def.effect_param_num} params
                 </span>
               </button>

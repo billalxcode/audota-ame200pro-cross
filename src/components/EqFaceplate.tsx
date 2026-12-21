@@ -200,29 +200,29 @@ export function EqFaceplate({ chainIndex, effect }: EqFaceplateProps) {
     : allParams;
 
   return (
-    <section className="overflow-hidden rounded-xl border border-neutral-700 bg-neutral-900 shadow-lg">
-      <div className="flex items-center gap-2 border-b border-neutral-800 bg-neutral-950/60 px-3 py-2 text-xs">
-        <span className="rounded bg-neutral-800 px-2 py-0.5 font-mono text-[11px] text-neutral-400">
+    <section className="overflow-hidden rounded-[2px] border border-[var(--at-line)] bg-[var(--at-panel)] shadow-lg">
+      <div className="flex items-center gap-2 border-b border-[var(--at-line)] bg-[#141414] px-3 py-2 text-xs">
+        <span className="rounded bg-[var(--at-panel-3)] px-2 py-0.5 font-mono text-[11px] text-[var(--at-muted)]">
           SLOT {chainIndex}
         </span>
-        <span className="truncate text-neutral-300">{style.subLabel ?? tone?.name ?? "EQ"}</span>
+        <span className="truncate text-[var(--at-ink)]">{style.subLabel ?? tone?.name ?? "EQ"}</span>
         <span
           className={`ml-auto rounded px-1.5 py-0.5 text-[11px] ${
-            powered ? "bg-emerald-500/15 text-emerald-300" : "bg-neutral-800 text-neutral-500"
+            powered ? "bg-[#1d2a19] text-[#9fd06a]" : "bg-[var(--at-panel-3)] text-[var(--at-dim)]"
           }`}
         >
           {powered ? "on" : "off"}
         </span>
       </div>
       {tone ? (
-        <p className="truncate border-b border-neutral-800 bg-neutral-950/40 px-3 py-1 text-[11px] italic text-neutral-500" title={tone.description}>
+        <p className="truncate border-b border-[var(--at-line)] bg-[#161616] px-3 py-1 text-[11px] italic text-[var(--at-dim)]" title={tone.description}>
           {tone.description}
         </p>
       ) : null}
 
-      <div className="flex justify-center bg-neutral-950/70 p-4">
+      <div className="flex justify-center bg-[#111] p-4">
         <div
-          className={`relative w-full rounded-lg border border-black/70 px-5 pb-4 pt-3 shadow-xl ${style.wide ? "max-w-2xl" : "max-w-md"}`}
+          className={`relative w-full rounded-[2px] border border-black/70 px-5 pb-4 pt-3 shadow-xl ${style.wide ? "max-w-2xl" : "max-w-md"}`}
           style={{ background: style.body, color: style.text }}
         >
           {["left-1.5 top-1.5", "right-1.5 top-1.5", "bottom-1.5 left-1.5", "bottom-1.5 right-1.5"].map((pos) => (
@@ -257,7 +257,7 @@ export function EqFaceplate({ chainIndex, effect }: EqFaceplateProps) {
 
           {style.faders ? (
             <div className="mt-4 flex items-end justify-center gap-2 sm:gap-3">
-              <div className="flex items-end gap-1 rounded-md px-2 py-2" style={{ background: style.panel }}>
+              <div className="flex items-end gap-1 rounded-[2px] px-2 py-2" style={{ background: style.panel }}>
                 {bandParams.map(({ param, paramIndex }) => {
                   const normalized = effect.params[paramIndex] ?? 0;
                   const ui = paramToUi(param, normalized);

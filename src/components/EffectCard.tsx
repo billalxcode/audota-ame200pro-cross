@@ -47,23 +47,23 @@ export function EffectCard({
 
   return (
     <article
-      className={`rounded-lg border bg-neutral-900/60 ${
+      className={`rounded-[2px] border bg-[var(--at-panel)] ${
         selected
-          ? "border-amber-500/70 ring-1 ring-amber-500/40"
-          : "border-neutral-800"
+          ? "border-[var(--at-orange)] ring-1 ring-[#e78a2e]/40"
+          : "border-[var(--at-line)]"
       }`}
     >
       <header
-        className="flex cursor-pointer items-center gap-2 border-b border-neutral-800/70 px-3 py-2"
+        className="flex cursor-pointer items-center gap-2 border-b border-[var(--at-line)] px-3 py-2"
         onClick={() => onSelect?.(chainIndex)}
       >
-        <span className="rounded bg-neutral-800 px-1.5 py-0.5 font-mono text-[11px] text-neutral-400">
+        <span className="rounded bg-[var(--at-panel-3)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--at-muted)]">
           {chainIndex}
         </span>
-        <span className="truncate text-sm font-medium text-amber-300">
+        <span className="truncate text-sm font-medium text-[var(--at-orange)]">
           {effectName(effect.effectIndex)}
         </span>
-        <span className="font-mono text-[11px] text-neutral-600">
+        <span className="font-mono text-[11px] text-[var(--at-dim)]">
           #{effect.effectIndex}
         </span>
         <button
@@ -71,8 +71,8 @@ export function EffectCard({
           onClick={() => void toggleEffect(chainIndex)}
           className={`rounded px-1.5 py-0.5 text-[11px] transition-colors ${
             effect.status
-              ? "bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
-              : "bg-neutral-800 text-neutral-500 hover:bg-neutral-700"
+              ? "bg-[#1d2a19] text-[#9fd06a] hover:bg-emerald-500/25"
+              : "bg-[var(--at-panel-3)] text-[var(--at-dim)] hover:bg-neutral-700"
           }`}
         >
           {effect.status ? "on" : "off"}
@@ -106,7 +106,7 @@ export function EffectCard({
 
       {toneSetting ? (
         <p
-          className="truncate px-3 pt-2 text-[11px] italic text-neutral-500"
+          className="truncate px-3 pt-2 text-[11px] italic text-[var(--at-dim)]"
           title={toneSetting.description}
         >
           {toneSetting.description}
@@ -155,7 +155,7 @@ function IconButton({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="rounded border border-neutral-700 px-1.5 py-0.5 text-[11px] text-neutral-400 transition-colors hover:border-neutral-500 hover:text-neutral-200 disabled:cursor-not-allowed disabled:opacity-30"
+      className="rounded border border-[var(--at-line)] px-1.5 py-0.5 text-[11px] text-[var(--at-muted)] transition-colors hover:border-neutral-500 hover:text-[var(--at-ink)] disabled:cursor-not-allowed disabled:opacity-30"
     >
       {children}
     </button>
@@ -163,7 +163,7 @@ function IconButton({
 }
 
 const selectClass =
-  "mt-1 w-full rounded border border-neutral-700 bg-neutral-900 px-2 py-1 text-xs text-neutral-200 focus:border-amber-500 focus:outline-none";
+  "mt-1 w-full rounded border border-[var(--at-line)] bg-[var(--at-panel)] px-2 py-1 text-xs text-[var(--at-ink)] focus:border-[var(--at-orange)] focus:outline-none";
 
 interface ParamControlProps {
   chainIndex: number;
@@ -219,7 +219,7 @@ function ParamControl({
               uiToParam(param, event.target.checked ? 1 : 0),
             )
           }
-          className="mt-2 h-4 w-4 accent-amber-400"
+          className="mt-2 h-4 w-4 accent-[var(--at-orange)]"
         />
       </Field>
     );
@@ -236,7 +236,7 @@ function ParamControl({
         onChange={(event) =>
           updateEffectParam(chainIndex, paramIndex, Number(event.target.value))
         }
-        className="mt-1.5 h-1.5 w-full cursor-pointer appearance-none rounded bg-neutral-800 accent-amber-400"
+        className="mt-1.5 h-1.5 w-full cursor-pointer appearance-none rounded bg-[var(--at-panel-3)] accent-[var(--at-orange)]"
       />
     </Field>
   );
@@ -254,9 +254,9 @@ function Field({
   return (
     <label className="block text-[11px]">
       <span className="flex items-center justify-between gap-2">
-        <span className="truncate text-neutral-400">{label}</span>
+        <span className="truncate text-[var(--at-muted)]">{label}</span>
         {value !== undefined ? (
-          <span className="shrink-0 font-mono text-neutral-300">{value}</span>
+          <span className="shrink-0 font-mono text-[var(--at-ink)]">{value}</span>
         ) : null}
       </span>
       {children}

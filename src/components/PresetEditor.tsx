@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { open, save } from "@tauri-apps/plugin-dialog";
 
 import { commands } from "../bindings";
 import {
+  EFFECTS,
   FX_INDEX_AMP,
   FX_INDEX_AMP_CAB,
   FX_INDEX_CAB,
@@ -19,33 +20,36 @@ import { EffectCard } from "./EffectCard";
 import { EqFaceplate } from "./EqFaceplate";
 import { OverdriveFaceplate } from "./OverdriveFaceplate";
 
-function chainStyle(effectIndex: number): { body: string; text: string; label: string } {
-  if (effectIndex >= 1500 && effectIndex <= 1502)
-    return { body: "linear-gradient(180deg,#7a5a2a,#4a3316)", text: "#f5e6c8", label: "AMP" };
-  if (effectIndex >= 1100 && effectIndex <= 1121)
-    return { body: "linear-gradient(180deg,#b4532a,#7a2f16)", text: "#fff7ed", label: "OD" };
-  if (effectIndex >= 1200 && effectIndex <= 1203)
-    return { body: "linear-gradient(180deg,#3f6fa8,#264772)", text: "#eff6ff", label: "COMP" };
-  if (effectIndex >= 1300 && effectIndex <= 1304)
-    return { body: "linear-gradient(180deg,#6d5a8a,#46385c)", text: "#f5f3ff", label: "FILTER" };
-  if (effectIndex >= 1400 && effectIndex <= 1400)
-    return { body: "linear-gradient(180deg,#525252,#2f2f2f)", text: "#f5f5f5", label: "GATE" };
-  if (effectIndex >= 1600 && effectIndex <= 1602)
-    return { body: "linear-gradient(180deg,#4a7a5a,#2d4f3a)", text: "#ecfdf5", label: "EQ" };
-  if (effectIndex >= 1700 && effectIndex <= 1718)
-    return { body: "linear-gradient(180deg,#3f8a8a,#255e5e)", text: "#ecfeff", label: "FX" };
-  if (effectIndex >= 1800 && effectIndex <= 1806)
-    return { body: "linear-gradient(180deg,#4a6a9a,#2c4163)", text: "#eff6ff", label: "DELAY" };
-  if (effectIndex >= 1900 && effectIndex <= 1905)
-    return { body: "linear-gradient(180deg,#6a5a9a,#43386a)", text: "#f5f3ff", label: "REVERB" };
-  if (effectIndex >= 2000 && effectIndex <= 2000)
-    return { body: "linear-gradient(180deg,#6b6b6b,#404040)", text: "#f5f5f5", label: "LEVEL" };
-  return { body: "linear-gradient(180deg,#3f3f46,#27272a)", text: "#e5e5e5", label: "FX" };
+export const EFFECT_DRAG_MIME = "application/x-ame-effect-index";
+
+function formatBpm(value: number | null | undefined): string {
+  return (value ?? 0).toFixed(1).padStart(5, "0");
 }
 
-/** f32 values are `number | null` in the bindings (NaN/Infinity become null). */
-function format(value: number | null, digits: number): string {
-  return (value ?? 0).toFixed(digits);
+function pedalStyle(effectIndex: number): { bg: string; ink: string; tag: string } {
+  if (effectIndex === 1502)
+    return { bg: "linear-gradient(180deg,#2b2620,#14110d)", ink: "#efe3c4", tag: "CAB" };
+  if (effectIndex >= 1500 && effectIndex <= 1501)
+    return { bg: "linear-gradient(180deg,#3a3125,#191510)", ink: "#efe3c4", tag: "AMP" };
+  if (effectIndex >= 1100 && effectIndex <= 1121)
+    return { bg: "linear-gradient(180deg,#2f8a4e,#1b6336)", ink: "#f2fff6", tag: "DRIVE" };
+  if (effectIndex >= 1200 && effectIndex <= 1203)
+    return { bg: "linear-gradient(180deg,#b23a3a,#7c2020)", ink: "#fff4f4", tag: "COMP" };
+  if (effectIndex >= 1300 && effectIndex <= 1304)
+    return { bg: "linear-gradient(180deg,#5c4a78,#392d4e)", ink: "#f5f1ff", tag: "FILTER" };
+  if (effectIndex >= 1400 && effectIndex <= 1400)
+    return { bg: "linear-gradient(180deg,#4c4842,#2c2925)", ink: "#f4f4f4", tag: "GATE" };
+  if (effectIndex >= 1600 && effectIndex <= 1602)
+    return { bg: "linear-gradient(180deg,#4f6f57,#30463a)", ink: "#f0f7f1", tag: "EQ" };
+  if (effectIndex >= 1700 && effectIndex <= 1718)
+    return { bg: "linear-gradient(180deg,#3f7d7a,#24514f)", ink: "#effcfa", tag: "MOD" };
+  if (effectIndex >= 1800 && effectIndex <= 1806)
+    return { bg: "linear-gradient(180deg,#46648a,#2b3f58)", ink: "#f0f6ff", tag: "DELAY" };
+  if (effectIndex >= 1900 && effectIndex <= 1905)
+    return { bg: "linear-gradient(180deg,#5a4a80,#372b54)", ink: "#f5f1ff", tag: "VERB" };
+  if (effectIndex >= 2000 && effectIndex <= 2000)
+    return { bg: "linear-gradient(180deg,#555049,#332f2b)", ink: "#f4f4f4", tag: "LEVEL" };
+  return { bg: "linear-gradient(180deg,#444,#262626)", ink: "#eee", tag: "FX" };
 }
 
 export function PresetEditor() {
@@ -56,12 +60,16 @@ export function PresetEditor() {
   const setBpm = useDeviceStore((state) => state.setBpm);
   const refreshPreset = useDeviceStore((state) => state.refreshPreset);
   const refreshNames = useDeviceStore((state) => state.refreshNames);
+  const addEffect = useDeviceStore((state) => state.addEffect);
 
   const [name, setName] = useState("");
   const [bpm, setBpmInput] = useState("");
   const [dialog, setDialog] = useState<EffectDialogMode | null>(null);
   const [fileMessage, setFileMessage] = useState<string | null>(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [dragOverChain, setDragOverChain] = useState(false);
+  const [tapFlash, setTapFlash] = useState(false);
+  const taps = useRef<number[]>([]);
 
   // When the slot changes, focus the amp/cab effect if the preset has one
   // (that is what the faceplate editor is for), otherwise the first effect.
@@ -74,24 +82,31 @@ export function PresetEditor() {
         effect.effectIndex === FX_INDEX_CAB,
     );
     setSelectedIndex(ampIndex >= 0 ? ampIndex : 0);
+    taps.current = [];
   }, [currentIndex]);
 
   const presetName = preset?.name;
   const presetBpm = preset?.bpm;
 
-  // Sync local inputs when the preset is (re)loaded from the device.
   useEffect(() => {
     if (presetName !== undefined) setName(presetName);
   }, [presetName]);
 
   useEffect(() => {
-    if (presetBpm !== undefined) setBpmInput(format(presetBpm, 1));
+    if (presetBpm !== undefined) setBpmInput((presetBpm ?? 0).toFixed(1));
   }, [presetBpm]);
 
   if (!preset) {
     return (
-      <section className="flex flex-1 items-center justify-center p-6 text-sm text-neutral-500">
-        {presetLoading ? "Loading preset…" : "Select a preset to inspect it."}
+      <section className="flex flex-1 flex-col items-center justify-center gap-3 p-10 text-center">
+        <div className="at-label text-[10px] text-[var(--at-dim)]">Editor</div>
+        <div className="at-wordmark text-2xl text-[var(--at-muted)]">
+          {presetLoading ? "Loading preset…" : "Select a preset"}
+        </div>
+        <p className="max-w-sm text-[11px] leading-5 text-[var(--at-dim)]">
+          Pick a slot from the preset browser on the left. The signal chain and
+          faceplate will appear here.
+        </p>
       </section>
     );
   }
@@ -101,7 +116,29 @@ export function PresetEditor() {
     if (Number.isFinite(value) && value >= 40 && value <= 260) {
       void setBpm(value);
     } else {
-      setBpmInput(format(presetBpm ?? null, 1));
+      setBpmInput((presetBpm ?? 0).toFixed(1));
+    }
+  }
+
+  function handleTap() {
+    const now = performance.now();
+    const previous = taps.current;
+    if (previous.length && now - previous[previous.length - 1] > 2000) {
+      taps.current = [];
+    }
+    taps.current.push(now);
+    if (taps.current.length > 5) taps.current.shift();
+    setTapFlash(true);
+    window.setTimeout(() => setTapFlash(false), 120);
+    if (taps.current.length >= 2) {
+      const span =
+        taps.current[taps.current.length - 1] - taps.current[0];
+      const average = span / (taps.current.length - 1);
+      const value = Math.round((60000 / average) * 10) / 10;
+      if (value >= 40 && value <= 260) {
+        setBpmInput(value.toFixed(1));
+        void setBpm(value);
+      }
     }
   }
 
@@ -114,7 +151,7 @@ export function PresetEditor() {
     if (!path) return;
     try {
       await commands.exportPresetToFile(currentIndex, path);
-      setFileMessage(`Exported to ${path}`);
+      setFileMessage(`Exported ${path}`);
     } catch (error) {
       setFileMessage(`Export failed: ${String(error)}`);
     }
@@ -134,6 +171,21 @@ export function PresetEditor() {
     } catch (error) {
       setFileMessage(`Import failed: ${String(error)}`);
     }
+  }
+
+  function readDroppedEffectIndex(dataTransfer: DataTransfer): number | null {
+    const raw = dataTransfer.getData(EFFECT_DRAG_MIME);
+    if (!raw) return null;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  async function handleDrop(dataTransfer: DataTransfer) {
+    const effectIndex = readDroppedEffectIndex(dataTransfer);
+    if (effectIndex == null) return;
+    const def = EFFECTS.find((e) => e.effect_index === effectIndex);
+    if (!def) return;
+    await addEffect(def);
   }
 
   const effectiveSelectedIndex =
@@ -157,22 +209,50 @@ export function PresetEditor() {
     !!selectedIsOverdrive ||
     !!selectedIsEq;
 
+  const chainCount = preset.effects.length;
+  const cycleSelection = (delta: number) => {
+    if (chainCount === 0) return;
+    setSelectedIndex(
+      (effectiveSelectedIndex + delta + chainCount) % chainCount,
+    );
+  };
+
   return (
-    <section className="flex min-w-0 flex-1 flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b border-neutral-800 px-4 py-3">
-        <span className="rounded bg-neutral-800 px-2 py-0.5 font-mono text-xs text-neutral-400">
-          #{currentIndex ?? "–"}
-        </span>
-        <input
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") void savePreset(name);
-          }}
-          className="w-56 rounded border border-neutral-700 bg-neutral-900 px-2 py-1 text-sm font-medium focus:border-amber-500 focus:outline-none"
-        />
-        <label className="flex items-center gap-1 text-xs text-neutral-500">
-          BPM
+    <section
+      className="flex min-h-0 min-w-0 flex-1 flex-col bg-[var(--at-bg)]"
+      onDragOver={(e) => {
+        if (e.dataTransfer.types.includes(EFFECT_DRAG_MIME)) {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "copy";
+        }
+      }}
+      onDrop={(e) => {
+        if (e.dataTransfer.types.includes(EFFECT_DRAG_MIME)) {
+          e.preventDefault();
+          setDragOverChain(false);
+          void handleDrop(e.dataTransfer);
+        }
+      }}
+    >
+      {/* Preset name + actions */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[var(--at-line)] bg-[var(--at-panel)] px-3 py-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="at-label text-[9px] text-[var(--at-dim)]">Preset</span>
+          <input
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") void savePreset(name);
+            }}
+            className="w-56 max-w-full rounded-[2px] border border-[var(--at-line)] bg-[#111] px-2 py-1 text-[12px] text-[var(--at-ink)] outline-none focus:border-[var(--at-orange)]"
+          />
+          <span className="font-mono text-[10px] text-[var(--at-dim)]">
+            #{String((currentIndex ?? 0) + 1).padStart(3, "0")}
+          </span>
+        </div>
+
+        <label className="flex items-center gap-2">
+          <span className="at-label text-[9px] text-[var(--at-dim)]">BPM</span>
           <input
             value={bpm}
             onChange={(event) => setBpmInput(event.target.value)}
@@ -181,179 +261,329 @@ export function PresetEditor() {
               if (event.key === "Enter") commitBpm();
             }}
             inputMode="decimal"
-            className="w-16 rounded border border-neutral-700 bg-neutral-900 px-2 py-1 text-right font-mono text-xs text-neutral-200 focus:border-amber-500 focus:outline-none"
+            className="w-16 rounded-[2px] border border-[var(--at-line)] bg-[#111] px-1.5 py-1 text-right font-mono text-[11px] tabular-nums text-[var(--at-ink)] outline-none focus:border-[var(--at-orange)]"
           />
         </label>
-        <span className="text-xs text-neutral-500">
-          {preset.effectNum} effects
+
+        <span className="text-[10px] text-[var(--at-dim)]">
+          {preset.effectNum} blocks
         </span>
-        <button
-          type="button"
-          onClick={() => void savePreset(name)}
-          className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-300 transition-colors hover:bg-emerald-500/20"
-        >
-          Save
-        </button>
-        <button
-          type="button"
-          onClick={() => setDialog({ kind: "add" })}
-          className="rounded-md border border-amber-500/50 bg-amber-500/10 px-3 py-1 text-xs text-amber-300 transition-colors hover:bg-amber-500/20"
-        >
-          + Add effect
-        </button>
-        <button
-          type="button"
-          onClick={() => void handleExport()}
-          className="rounded-md border border-neutral-700 px-3 py-1 text-xs text-neutral-300 transition-colors hover:border-neutral-500"
-        >
-          Export
-        </button>
-        <button
-          type="button"
-          onClick={() => void handleImport()}
-          className="rounded-md border border-neutral-700 px-3 py-1 text-xs text-neutral-300 transition-colors hover:border-neutral-500"
-        >
-          Import
-        </button>
+
+        <div className="ml-auto flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => void savePreset(name)}
+            className="at-btn-accent at-focus px-3 py-1 text-[10px] uppercase tracking-[0.08em]"
+          >
+            Save
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleExport()}
+            className="at-btn at-focus px-3 py-1 text-[10px] uppercase tracking-[0.08em]"
+          >
+            Export
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleImport()}
+            className="at-btn at-focus px-3 py-1 text-[10px] uppercase tracking-[0.08em]"
+          >
+            Import
+          </button>
+        </div>
         {fileMessage ? (
-          <span className="max-w-sm truncate text-xs text-neutral-500" title={fileMessage}>
+          <span className="w-full truncate text-[10px] text-[var(--at-dim)]" title={fileMessage}>
             {fileMessage}
           </span>
         ) : null}
+      </div>
+
+      {/* Faceplate / editor */}
+      <div className="min-h-0 flex-1 overflow-y-auto">
         {presetLoading ? (
-          <span className="animate-pulse text-xs text-amber-400">
+          <div className="at-label px-3 pt-2 text-[9px] text-[var(--at-orange)]">
             updating…
-          </span>
+          </div>
+        ) : null}
+
+        {selectedIsAmpFamily && selectedEffect ? (
+          <div className="p-3">
+            <AmpFaceplate chainIndex={effectiveSelectedIndex} effect={selectedEffect} />
+          </div>
+        ) : null}
+        {selectedIsCompressor && selectedEffect ? (
+          <div className="p-3">
+            <CompressorFaceplate chainIndex={effectiveSelectedIndex} effect={selectedEffect} />
+          </div>
+        ) : null}
+        {selectedIsOverdrive && selectedEffect ? (
+          <div className="p-3">
+            <OverdriveFaceplate chainIndex={effectiveSelectedIndex} effect={selectedEffect} />
+          </div>
+        ) : null}
+        {selectedIsEq && selectedEffect ? (
+          <div className="p-3">
+            <EqFaceplate chainIndex={effectiveSelectedIndex} effect={selectedEffect} />
+          </div>
+        ) : null}
+
+        {preset.effects.length === 0 ? (
+          <div className="p-8 text-center">
+            <p className="text-[12px] text-[var(--at-muted)]">
+              This preset has no effects yet.
+            </p>
+            <p className="mt-1 text-[11px] text-[var(--at-dim)]">
+              Drag gear from the shop on the right into the chain below.
+            </p>
+          </div>
+        ) : selectedEffect && !selectedHasFaceplate ? (
+          <div className="p-3">
+            <EffectCard
+              chainIndex={effectiveSelectedIndex}
+              effect={selectedEffect}
+              selected
+              onSelect={setSelectedIndex}
+              onReplace={(index) => setDialog({ kind: "replace", chainIndex: index })}
+            />
+          </div>
         ) : null}
       </div>
 
-
-      <div className="min-h-0 flex-1 overflow-y-auto">
-      {selectedIsAmpFamily && selectedEffect ? (
-        <div className="px-4 pt-3">
-          <AmpFaceplate
-            chainIndex={effectiveSelectedIndex}
-            effect={selectedEffect}
-          />
-        </div>
-      ) : null}
-
-      {selectedIsCompressor && selectedEffect ? (
-        <div className="shrink-0 px-4 pt-3">
-          <CompressorFaceplate
-            chainIndex={effectiveSelectedIndex}
-            effect={selectedEffect}
-          />
-        </div>
-      ) : null}
-
-      {selectedIsOverdrive && selectedEffect ? (
-        <div className="shrink-0 px-4 pt-3">
-          <OverdriveFaceplate
-            chainIndex={effectiveSelectedIndex}
-            effect={selectedEffect}
-          />
-        </div>
-      ) : null}
-
-      {selectedIsEq && selectedEffect ? (
-        <div className="shrink-0 px-4 pt-3">
-          <EqFaceplate
-            chainIndex={effectiveSelectedIndex}
-            effect={selectedEffect}
-          />
-        </div>
-      ) : null}
-
-      {preset.effects.length === 0 ? (
-        <div className="p-4">
-          <p className="text-sm text-neutral-500">
-            This preset has no effects yet.
-          </p>
-        </div>
-      ) : selectedEffect && !selectedHasFaceplate ? (
-        <div className="p-4">
-          <EffectCard
-            chainIndex={effectiveSelectedIndex}
-            effect={selectedEffect}
-            selected
-            onSelect={setSelectedIndex}
-            onReplace={(index) =>
-              setDialog({ kind: "replace", chainIndex: index })
-            }
-          />
-        </div>
-      ) : null}
-      </div>
-
-      {preset.effects.length > 0 ? (
-        <div className="shrink-0 border-t border-neutral-800 bg-neutral-950/70 px-4 py-3">
-          <div className="mb-2 flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-neutral-500">
-            <span>Signal Chain</span>
-            <span className="h-px flex-1 bg-neutral-800" />
-            <span className="font-mono tracking-normal text-neutral-600">{preset.effects.length} blocks</span>
+      {/* Selected block name bar */}
+      {selectedEffect ? (
+        <div className="flex shrink-0 items-center justify-center border-t border-[var(--at-line)] bg-[#101010] px-3 py-1">
+          <div className="flex w-full max-w-md items-center overflow-hidden rounded-[2px] border border-[var(--at-line)] bg-[#1c1c1c]">
+            <button
+              type="button"
+              onClick={() => void useDeviceStore.getState().toggleEffect(effectiveSelectedIndex)}
+              className="flex h-7 w-8 items-center justify-center border-r border-[var(--at-line)] text-[var(--at-orange)]"
+              title="Toggle selected effect"
+            >
+              <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
+                <path d="M5.5 1v4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                <path d="M2.4 3a4.2 4.2 0 1 0 6.2 0" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+              </svg>
+            </button>
+            <span className="flex-1 truncate px-3 text-center text-[11px] text-[var(--at-muted)]">
+              {effectName(selectedEffect.effectIndex)}
+              <span className="ml-2 font-mono text-[9px] text-[var(--at-dim)]">
+                slot {effectiveSelectedIndex}
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={() => cycleSelection(-1)}
+              className="flex h-7 w-6 items-center justify-center border-l border-[var(--at-line)] text-[8px] text-[var(--at-dim)] hover:text-[var(--at-ink)]"
+              title="Previous block"
+            >
+              ▲
+            </button>
+            <button
+              type="button"
+              onClick={() => cycleSelection(1)}
+              className="flex h-7 w-6 items-center justify-center border-l border-[var(--at-line)] text-[8px] text-[var(--at-dim)] hover:text-[var(--at-ink)]"
+              title="Next block"
+            >
+              ▼
+            </button>
           </div>
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
-            <div className="flex shrink-0 flex-col items-center gap-1">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-neutral-700 bg-neutral-900 text-[9px] font-bold text-neutral-400">
-                IN
-              </div>
-            </div>
+        </div>
+      ) : null}
+
+      {/* Signal chain board */}
+      <div
+        className={`shrink-0 border-t px-3 pb-2 pt-1.5 transition-colors ${
+          dragOverChain
+            ? "border-[var(--at-orange)] bg-[#1d1a14]"
+            : "border-[var(--at-line)] bg-[#161616]"
+        }`}
+        onDragOver={(e) => {
+          if (e.dataTransfer.types.includes(EFFECT_DRAG_MIME)) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = "copy";
+            setDragOverChain(true);
+          }
+        }}
+        onDragLeave={() => setDragOverChain(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragOverChain(false);
+          void handleDrop(e.dataTransfer);
+        }}
+      >
+        <div className="mb-1 flex items-center gap-2">
+          <span className="at-label text-[8px] text-[var(--at-dim)]">
+            Signal Chain
+          </span>
+          <span className="h-px flex-1 bg-[#2a2a2a]" />
+          <span className="text-[8px] text-[var(--at-dim)]">
+            {dragOverChain ? "release to add" : "drop gear here"}
+          </span>
+        </div>
+
+        {preset.effects.length === 0 ? (
+          <div className="flex h-[64px] items-center justify-center rounded-[2px] border border-dashed border-[#333] text-[10px] text-[var(--at-dim)]">
+            Empty chain
+          </div>
+        ) : (
+          <div className="flex items-center gap-1 overflow-x-auto pb-1">
+            <ChainJack label="IN" />
             {preset.effects.map((effect, chainIndex) => {
               const active = chainIndex === effectiveSelectedIndex;
-              const st = chainStyle(effect.effectIndex);
+              const st = pedalStyle(effect.effectIndex);
               return (
-                <div key={chainIndex} className="flex shrink-0 items-center gap-2">
-                  <div className="text-neutral-600">
-                    <svg width="18" height="12" viewBox="0 0 18 12" fill="none" aria-hidden="true">
-                      <path d="M1 6h13m0 0L10 2m4 4l-4 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </div>
+                <div key={chainIndex} className="flex shrink-0 items-center">
+                  <Cable />
                   <button
                     type="button"
                     onClick={() => setSelectedIndex(chainIndex)}
-                    title={effectName(effect.effectIndex)}
-                    className={`group relative flex w-[92px] shrink-0 flex-col overflow-hidden rounded-md border text-left shadow transition-all ${
+                    title={`${effectName(effect.effectIndex)} (slot ${chainIndex})`}
+                    className={`at-focus relative flex h-[58px] w-[44px] shrink-0 flex-col items-center justify-between overflow-hidden rounded-[2px] border px-1 py-1 shadow-[0_3px_6px_rgba(0,0,0,0.55)] transition-transform ${
                       active
-                        ? "border-amber-400 ring-2 ring-amber-500/40"
-                        : "border-black/60 hover:-translate-y-0.5 hover:border-neutral-500"
+                        ? "border-[#f0a052] ring-1 ring-[#e78a2e]/60"
+                        : "border-black/70 hover:-translate-y-0.5"
                     }`}
-                    style={{ background: st.body, color: st.text, opacity: effect.status ? 1 : 0.45 }}
+                    style={{
+                      background: st.bg,
+                      color: st.ink,
+                      opacity: effect.status ? 1 : 0.45,
+                    }}
                   >
-                    <div className="flex items-center justify-between px-1.5 pt-1">
-                      <span className="text-[8px] font-bold tracking-wider opacity-80">{st.label}</span>
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${effect.status ? "bg-emerald-400 shadow-[0_0_4px_rgba(74,222,128,0.9)]" : "bg-neutral-700"}`}
-                      />
-                    </div>
-                    <div className="px-1.5 pb-1 pt-2">
-                      <div className="truncate text-[10px] font-semibold leading-tight">
-                        {effectName(effect.effectIndex)}
-                      </div>
-                      <div className="mt-0.5 font-mono text-[8px] opacity-60">#{chainIndex}</div>
-                    </div>
-                    <div className="h-1.5 bg-black/25" />
+                    <span className="w-full text-center text-[5.5px] font-bold tracking-[0.12em] opacity-80">
+                      {st.tag}
+                    </span>
+                    <ChainArt effectIndex={effect.effectIndex} />
+                    <span
+                      className={`h-1 w-1 rounded-full ${
+                        effect.status
+                          ? "bg-[#c8ff9a] shadow-[0_0_4px_rgba(200,255,154,0.9)]"
+                          : "bg-black/50"
+                      }`}
+                    />
                   </button>
                 </div>
               );
             })}
-            <div className="flex shrink-0 items-center gap-2">
-              <div className="text-neutral-600">
-                <svg width="18" height="12" viewBox="0 0 18 12" fill="none" aria-hidden="true">
-                  <path d="M1 6h13m0 0L10 2m4 4l-4 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-neutral-700 bg-neutral-900 text-[9px] font-bold text-neutral-400">
-                OUT
-              </div>
-            </div>
+            <Cable />
+            <ChainJack label="OUT" speaker />
           </div>
-        </div>
-      ) : null}
+        )}
+      </div>
 
-      {dialog ? (
-        <AddEffectDialog mode={dialog} onClose={() => setDialog(null)} />
-      ) : null}
+      {/* Console / transport strip */}
+      <div className="at-metal flex shrink-0 items-center gap-3 border-t border-[var(--at-line)] px-3 py-1.5">
+        <div className="flex items-center gap-2">
+          <span className="at-led" data-on={useDeviceStore.getState().status === "connected"} />
+          <span className="at-label text-[8px] text-[var(--at-dim)]">Device</span>
+        </div>
+
+        <div className="h-6 w-px bg-[var(--at-line)]" />
+
+        <div className="flex items-center gap-2">
+          <span className="at-sevenseg rounded-[2px] px-2 py-1 text-[13px]">
+            {formatBpm(presetBpm)}
+          </span>
+          <button
+            type="button"
+            onClick={handleTap}
+            className={`at-btn at-focus px-2.5 py-1 text-[9px] uppercase tracking-[0.1em] ${
+              tapFlash ? "border-[var(--at-orange)] text-[var(--at-orange)]" : ""
+            }`}
+            title="Tap tempo"
+          >
+            Tap
+          </button>
+        </div>
+
+        <div className="ml-auto flex items-center gap-2 text-[9px] text-[var(--at-dim)]">
+          <span className="at-label">
+            {currentIndex != null ? `Slot ${String(currentIndex + 1).padStart(3, "0")}` : "No slot"}
+          </span>
+          <span className="h-3 w-px bg-[var(--at-line)]" />
+          <span>{preset.effectNum}/12 blocks</span>
+        </div>
+      </div>
+
+      {dialog ? <AddEffectDialog mode={dialog} onClose={() => setDialog(null)} /> : null}
     </section>
+  );
+}
+
+/** Hardware art inside a chain block: amp head, cabinet or stompbox. */
+function ChainArt({ effectIndex }: { effectIndex: number }) {
+  if (effectIndex === 1500 || effectIndex === 1501) {
+    return (
+      <span className="flex w-full flex-col items-center">
+        <span className="at-tolex flex h-[13px] w-full items-center justify-center rounded-t-[1px] border border-black/60 border-b-0">
+          <span className="at-wordmark text-[5px] text-[#d8d0bc]">AME</span>
+        </span>
+        <span className="at-gold flex h-[13px] w-full items-center justify-center gap-[2px] rounded-b-[1px] border border-black/60">
+          <span className="h-[4px] w-[3px] rounded-[1px] bg-[#a3271d]" />
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} className="h-[4px] w-[4px] rounded-full border border-black/30 bg-[#efe7d2]" />
+          ))}
+        </span>
+      </span>
+    );
+  }
+  if (effectIndex === 1502) {
+    return (
+      <span className="at-tolex flex w-full items-center justify-center rounded-[1px] border border-black/60 p-[2px]">
+        <span className="at-grille flex h-[22px] w-full items-center justify-center gap-[2px] rounded-[1px] border border-black/50">
+          {[0, 1].map((i) => (
+            <span
+              key={i}
+              className="h-[9px] w-[9px] rounded-full"
+              style={{
+                background:
+                  "radial-gradient(circle at 50% 50%, #444 0 18%, #161616 19% 36%, #333 37% 60%, #101010 61%)",
+              }}
+            />
+          ))}
+        </span>
+      </span>
+    );
+  }
+  return (
+    <span className="flex flex-wrap items-center justify-center gap-[3px]">
+      {[0, 1, 2].map((i) => (
+        <span
+          key={i}
+          className="h-[7px] w-[7px] rounded-full border border-black/40"
+          style={{
+            background:
+              "radial-gradient(circle at 35% 30%, rgba(255,255,255,0.55), rgba(0,0,0,0.35))",
+          }}
+        />
+      ))}
+    </span>
+  );
+}
+
+function Cable() {
+  return (
+    <span className="mx-0.5 flex w-4 shrink-0 items-center" aria-hidden>
+      <span className="at-cable w-full" />
+      <span className="ml-[-2px] text-[7px] text-[var(--at-orange)]">▶</span>
+    </span>
+  );
+}
+
+function ChainJack({ label, speaker = false }: { label: string; speaker?: boolean }) {
+  return (
+    <div className="flex shrink-0 flex-col items-center gap-0.5 px-1 text-[var(--at-dim)]">
+      <div className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--at-line-2)] bg-[#111]">
+        {speaker ? (
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M2 4.5h2L7 2v8L4 7.5H2v-3Z" stroke="currentColor" strokeWidth="1.1" strokeLinejoin="round" />
+            <path d="M8.5 4a2.6 2.6 0 0 1 0 4" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
+          </svg>
+        ) : (
+          <span className="h-2 w-2 rounded-full border border-[#555] bg-[#0a0a0a]" />
+        )}
+      </div>
+      <span className="at-label text-[7px]">{label}</span>
+    </div>
   );
 }

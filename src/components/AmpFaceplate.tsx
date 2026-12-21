@@ -26,6 +26,8 @@ interface Palette {
   panel: string;
   /** Text on the control panel. */
   panelText: string;
+  /** Hardware knob finish for this panel. */
+  finish: "ivory" | "black";
   /** Accent colour (pilot lamp, logo outline, ...). */
   accent: string;
 }
@@ -37,32 +39,36 @@ function ampPalette(name: string): Palette {
   if (n.startsWith("juice")) {
     return {
       tolex: "linear-gradient(180deg,#e8641b,#c44d08)",
-      panel: "#171717",
-      panelText: "#f5f5f5",
+      panel: "linear-gradient(180deg,#2a2a2a,#161616)",
+      panelText: "#f2f2f2",
+      finish: "black",
       accent: "#ff7a26",
     };
   }
   if (n.includes("blackface")) {
     return {
       tolex: "linear-gradient(180deg,#1b1b1b,#0c0c0c)",
-      panel: "#111111",
-      panelText: "#eeeeee",
+      panel: "linear-gradient(180deg,#1c1c1c,#0e0e0e)",
+      panelText: "#e8e8e8",
+      finish: "black",
       accent: "#d8e6f5",
     };
   }
   if (n.includes("twin") || n.includes("dlux") || n.includes("bassmen")) {
     return {
       tolex: "linear-gradient(180deg,#1b1b1b,#0c0c0c)",
-      panel: "linear-gradient(180deg,#cfcfcf,#a9a9a9)",
-      panelText: "#151515",
+      panel: "linear-gradient(180deg,#dcdcdc,#b4b4b4)",
+      panelText: "#141414",
+      finish: "black",
       accent: "#2aa79b",
     };
   }
   if (n.startsWith("ace")) {
     return {
       tolex: "linear-gradient(180deg,#2e2419,#17110b)",
-      panel: "#3a2c1c",
+      panel: "linear-gradient(180deg,#453422,#2a1f12)",
       panelText: "#ecd9a8",
+      finish: "ivory",
       accent: "#c9a227",
     };
   }
@@ -71,6 +77,7 @@ function ampPalette(name: string): Palette {
       tolex: "linear-gradient(180deg,#1c1c1c,#0d0d0d)",
       panel: "linear-gradient(180deg,#2a1414,#150b0b)",
       panelText: "#f3e2e2",
+      finish: "black",
       accent: "#d43a2f",
     };
   }
@@ -83,24 +90,27 @@ function ampPalette(name: string): Palette {
   ) {
     return {
       tolex: "linear-gradient(180deg,#191919,#0a0a0a)",
-      panel: "#131313",
+      panel: "linear-gradient(180deg,#1d1d1d,#0f0f0f)",
       panelText: "#e8e8e8",
+      finish: "black",
       accent: "#c8102e",
     };
   }
   if (n.startsWith("ht06")) {
     return {
       tolex: "linear-gradient(180deg,#14181f,#0a0d12)",
-      panel: "#1e2735",
+      panel: "linear-gradient(180deg,#26303f,#141a23)",
       panelText: "#dbe7f5",
+      finish: "black",
       accent: "#4f83cc",
     };
   }
   if (n.startsWith("b 18") || n.startsWith("b 50")) {
     return {
       tolex: "linear-gradient(180deg,#10151c,#090c10)",
-      panel: "#1d2733",
+      panel: "linear-gradient(180deg,#24303e,#121922)",
       panelText: "#cfd8e3",
+      finish: "black",
       accent: "#8fb8dd",
     };
   }
@@ -109,35 +119,27 @@ function ampPalette(name: string): Palette {
       tolex: "linear-gradient(180deg,#1b1b1b,#0c0c0c)",
       panel: "linear-gradient(180deg,#e3d7bd,#c9b992)",
       panelText: "#1c1a14",
+      finish: "black",
       accent: "#8a6d2f",
     };
   }
   if (n.startsWith("jazz")) {
     return {
       tolex: "linear-gradient(180deg,#3d3d3d,#242424)",
-      panel: "#555555",
+      panel: "linear-gradient(180deg,#5a5a5a,#3a3a3a)",
       panelText: "#f0f0f0",
+      finish: "black",
       accent: "#dedede",
     };
   }
-  if (
-    n.startsWith("jmc") ||
-    n.startsWith("jmv") ||
-    n.startsWith("jcb") ||
-    n.startsWith("legaicy")
-  ) {
-    return {
-      tolex: "linear-gradient(180deg,#1b1b1b,#0c0c0c)",
-      panel: "linear-gradient(180deg,#d9b45c,#b28c34)",
-      panelText: "#151310",
-      accent: "#8a1f1f",
-    };
-  }
+  // JCM/JVM/JCB/Legacy and the default: brass Marshall-style faceplate.
   return {
-    tolex: "linear-gradient(180deg,#1e1e1e,#0e0e0e)",
-    panel: "#262626",
-    panelText: "#e5e5e5",
-    accent: "#d4d4d4",
+    tolex: "linear-gradient(180deg,#1b1b1b,#0c0c0c)",
+    panel:
+      "linear-gradient(180deg, rgba(255,255,255,0.25), rgba(255,255,255,0) 16%), linear-gradient(180deg,#d8b667,#c9a24d 45%,#b08a37)",
+    panelText: "#171310",
+    finish: "ivory",
+    accent: "#8a1f1f",
   };
 }
 
@@ -152,9 +154,9 @@ interface AmpFaceplateProps {
 }
 
 /**
- * AmpliTube-style visual editor for the amp / amp+cab / cab effects:
- * an amp head faceplate with draggable knobs, a power switch and an
- * input jack, plus (for amp+cab and cab) a speaker cabinet section.
+ * Hardware-style visual editor for amp / amp+cab / cab effects: a tolex
+ * head with a brass control panel, real knobs, power rocker and input jack,
+ * plus a speaker cabinet section with cab/mic controls.
  */
 export function AmpFaceplate({ chainIndex, effect }: AmpFaceplateProps) {
   const updateEffectParam = useDeviceStore((state) => state.updateEffectParam);
@@ -189,7 +191,7 @@ export function AmpFaceplate({ chainIndex, effect }: AmpFaceplateProps) {
       : `IR ${cabIndex - CAB_TYPES.length + 1}`);
   const logoText = ampManual?.basedOn ?? logoName(amp?.name ?? "Bypass");
   const logoSizeClass =
-    logoText.length > 22 ? "text-2xl" : logoText.length > 12 ? "text-3xl" : "text-4xl";
+    logoText.length > 22 ? "text-xl" : logoText.length > 12 ? "text-2xl" : "text-3xl";
   const micIndex = Math.max(
     0,
     Math.min(MIC_DENOM, Math.round((effect.params[micParamIndex] ?? 0) * MIC_DENOM)),
@@ -208,22 +210,25 @@ export function AmpFaceplate({ chainIndex, effect }: AmpFaceplateProps) {
 
   const cabSliderParams = isAmpCab ? [8, 9, 10, 11, 12] : [1, 2, 3, 4, 5];
 
+  const selectClass =
+    "max-w-52 rounded-[2px] border border-[var(--at-line)] bg-[#111] px-1.5 py-1 text-[11px] text-[var(--at-ink)] outline-none focus:border-[var(--at-orange)]";
+
   return (
-    <section className="overflow-hidden rounded-xl border border-neutral-700 bg-neutral-900 shadow-lg">
-      {/* Model selectors */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-neutral-800 bg-neutral-950/60 px-3 py-2 text-xs">
-        <span className="rounded bg-neutral-800 px-2 py-0.5 font-mono text-[11px] text-neutral-400">
+    <section className="overflow-hidden rounded-[2px] border border-[var(--at-line)] bg-[var(--at-panel)] shadow-[0_2px_10px_rgba(0,0,0,0.5)]">
+      {/* Chrome bar: slot + model selectors */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-[var(--at-line)] bg-[var(--at-panel-2)] px-2.5 py-1.5 text-[11px]">
+        <span className="rounded-[2px] border border-[var(--at-line)] bg-[#111] px-1.5 py-0.5 font-mono text-[10px] text-[var(--at-orange)]">
           SLOT {chainIndex}
         </span>
         {hasAmp ? (
-          <label className="flex items-center gap-1 text-neutral-400">
-            Amp
+          <label className="flex items-center gap-1 text-[var(--at-dim)]">
+            <span className="at-label text-[9px]">Amp</span>
             <select
               value={ampIndex}
               onChange={(event) =>
                 void setAmpModel(chainIndex, Number(event.target.value))
               }
-              className="max-w-56 rounded border border-neutral-700 bg-neutral-900 px-2 py-1 text-neutral-200 focus:border-amber-500 focus:outline-none"
+              className={selectClass}
             >
               {AMP_TYPES.map((model, index) => (
                 <option key={index} value={index}>
@@ -239,14 +244,14 @@ export function AmpFaceplate({ chainIndex, effect }: AmpFaceplateProps) {
           </label>
         ) : null}
         {hasCab ? (
-          <label className="flex items-center gap-1 text-neutral-400">
-            Cab
+          <label className="flex items-center gap-1 text-[var(--at-dim)]">
+            <span className="at-label text-[9px]">Cab</span>
             <select
               value={cabIndex}
               onChange={(event) =>
                 void setCabModel(chainIndex, Number(event.target.value))
               }
-              className="max-w-56 rounded border border-neutral-700 bg-neutral-900 px-2 py-1 text-neutral-200 focus:border-amber-500 focus:outline-none"
+              className={selectClass}
             >
               {CAB_TYPES.map((cab, index) => (
                 <option key={index} value={index}>
@@ -262,8 +267,8 @@ export function AmpFaceplate({ chainIndex, effect }: AmpFaceplateProps) {
           </label>
         ) : null}
         {hasCab ? (
-          <label className="flex items-center gap-1 text-neutral-400">
-            Mic
+          <label className="flex items-center gap-1 text-[var(--at-dim)]">
+            <span className="at-label text-[9px]">Mic</span>
             <select
               value={micIndex}
               onChange={(event) =>
@@ -273,7 +278,7 @@ export function AmpFaceplate({ chainIndex, effect }: AmpFaceplateProps) {
                   Number(event.target.value),
                 )
               }
-              className="rounded border border-neutral-700 bg-neutral-900 px-2 py-1 text-neutral-200 focus:border-amber-500 focus:outline-none"
+              className={selectClass}
             >
               {MIC_TYPES.map((mic, index) => (
                 <option key={index} value={index}>
@@ -283,20 +288,15 @@ export function AmpFaceplate({ chainIndex, effect }: AmpFaceplateProps) {
             </select>
           </label>
         ) : null}
-        <span
-          className={`ml-auto rounded px-1.5 py-0.5 text-[11px] ${
-            powered
-              ? "bg-emerald-500/15 text-emerald-300"
-              : "bg-neutral-800 text-neutral-500"
-          }`}
-        >
+        <span className="ml-auto flex items-center gap-1.5 text-[10px] text-[var(--at-dim)]">
+          <span className={`h-1.5 w-1.5 rounded-full ${powered ? "bg-[#9fd06a] shadow-[0_0_5px_rgba(159,208,106,0.9)]" : "bg-[#555]"}`} />
           {powered ? "on" : "off"}
         </span>
       </div>
 
       {(hasAmp && ampManual) || (!hasAmp && cabManual) ? (
         <p
-          className="truncate border-b border-neutral-800 bg-neutral-950/40 px-3 py-1 text-[11px] italic text-neutral-500"
+          className="truncate border-b border-[var(--at-line)] bg-[#191919] px-2.5 py-1 text-[10px] italic text-[var(--at-dim)]"
           title={(hasAmp && ampManual ? ampManual : cabManual)?.description}
         >
           {(hasAmp && ampManual ? ampManual : cabManual)?.description}
@@ -304,172 +304,149 @@ export function AmpFaceplate({ chainIndex, effect }: AmpFaceplateProps) {
       ) : null}
 
       {hasAmp ? (
-        <div style={{ background: palette.tolex }} className="p-3">
-          {/* Grille cloth with the script logo */}
-          <div
-            className="flex h-24 items-center justify-center rounded-sm border border-black/60 shadow-inner"
-            style={{
-              background:
-                "repeating-linear-gradient(45deg,#242424 0 3px,#161616 3px 6px), #1a1a1a",
-            }}
-          >
-            <span
-              className={`${logoSizeClass} italic`}
-              style={{
-                fontFamily:
-                  "'Segoe Script','Brush Script MT','Apple Chancery',cursive",
-                color: powered ? "#f5f0e1" : "rgba(245,240,225,0.45)",
-                textShadow: "0 2px 6px rgba(0,0,0,0.8)",
-              }}
+        <div className="bg-[#0f0f0f] p-3">
+          <div className="relative mx-auto max-w-3xl">
+            {/* Head cabinet */}
+            <div
+              className="relative overflow-hidden rounded-[3px] border border-black shadow-[0_10px_22px_rgba(0,0,0,0.65)]"
+              style={{ background: palette.tolex }}
             >
-              {logoText}
-            </span>
-          </div>
+              {/* leather handle */}
+              <div className="absolute left-1/2 top-0 z-10 -translate-x-1/2">
+                <div className="h-1.5 w-24 rounded-b-[2px] border border-black/60 bg-[linear-gradient(180deg,#6b4a2c,#3a2614)] shadow" />
+              </div>
 
-          {/* Control panel */}
-          <div
-            className="mt-2 flex flex-wrap items-end gap-x-5 gap-y-3 rounded-sm border border-black/50 px-4 pb-3 pt-2 shadow-md"
-            style={{ background: palette.panel, color: palette.panelText }}
-          >
-            {/* Power switch + pilot lamp */}
-            <div className="flex flex-col items-center gap-1 pb-6">
-              <button
-                type="button"
-                title={powered ? "Power off" : "Power on"}
-                aria-pressed={powered}
-                onClick={() => void toggleEffect(chainIndex)}
-                className="flex h-9 w-6 items-center justify-center rounded-[3px] border border-black/70 shadow-inner transition-colors"
-                style={{
-                  background: powered
-                    ? "linear-gradient(180deg,#e5484d,#b91c1c)"
-                    : "linear-gradient(180deg,#3f3f46,#27272a)",
-                }}
-              >
-                <span
-                  className="h-5 w-3.5 rounded-[2px]"
-                  style={{
-                    background: powered
-                      ? "linear-gradient(180deg,#fecaca,#ef4444)"
-                      : "#52525b",
-                    boxShadow: powered
-                      ? "0 0 8px rgba(239,68,68,0.8)"
-                      : "inset 0 1px 2px rgba(0,0,0,0.6)",
-                  }}
-                />
-              </button>
-              <span
-                className="h-2 w-2 rounded-full border border-black/60"
-                style={{
-                  background: powered ? palette.accent : "#3f3f46",
-                  boxShadow: powered
-                    ? `0 0 7px ${palette.accent}`
-                    : "none",
-                }}
-              />
-              <span className="text-[9px] font-semibold tracking-widest">
-                POWER
-              </span>
-            </div>
+              <div className="p-2.5 pt-4">
+                {/* Grille with piping */}
+                <div className="rounded-[2px] border border-black/70 bg-[#0d0d0d] p-[3px]">
+                  <div className="at-grille flex h-24 items-center justify-center rounded-[1px] border border-[#b9ac8c]/40 shadow-[inset_0_0_24px_rgba(0,0,0,0.85)] sm:h-28">
+                    <span
+                      className={`${logoSizeClass} at-wordmark px-4 text-center uppercase leading-tight`}
+                      style={{
+                        color: powered ? "#ece5d4" : "rgba(236,229,212,0.4)",
+                        textShadow: "0 2px 5px rgba(0,0,0,0.9)",
+                      }}
+                    >
+                      {logoText}
+                    </span>
+                  </div>
+                </div>
 
-            {/* Knobs */}
-            {knobParams.map(({ paramIndex, label }) => {
-              const param = def.effect_param_list[paramIndex];
-              if (!param) return null;
-              const normalized = effect.params[paramIndex] ?? 0;
-              return (
-                <Knob
-                  key={paramIndex}
-                  label={label}
-                  value={normalized}
-                  display={paramToUi(param, normalized).toFixed(1)}
-                  defaultValue={uiToParam(param, param.default)}
-                  labelClassName=""
-                  textColor={palette.panelText}
-                  onChange={(value) =>
-                    updateEffectParam(chainIndex, paramIndex, value)
-                  }
-                />
-              );
-            })}
+                {/* Brass control panel */}
+                <div
+                  className="relative mt-1.5 flex flex-wrap items-end gap-x-4 gap-y-2 rounded-[1px] border border-black/60 px-3 pb-2 pt-2"
+                  style={{ background: palette.panel, color: palette.panelText }}
+                >
+                  {/* Power rocker + pilot lamp */}
+                  <div className="flex flex-col items-center gap-1 pb-4">
+                    <button
+                      type="button"
+                      title={powered ? "Power off" : "Power on"}
+                      aria-pressed={powered}
+                      onClick={() => void toggleEffect(chainIndex)}
+                      className="flex h-8 w-6 items-center justify-center rounded-[2px] border border-black/80 bg-[#0c0c0c] p-[2px] shadow-inner"
+                    >
+                      <span
+                        className="h-full w-full rounded-[1px]"
+                        style={{
+                          background: powered
+                            ? "linear-gradient(180deg,#ff6a60,#cf231d)"
+                            : "linear-gradient(180deg,#3f3f46,#1d1d20)",
+                          boxShadow: powered
+                            ? "0 0 10px rgba(239,68,68,0.85), inset 0 1px 3px rgba(255,180,170,0.6)"
+                            : "inset 0 1px 3px rgba(0,0,0,0.7)",
+                        }}
+                      />
+                    </button>
+                    <span
+                      className="h-1.5 w-1.5 rounded-full border border-black/50"
+                      style={{
+                        background: powered ? palette.accent : "#2e2e2e",
+                        boxShadow: powered ? `0 0 6px ${palette.accent}` : "none",
+                      }}
+                    />
+                    <span className="at-label text-[7px] font-semibold">Power</span>
+                  </div>
 
-            {/* Input jack */}
-            <div className="ml-auto flex flex-col items-center gap-1 pb-12">
-              <svg width="34" height="40" viewBox="0 0 34 40">
-                <circle
-                  cx="17"
-                  cy="15"
-                  r="9"
-                  fill="#0a0a0a"
-                  stroke="#a3a3a3"
-                  strokeWidth="2.5"
-                />
-                <circle cx="17" cy="15" r="3.5" fill="#262626" />
-                <path
-                  d="M17 22 C 17 32, 26 30, 27 38"
-                  fill="none"
-                  stroke="#0a0a0a"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                />
-              </svg>
-              <span className="text-[9px] font-semibold tracking-widest">
-                INPUT
-              </span>
+                  {/* Knobs */}
+                  <div className="flex flex-1 flex-wrap items-end justify-center gap-x-4 gap-y-2">
+                    {knobParams.map(({ paramIndex, label }) => {
+                      const param = def.effect_param_list[paramIndex];
+                      if (!param) return null;
+                      const normalized = effect.params[paramIndex] ?? 0;
+                      return (
+                        <Knob
+                          key={paramIndex}
+                          label={label}
+                          value={normalized}
+                          display={paramToUi(param, normalized).toFixed(1)}
+                          defaultValue={uiToParam(param, param.default)}
+                          textColor={palette.panelText}
+                          finish={palette.finish}
+                          size={46}
+                          onChange={(value) =>
+                            updateEffectParam(chainIndex, paramIndex, value)
+                          }
+                        />
+                      );
+                    })}
+                  </div>
+
+                  {/* Input jack */}
+                  <div className="flex flex-col items-center gap-1 pb-6">
+                    <svg width="30" height="34" viewBox="0 0 34 40" aria-hidden="true">
+                      <circle cx="17" cy="14" r="9" fill="#0a0a0a" stroke="#2b2b2b" strokeWidth="3" />
+                      <circle cx="17" cy="14" r="9" fill="none" stroke="#8d8d8d" strokeWidth="1.4" />
+                      <circle cx="17" cy="14" r="3.5" fill="#1f1f1f" />
+                      <path
+                        d="M17 22 C 17 32, 26 30, 27 38"
+                        fill="none"
+                        stroke="#0a0a0a"
+                        strokeWidth="4"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                    <span className="at-label text-[7px] font-semibold">Input</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       ) : null}
 
       {hasCab ? (
-        <div className="border-t border-neutral-800 bg-neutral-950/70 p-3">
-          <div className="overflow-hidden rounded-md border border-black/70 shadow-lg">
+        <div className="border-t border-[var(--at-line)] bg-[#141414] p-3">
+          <div className="mx-auto max-w-3xl overflow-hidden rounded-[2px] border border-[var(--at-line)]">
             {/* Speaker cabinet */}
-            <div
-              className="p-2"
-              style={{
-                background:
-                  "linear-gradient(180deg,#4a3424,#2f2016)",
-              }}
-            >
+            <div className="at-tolex p-2">
               <div
-                className="relative flex items-center justify-center rounded-sm border border-black/60"
-                style={{
-                  minHeight: hasAmp ? 96 : 140,
-                  background:
-                    "radial-gradient(circle at 50% 55%, #3a3a3a 0 18%, #1a1a1a 19%, #2a2a2a 20%, #1a1a1a 21%, transparent 22%), repeating-linear-gradient(45deg,#2a2a2a 0 3px,#171717 3px 6px), #1f1f1f",
-                }}
+                className="at-grille relative flex items-center justify-center rounded-[1px] border border-black/60 shadow-[inset_0_0_20px_rgba(0,0,0,0.8)]"
+                style={{ minHeight: hasAmp ? 92 : 132 }}
               >
                 {/* speaker cones */}
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center gap-6 opacity-50">
-                  {(hasAmp ? [0, 1] : [0, 1, 2]).map((i) => (
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center gap-5">
+                  {(hasAmp ? [0, 1] : [0, 1, 2, 3]).map((i) => (
                     <div
                       key={i}
-                      className="rounded-full border border-neutral-700"
+                      className="rounded-full"
                       style={{
-                        width: hasAmp ? 56 : 72,
-                        height: hasAmp ? 56 : 72,
+                        width: hasAmp ? 58 : 62,
+                        height: hasAmp ? 58 : 62,
                         background:
-                          "radial-gradient(circle at 50% 50%, #4a4a4a 0 12%, #2a2a2a 13% 18%, #3a3a3a 19% 32%, #1f1f1f 33% 35%, #333 36% 52%, #1a1a1a 53%)",
-                        boxShadow: "inset 0 0 10px rgba(0,0,0,0.8)",
+                          "radial-gradient(circle at 50% 50%, #3a3a3a 0 12%, #191919 13% 20%, #2e2e2e 21% 34%, #111 35% 37%, #262626 38% 55%, #0d0d0d 56%)",
+                        boxShadow:
+                          "inset 0 0 12px rgba(0,0,0,0.9), 0 2px 5px rgba(0,0,0,0.6)",
                       }}
                     />
                   ))}
                 </div>
                 <div className="relative z-10 px-4 text-center">
-                  <div
-                    className="text-[9px] font-bold uppercase tracking-[0.35em] text-neutral-400"
-                    style={{ textShadow: "0 1px 3px rgba(0,0,0,0.9)" }}
-                  >
+                  <div className="at-label text-[8px] font-bold text-[#9a9a9a] [text-shadow:0_1px_3px_rgba(0,0,0,0.95)]">
                     Speaker Cabinet
                   </div>
                   <div
-                    className="mt-1 text-lg italic"
-                    style={{
-                      fontFamily:
-                        "'Segoe Script','Brush Script MT','Apple Chancery',cursive",
-                      color: "rgba(245,240,225,0.85)",
-                      textShadow: "0 2px 6px rgba(0,0,0,0.9)",
-                    }}
+                    className="at-wordmark mt-1 text-base uppercase text-[rgba(240,235,222,0.9)] [text-shadow:0_2px_6px_rgba(0,0,0,0.95)]"
                   >
                     {cabLabel}
                   </div>
@@ -478,16 +455,14 @@ export function AmpFaceplate({ chainIndex, effect }: AmpFaceplateProps) {
             </div>
 
             {/* Cab / mic controls */}
-            <div className="space-y-3 bg-neutral-900/80 p-3">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <label className="block text-[11px]">
-                  <span className="mb-1 block text-neutral-400">Cabinet</span>
+            <div className="space-y-2.5 border-t border-[var(--at-line)] bg-[var(--at-panel)] p-2.5">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <label className="block text-[10px]">
+                  <span className="at-label mb-1 block text-[var(--at-dim)]">Cabinet</span>
                   <select
                     value={cabIndex}
-                    onChange={(e) =>
-                      void setCabModel(chainIndex, Number(e.target.value))
-                    }
-                    className="w-full rounded border border-neutral-700 bg-neutral-950 px-2 py-1.5 text-xs text-neutral-100 outline-none focus:border-amber-500"
+                    onChange={(e) => void setCabModel(chainIndex, Number(e.target.value))}
+                    className="w-full rounded-[2px] border border-[var(--at-line)] bg-[#111] px-1.5 py-1 text-[11px] text-[var(--at-ink)] outline-none focus:border-[var(--at-orange)]"
                   >
                     {CAB_TYPES.map((cab, i) => (
                       <option key={i} value={i}>
@@ -498,18 +473,14 @@ export function AmpFaceplate({ chainIndex, effect }: AmpFaceplateProps) {
                     ))}
                   </select>
                 </label>
-                <label className="block text-[11px]">
-                  <span className="mb-1 block text-neutral-400">Microphone</span>
+                <label className="block text-[10px]">
+                  <span className="at-label mb-1 block text-[var(--at-dim)]">Microphone</span>
                   <select
                     value={micIndex}
                     onChange={(e) =>
-                      void setMicModel(
-                        chainIndex,
-                        micParamIndex,
-                        Number(e.target.value),
-                      )
+                      void setMicModel(chainIndex, micParamIndex, Number(e.target.value))
                     }
-                    className="w-full rounded border border-neutral-700 bg-neutral-950 px-2 py-1.5 text-xs text-neutral-100 outline-none focus:border-amber-500"
+                    className="w-full rounded-[2px] border border-[var(--at-line)] bg-[#111] px-1.5 py-1 text-[11px] text-[var(--at-ink)] outline-none focus:border-[var(--at-orange)]"
                   >
                     {MIC_TYPES.map((mic, i) => (
                       <option key={i} value={i}>
@@ -520,7 +491,7 @@ export function AmpFaceplate({ chainIndex, effect }: AmpFaceplateProps) {
                 </label>
               </div>
 
-              <div className="flex flex-wrap items-start justify-center gap-x-5 gap-y-3">
+              <div className="flex flex-wrap items-start justify-center gap-x-5 gap-y-2 border-t border-[#2a2a2a] pt-2">
                 {cabSliderParams.map((paramIndex) => {
                   const param = def.effect_param_list[paramIndex];
                   if (!param) return null;
@@ -539,11 +510,10 @@ export function AmpFaceplate({ chainIndex, effect }: AmpFaceplateProps) {
                       value={normalized}
                       display={display}
                       defaultValue={uiToParam(param, param.default)}
-                      textColor="#d4d4d4"
-                      size={56}
-                      onChange={(value) =>
-                        updateEffectParam(chainIndex, paramIndex, value)
-                      }
+                      textColor="#c9c9c9"
+                      finish="black"
+                      size={48}
+                      onChange={(value) => updateEffectParam(chainIndex, paramIndex, value)}
                     />
                   );
                 })}
@@ -555,4 +525,3 @@ export function AmpFaceplate({ chainIndex, effect }: AmpFaceplateProps) {
     </section>
   );
 }
-

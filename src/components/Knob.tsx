@@ -14,6 +14,8 @@ interface KnobProps {
   /** Optional inline colour for label + value (panel text colour). */
   textColor?: string;
   size?: number;
+  /** Hardware knob finish. Gold panels use ivory knobs, modern panels black. */
+  finish?: "ivory" | "black";
 }
 
 const MIN_ANGLE = -135;
@@ -24,8 +26,9 @@ function clamp01(value: number): number {
 }
 
 /**
- * Rotary knob: drag vertically (or use the mouse wheel) to change the
- * value; the indicator sweeps -135deg..+135deg with tick marks.
+ * Rotary knob styled like amp hardware: drag vertically (or use the mouse
+ * wheel) to change the value; the pointer sweeps -135deg..+135deg with tick
+ * marks around the skirt.
  */
 export function Knob({
   label,
@@ -33,13 +36,16 @@ export function Knob({
   display,
   onChange,
   defaultValue,
-  labelClassName = "text-neutral-500",
+  labelClassName = "",
   textColor,
-  size = 56,
+  size = 48,
+  finish = "ivory",
 }: KnobProps) {
   const value = clamp01(rawValue ?? 0);
   const drag = useRef<{ startY: number; startValue: number } | null>(null);
   const angle = MIN_ANGLE + value * (MAX_ANGLE - MIN_ANGLE);
+  const c = size / 2;
+  const bodyR = size * 0.32;
 
   function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
     event.preventDefault();
@@ -68,17 +74,19 @@ export function Knob({
     return (
       <line
         key={index}
-        x1={size / 2}
-        y1={3}
-        x2={size / 2}
-        y2={index % 5 === 0 ? 9 : 7}
+        x1={c}
+        y1={2}
+        x2={c}
+        y2={index % 5 === 0 ? 6 : 4}
         stroke="currentColor"
-        strokeWidth={index % 5 === 0 ? 1.4 : 0.8}
-        opacity={0.55}
-        transform={`rotate(${tickAngle} ${size / 2} ${size / 2})`}
+        strokeWidth={index % 5 === 0 ? 1.2 : 0.7}
+        opacity={0.6}
+        transform={`rotate(${tickAngle} ${c} ${c})`}
       />
     );
   });
+
+  const ivory = finish === "ivory";
 
   return (
     <div className="flex flex-col items-center gap-1">
@@ -90,7 +98,7 @@ export function Knob({
         aria-valuemax={1}
         aria-valuenow={Number(value.toFixed(3))}
         title={`${label}: ${display} (drag, wheel, double-click to reset)`}
-        className="cursor-ns-resize touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-full"
+        className="at-focus cursor-ns-resize touch-none select-none rounded-full"
         style={{ width: size, height: size }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -110,45 +118,60 @@ export function Knob({
           }
         }}
       >
-        <svg width={size} height={size} className="text-neutral-400">
+        <svg width={size} height={size} className="overflow-visible" style={{ color: textColor ?? "#a3a3a3" }}>
           {ticks}
+          {/* skirt shadow */}
+          <circle cx={c} cy={c + 1.5} r={bodyR + 2} fill="rgba(0,0,0,0.45)" />
+          {/* skirt */}
           <circle
-            cx={size / 2}
-            cy={size / 2}
-            r={size * 0.36}
-            fill="#1c1c1e"
-            stroke="#000"
+            cx={c}
+            cy={c}
+            r={bodyR + 2}
+            fill={ivory ? "#141414" : "#0c0c0c"}
+            stroke="rgba(0,0,0,0.8)"
             strokeWidth={1}
           />
+          {/* knob body */}
           <circle
-            cx={size / 2}
-            cy={size / 2}
-            r={size * 0.36}
-            fill="none"
-            stroke="rgba(255,255,255,0.18)"
-            strokeWidth={1}
+            cx={c}
+            cy={c}
+            r={bodyR}
+            fill={ivory ? "url(#knob-ivory)" : "url(#knob-black)"}
+            stroke="rgba(0,0,0,0.55)"
+            strokeWidth={0.8}
           />
-          <g transform={`rotate(${angle} ${size / 2} ${size / 2})`}>
+          <defs>
+            <radialGradient id="knob-ivory" cx="38%" cy="30%" r="75%">
+              <stop offset="0%" stopColor="#fbf6e8" />
+              <stop offset="55%" stopColor="#e9dfc6" />
+              <stop offset="100%" stopColor="#bfb292" />
+            </radialGradient>
+            <radialGradient id="knob-black" cx="38%" cy="30%" r="75%">
+              <stop offset="0%" stopColor="#4a4a4a" />
+              <stop offset="55%" stopColor="#2a2a2a" />
+              <stop offset="100%" stopColor="#101010" />
+            </radialGradient>
+          </defs>
+          {/* pointer */}
+          <g transform={`rotate(${angle} ${c} ${c})`}>
             <line
-              x1={size / 2}
-              y1={size / 2 - size * 0.36 + 4}
-              x2={size / 2}
-              y2={size / 2 - size * 0.14}
-              stroke="#f5f5f4"
-              strokeWidth={2.4}
+              x1={c}
+              y1={c - bodyR + 1}
+              x2={c}
+              y2={c - bodyR * 0.25}
+              stroke={ivory ? "#191919" : "#f0ead8"}
+              strokeWidth={2.2}
               strokeLinecap="round"
             />
           </g>
-          <circle cx={size / 2} cy={size / 2} r={2.5} fill="#0a0a0a" />
+          <circle cx={c} cy={c} r={1.6} fill={ivory ? "#2a2a2a" : "#d8d2c0"} />
         </svg>
       </div>
       <div className="text-center leading-tight" style={{ color: textColor }}>
-        <div className={`text-[10px] font-medium tracking-wide ${labelClassName}`}>
+        <div className={`at-label text-[9px] font-medium ${labelClassName}`}>
           {label}
         </div>
-        <div
-          className={`font-mono text-[10px] ${textColor ? "" : "text-neutral-400"}`}
-        >
+        <div className="font-mono text-[9px] tabular-nums opacity-70">
           {display}
         </div>
       </div>

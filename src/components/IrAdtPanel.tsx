@@ -81,7 +81,7 @@ export function IrAdtPanel() {
 
   if (status !== "connected") {
     return (
-      <section className="flex flex-1 items-center justify-center p-6 text-sm text-neutral-500">
+      <section className="flex flex-1 items-center justify-center p-6 text-sm text-[var(--at-dim)]">
         Connect to manage IR and ADT slots.
       </section>
     );
@@ -90,10 +90,10 @@ export function IrAdtPanel() {
   return (
     <section className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4">
       {busy ? (
-        <p className="mb-2 animate-pulse text-xs text-amber-400">{busy}</p>
+        <p className="mb-2 animate-pulse text-xs text-[var(--at-orange)]">{busy}</p>
       ) : null}
       {message ? (
-        <p className="mb-2 truncate text-xs text-neutral-400" title={message}>
+        <p className="mb-2 truncate text-xs text-[var(--at-muted)]" title={message}>
           {message}
         </p>
       ) : null}
@@ -137,10 +137,10 @@ function SlotCard({
   onRemove,
 }: SlotCardProps) {
   return (
-    <article className="rounded-lg border border-neutral-800 bg-neutral-900/60">
-      <header className="border-b border-neutral-800 px-3 py-2">
+    <article className="rounded-[2px] border border-[var(--at-line)] bg-[var(--at-panel)]">
+      <header className="border-b border-[var(--at-line)] px-3 py-2">
         <h3 className="text-sm font-medium">{title}</h3>
-        <p className="text-[11px] text-neutral-500">{subtitle}</p>
+        <p className="text-[11px] text-[var(--at-dim)]">{subtitle}</p>
       </header>
       <ul className="divide-y divide-neutral-800/60">
         {slots.map((slot) => (
@@ -148,7 +148,7 @@ function SlotCard({
             key={slot.index}
             className="flex items-center gap-2 px-3 py-1.5 text-xs"
           >
-            <span className="w-6 text-right font-mono text-[11px] text-neutral-500">
+            <span className="w-6 text-right font-mono text-[11px] text-[var(--at-dim)]">
               {slot.index + 1}
             </span>
             <span
@@ -156,13 +156,13 @@ function SlotCard({
                 slot.status ? "bg-emerald-400" : "bg-neutral-700"
               }`}
             />
-            <span className="min-w-0 flex-1 truncate text-neutral-300">
+            <span className="min-w-0 flex-1 truncate text-[var(--at-ink)]">
               {slot.name || "Empty"}
             </span>
             <button
               type="button"
               onClick={() => void onImport(kind, slot.index)}
-              className="rounded border border-neutral-700 px-1.5 py-0.5 text-[11px] text-neutral-400 transition-colors hover:border-amber-500/60 hover:text-amber-300"
+              className="rounded border border-[var(--at-line)] px-1.5 py-0.5 text-[11px] text-[var(--at-muted)] transition-colors hover:border-[var(--at-orange)]/60 hover:text-[var(--at-orange)]"
             >
               Import
             </button>
@@ -170,14 +170,14 @@ function SlotCard({
               type="button"
               disabled={!slot.status}
               onClick={() => void onRemove(kind, slot)}
-              className="rounded border border-neutral-700 px-1.5 py-0.5 text-[11px] text-neutral-400 transition-colors hover:border-red-500/60 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-30"
+              className="rounded border border-[var(--at-line)] px-1.5 py-0.5 text-[11px] text-[var(--at-muted)] transition-colors hover:border-red-500/60 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-30"
             >
               Remove
             </button>
           </li>
         ))}
         {slots.length === 0 ? (
-          <li className="px-3 py-2 text-xs text-neutral-500">No slots loaded.</li>
+          <li className="px-3 py-2 text-xs text-[var(--at-dim)]">No slots loaded.</li>
         ) : null}
       </ul>
     </article>
