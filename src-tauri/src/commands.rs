@@ -45,7 +45,7 @@ const SETTINGS_TIMEOUT: Duration = Duration::from_secs(10);
 // the whole effect chain. The vendor app waits indefinitely with a loader.
 const PRESET_READ_TIMEOUT: Duration = Duration::from_secs(15);
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn device_connect(
     app: AppHandle,
     state: State<'_, DeviceState>,
@@ -94,13 +94,13 @@ pub fn device_connect(
     }
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn device_disconnect(state: State<'_, DeviceState>) -> Result<(), String> {
     state.disconnect();
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn device_reconnect(
     app: AppHandle,
     state: State<'_, DeviceState>,
@@ -118,7 +118,7 @@ pub fn device_status(state: State<'_, DeviceState>) -> DeviceStatus {
     }
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn get_firmware_version(state: State<'_, DeviceState>) -> Result<String, String> {
     firmware_version(state.inner())
 }
@@ -135,7 +135,7 @@ fn firmware_version(state: &DeviceState) -> Result<String, String> {
     Ok(ascii(&response.data))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn get_current_preset(state: State<'_, DeviceState>) -> Result<PresetDto, String> {
     let response = state
         .send(
@@ -149,7 +149,7 @@ pub fn get_current_preset(state: State<'_, DeviceState>) -> Result<PresetDto, St
     Ok(PresetDto::from_preset(&preset))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn get_preset(index: u8, state: State<'_, DeviceState>) -> Result<PresetDto, String> {
     let response = state
         .send(
@@ -170,7 +170,7 @@ pub fn get_preset(index: u8, state: State<'_, DeviceState>) -> Result<PresetDto,
     Ok(PresetDto::from_preset(&preset))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn get_preset_names(state: State<'_, DeviceState>) -> Result<Vec<String>, String> {
     let mut names = Vec::with_capacity(MAX_PRESET_COUNT);
     for index in 0..MAX_PRESET_COUNT {
@@ -187,7 +187,7 @@ pub fn get_preset_names(state: State<'_, DeviceState>) -> Result<Vec<String>, St
     Ok(names)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn get_device_setting(state: State<'_, DeviceState>) -> Result<SettingsDto, String> {
     let response = state
         .send(
@@ -218,7 +218,7 @@ pub fn get_device_setting(state: State<'_, DeviceState>) -> Result<SettingsDto, 
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn set_global_bpm(bpm: f32, state: State<'_, DeviceState>) -> Result<(), String> {
     let _ = state.send(
         CMD_SET_GLOBAL_BPM,
@@ -229,7 +229,7 @@ pub fn set_global_bpm(bpm: f32, state: State<'_, DeviceState>) -> Result<(), Str
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn set_global_bpm_status(enabled: bool, state: State<'_, DeviceState>) -> Result<(), String> {
     let _ = state.send(
         CMD_GLOBAL_BPM_STATUS,
@@ -240,7 +240,7 @@ pub fn set_global_bpm_status(enabled: bool, state: State<'_, DeviceState>) -> Re
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn set_global_cab(enabled: bool, state: State<'_, DeviceState>) -> Result<(), String> {
     let _ = state.send(
         CMD_GLOBAL_CAB,
@@ -251,13 +251,13 @@ pub fn set_global_cab(enabled: bool, state: State<'_, DeviceState>) -> Result<()
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn set_language(language: u8, state: State<'_, DeviceState>) -> Result<(), String> {
     let _ = state.send(CMD_SET_LANGUAGE, vec![language], None, REQUEST_TIMEOUT)?;
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn import_preset(
     index: u8,
     data: Vec<u8>,
@@ -280,7 +280,7 @@ pub fn import_preset(
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn set_effect_param(
     effect: u8,
     param: u8,
@@ -293,7 +293,7 @@ pub fn set_effect_param(
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn set_effect_status(
     index: u8,
     status: u8,
@@ -308,7 +308,7 @@ pub fn set_effect_status(
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn save_preset(index: u8, name: String, state: State<'_, DeviceState>) -> Result<(), String> {
     let mut payload = vec![index];
     payload.extend_from_slice(&name_to_bytes(&name));
@@ -316,7 +316,7 @@ pub fn save_preset(index: u8, name: String, state: State<'_, DeviceState>) -> Re
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn set_preset_name(
     index: u8,
     name: String,
@@ -328,7 +328,7 @@ pub fn set_preset_name(
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn set_current_preset(index: u8, state: State<'_, DeviceState>) -> Result<(), String> {
     let _ = state.send(
         CMD_SET_CURRENT_PRESET_INDEX,
@@ -339,7 +339,7 @@ pub fn set_current_preset(index: u8, state: State<'_, DeviceState>) -> Result<()
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn set_preset_bpm(bpm: f32, state: State<'_, DeviceState>) -> Result<(), String> {
     let _ = state.send(
         CMD_SET_PRESET_BPM,
@@ -350,20 +350,20 @@ pub fn set_preset_bpm(bpm: f32, state: State<'_, DeviceState>) -> Result<(), Str
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn add_effect(effect: Vec<u8>, state: State<'_, DeviceState>) -> Result<(), String> {
     validate_effect(&effect)?;
     let _ = state.send(CMD_ADD_NEW_EFFECT, effect, None, REQUEST_TIMEOUT)?;
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn delete_effect(index: u8, state: State<'_, DeviceState>) -> Result<(), String> {
     let _ = state.send(CMD_DELETE_EFFECT, vec![index], None, REQUEST_TIMEOUT)?;
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn move_effect(from: u8, to: u8, state: State<'_, DeviceState>) -> Result<(), String> {
     let _ = state.send(
         CMD_SET_EFFECT_POSITION,
@@ -374,7 +374,7 @@ pub fn move_effect(from: u8, to: u8, state: State<'_, DeviceState>) -> Result<()
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn change_effect(
     index: u8,
     effect_index: u16,
@@ -389,7 +389,7 @@ pub fn change_effect(
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn change_amp_mode(
     index: u8,
     effect: Vec<u8>,
@@ -402,7 +402,7 @@ pub fn change_amp_mode(
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn change_cab_mode(
     index: u8,
     param: u8,
@@ -415,7 +415,7 @@ pub fn change_cab_mode(
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn change_mic(
     index: u8,
     param: u8,
@@ -438,7 +438,7 @@ fn validate_effect(effect: &[u8]) -> Result<(), String> {
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn export_preset_to_file(
     index: u8,
     path: String,
@@ -463,7 +463,7 @@ pub fn export_preset_to_file(
     std::fs::write(&path, file).map_err(|err| err.to_string())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn import_preset_from_file(
     index: u8,
     path: String,
@@ -485,12 +485,12 @@ pub fn import_preset_from_file(
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn get_ir_list(state: State<'_, DeviceState>) -> Result<Vec<IrSlotInfo>, String> {
     slot_list(&state, 0, IR_SLOT_COUNT as u8)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn get_adt_list(state: State<'_, DeviceState>) -> Result<Vec<IrSlotInfo>, String> {
     slot_list(&state, ADT_POSITION_OFFSET, ADT_SLOT_COUNT as u8)
 }
@@ -517,7 +517,7 @@ fn slot_list(state: &DeviceState, start: u8, count: u8) -> Result<Vec<IrSlotInfo
     Ok(slots)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn import_ir_file(
     position: u8,
     path: String,
@@ -533,7 +533,7 @@ pub fn import_ir_file(
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn import_adt_file(
     position: u8,
     path: String,
@@ -548,13 +548,13 @@ pub fn import_adt_file(
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn remove_ir(index: u8, state: State<'_, DeviceState>) -> Result<(), String> {
     let _ = state.send(CMD_REMOVE_IR_ADT, vec![index], None, REQUEST_TIMEOUT)?;
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn remove_adt(index: u8, state: State<'_, DeviceState>) -> Result<(), String> {
     let _ = state.send(
         CMD_REMOVE_IR_ADT,
@@ -565,12 +565,12 @@ pub fn remove_adt(index: u8, state: State<'_, DeviceState>) -> Result<(), String
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn export_backup_to_file(path: String, state: State<'_, DeviceState>) -> Result<(), String> {
     state.run_job(DeviceJob::ExportBackup { path })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn restore_backup_from_file(path: String, state: State<'_, DeviceState>) -> Result<(), String> {
     let buffer = std::fs::read(&path).map_err(|err| err.to_string())?;
     let backup = Backup::from_json(&buffer).map_err(|err| err.to_string())?;

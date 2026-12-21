@@ -182,16 +182,19 @@ export const useDeviceStore = create<DeviceStore>()((set, get) => ({
       try {
         const preset = await commands.getCurrentPreset();
         set({ preset });
-        // The settings read is secondary (it only tracks the active index).
-        // After an amp/cab write the device may be busy, so a timeout here
-        // must not fail the preset refresh that already succeeded.
-        try {
-          const setting = await commands.getDeviceSetting();
-          if (setting.currentPresetIndex != null) {
-            set({ currentIndex: setting.currentPresetIndex });
+        // The index normally arrives from the preset-change event or the
+        // click that switched presets. Read the settings struct only once on
+        // startup: after a switch the device may be busy and 0x82 can time out
+        // (which made the window look unresponsive).
+        if (get().currentIndex == null) {
+          try {
+            const setting = await commands.getDeviceSetting();
+            if (setting.currentPresetIndex != null) {
+              set({ currentIndex: setting.currentPresetIndex });
+            }
+          } catch {
+            // Keep going; the next preset event will provide the index.
           }
-        } catch {
-          // Keep the current index; the next refresh will retry.
         }
       } catch (error) {
         set({ error: errorMessage(error) });
