@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import {
   EFFECTS,
@@ -9,7 +9,6 @@ import {
   type EffectDef,
 } from "../catalogs";
 import { useDeviceStore } from "../store/device";
-import { EFFECT_DRAG_MIME } from "./PresetEditor";
 import { GearThumb } from "./GearThumb";
 
 type QuickFilter = "all" | "amp" | "stomp" | "fx" | "rack";
@@ -62,12 +61,72 @@ export function EffectLibrary() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, needle]);
 
-  function onDragStart(e: React.DragEvent, def: EffectDef) {
-    e.dataTransfer.setData(EFFECT_DRAG_MIME, String(def.effect_index));
-    // WebKit hides custom data during dragover; a tagged plain-text entry
-    // lets drop targets recognise the drag.
-    e.dataTransfer.setData("text/plain", `fx:${def.effect_index}`);
-    e.dataTransfer.effectAllowed = "copy";
+  // Pointer-based drag: WebKitGTK does not reliably support HTML5 drags.
+  const drag = useRef<{
+    index: number;
+    startX: number;
+    startY: number;
+    moved: boolean;
+  } | null>(null);
+  const [ghost, setGhost] = useState<{
+    index: number;
+    x: number;
+    y: number;
+    overChain: boolean;
+  } | null>(null);
+
+  function chainUnder(x: number, y: number): boolean {
+    const el = document.elementFromPoint(x, y);
+    return !!el?.closest("[data-gear-drop]");
+  }
+
+  function setChainHighlight(on: boolean) {
+    document.querySelectorAll<HTMLElement>("[data-gear-drop]").forEach((el) => {
+      el.dataset.gearOver = on ? "true" : "false";
+    });
+  }
+
+  function onGearPointerDown(e: React.PointerEvent, def: EffectDef) {
+    if (e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = {
+      index: def.effect_index,
+      startX: e.clientX,
+      startY: e.clientY,
+      moved: false,
+    };
+  }
+
+  function onGearPointerMove(e: React.PointerEvent) {
+    const current = drag.current;
+    if (!current) return;
+    if (
+      !current.moved &&
+      Math.hypot(e.clientX - current.startX, e.clientY - current.startY) > 5
+    ) {
+      current.moved = true;
+    }
+    if (!current.moved) return;
+    const overChain = chainUnder(e.clientX, e.clientY);
+    setGhost({ index: current.index, x: e.clientX, y: e.clientY, overChain });
+    setChainHighlight(overChain);
+  }
+
+  function onGearPointerUp(e: React.PointerEvent) {
+    const current = drag.current;
+    drag.current = null;
+    setGhost(null);
+    setChainHighlight(false);
+    if (!current?.moved) return;
+    if (!chainUnder(e.clientX, e.clientY)) return;
+    const def = EFFECTS.find((item) => item.effect_index === current.index);
+    if (def) void addEffect(def);
+  }
+
+  function cancelGearDrag() {
+    drag.current = null;
+    setGhost(null);
+    setChainHighlight(false);
   }
 
   return (
@@ -183,16 +242,43 @@ export function EffectLibrary() {
                   <span className="at-label">{groupName(section.group)}</span>
                   <span className="font-mono">{section.items.length}</span>
                 </div>
-                <GearGrid items={section.items} onDragStart={onDragStart} onAdd={(def) => void addEffect(def)} />
+                <GearGrid
+                  items={section.items}
+                  onPointerDown={onGearPointerDown}
+                  onPointerMove={onGearPointerMove}
+                  onPointerUp={onGearPointerUp}
+                  onPointerCancel={cancelGearDrag}
+                  onAdd={(def) => void addEffect(def)}
+                />
               </div>
             ))
           )
         ) : effects.length === 0 ? (
           <EmptyGear />
         ) : (
-          <GearGrid items={effects} onDragStart={onDragStart} onAdd={(def) => void addEffect(def)} />
+          <GearGrid
+            items={effects}
+            onPointerDown={onGearPointerDown}
+            onPointerMove={onGearPointerMove}
+            onPointerUp={onGearPointerUp}
+            onPointerCancel={cancelGearDrag}
+            onAdd={(def) => void addEffect(def)}
+          />
         )}
       </div>
+
+      {ghost ? (
+        <div
+          className={`pointer-events-none fixed z-[100] flex h-[58px] w-[96px] items-center rounded-[2px] border bg-[#0e0e0e] p-[3px] shadow-[0_8px_18px_rgba(0,0,0,0.65)] ${
+            ghost.overChain
+              ? "border-[var(--at-orange)] ring-1 ring-[var(--at-orange)]/50"
+              : "border-[#454545] opacity-80"
+          }`}
+          style={{ left: ghost.x + 14, top: ghost.y + 12 }}
+        >
+          <GearThumb effectIndex={ghost.index} variant="shop" />
+        </div>
+      ) : null}
     </aside>
   );
 }
@@ -207,11 +293,17 @@ function EmptyGear() {
 
 function GearGrid({
   items,
-  onDragStart,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onPointerCancel,
   onAdd,
 }: {
   items: EffectDef[];
-  onDragStart: (e: React.DragEvent, def: EffectDef) => void;
+  onPointerDown: (e: React.PointerEvent, def: EffectDef) => void;
+  onPointerMove: (e: React.PointerEvent) => void;
+  onPointerUp: (e: React.PointerEvent) => void;
+  onPointerCancel: () => void;
   onAdd: (def: EffectDef) => void;
 }) {
   return (
@@ -221,11 +313,13 @@ function GearGrid({
         return (
           <div key={def.effect_index} className="group flex min-w-0 flex-col">
             <div
-              draggable
-              onDragStart={(e) => onDragStart(e, def)}
+              onPointerDown={(e) => onPointerDown(e, def)}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onPointerCancel={onPointerCancel}
               onDoubleClick={() => onAdd(def)}
               title={`${effectName(def.effect_index)}${tone?.basedOn ? ` — ${tone.basedOn}` : ""} (drag to chain, double-click to add)`}
-              className="flex h-[58px] cursor-grab items-center justify-center overflow-hidden rounded-[2px] border border-[#454545] bg-[#0e0e0e] p-[3px] transition-colors hover:border-[var(--at-orange)] active:cursor-grabbing"
+              className="flex h-[58px] cursor-grab touch-none select-none items-center justify-center overflow-hidden rounded-[2px] border border-[#454545] bg-[#0e0e0e] p-[3px] transition-colors hover:border-[var(--at-orange)] active:cursor-grabbing"
             >
               <GearThumb effectIndex={def.effect_index} variant="shop" />
             </div>

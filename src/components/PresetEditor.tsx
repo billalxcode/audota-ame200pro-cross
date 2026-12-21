@@ -3,7 +3,6 @@ import { open, save } from "@tauri-apps/plugin-dialog";
 
 import { commands } from "../bindings";
 import {
-  EFFECTS,
   FX_INDEX_AMP,
   FX_INDEX_AMP_CAB,
   FX_INDEX_CAB,
@@ -31,20 +30,6 @@ import { NoiseGateFaceplate } from "./NoiseGateFaceplate";
 import { ReverbFaceplate } from "./ReverbFaceplate";
 import { OverdriveFaceplate } from "./OverdriveFaceplate";
 
-export const EFFECT_DRAG_MIME = "application/x-ame-effect-index";
-
-/** WebKit hides custom data during dragover, so text/plain carries a tag. */
-function hasEffectDrag(dt: DataTransfer): boolean {
-  return dt.types.includes(EFFECT_DRAG_MIME) || dt.types.includes("text/plain");
-}
-
-function readEffectIndex(dt: DataTransfer): number | null {
-  const raw = dt.getData(EFFECT_DRAG_MIME);
-  if (raw) return Number(raw);
-  const plain = dt.getData("text/plain");
-  return plain.startsWith("fx:") ? Number(plain.slice(3)) : null;
-}
-
 
 
 function formatBpm(value: number | null | undefined): string {
@@ -59,7 +44,6 @@ export function PresetEditor() {
   const setBpm = useDeviceStore((state) => state.setBpm);
   const refreshPreset = useDeviceStore((state) => state.refreshPreset);
   const refreshNames = useDeviceStore((state) => state.refreshNames);
-  const addEffect = useDeviceStore((state) => state.addEffect);
   const moveEffect = useDeviceStore((state) => state.moveEffect);
 
   const [name, setName] = useState("");
@@ -67,7 +51,6 @@ export function PresetEditor() {
   const [dialog, setDialog] = useState<EffectDialogMode | null>(null);
   const [fileMessage, setFileMessage] = useState<string | null>(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [dragOverChain, setDragOverChain] = useState(false);
   // Chain reordering uses pointer events, not HTML5 drag-and-drop:
   // WebKitGTK (the Linux Tauri webview) is unreliable with native drags.
   const pointerDrag = useRef<{
@@ -184,14 +167,6 @@ export function PresetEditor() {
     }
   }
 
-  async function handleDrop(dataTransfer: DataTransfer) {
-    const effectIndex = readEffectIndex(dataTransfer);
-    if (effectIndex == null || Number.isNaN(effectIndex)) return;
-    const def = EFFECTS.find((e) => e.effect_index === effectIndex);
-    if (!def) return;
-    await addEffect(def);
-  }
-
   function indexAtX(clientX: number): number | null {
     let best: number | null = null;
     let bestDist = Infinity;
@@ -301,22 +276,7 @@ export function PresetEditor() {
   };
 
   return (
-    <section
-      className="flex min-h-0 min-w-0 flex-1 flex-col bg-[var(--at-bg)]"
-      onDragOver={(e) => {
-        if (hasEffectDrag(e.dataTransfer)) {
-          e.preventDefault();
-          e.dataTransfer.dropEffect = "copy";
-        }
-      }}
-      onDrop={(e) => {
-        if (hasEffectDrag(e.dataTransfer)) {
-          e.preventDefault();
-          setDragOverChain(false);
-          void handleDrop(e.dataTransfer);
-        }
-      }}
-    >
+    <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-[var(--at-bg)]">
       {/* Preset name + actions */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[var(--at-line)] bg-[var(--at-panel)] px-3 py-2">
         <div className="flex min-w-0 items-center gap-2">
@@ -501,24 +461,8 @@ export function PresetEditor() {
 
       {/* Signal chain board */}
       <div
-        className={`shrink-0 border-t px-3 pb-2 pt-1.5 transition-colors ${
-          dragOverChain
-            ? "border-[var(--at-orange)] bg-[#1d1a14]"
-            : "border-[var(--at-line)] bg-[#161616]"
-        }`}
-        onDragOver={(e) => {
-          if (hasEffectDrag(e.dataTransfer)) {
-            e.preventDefault();
-            e.dataTransfer.dropEffect = "copy";
-            setDragOverChain(true);
-          }
-        }}
-        onDragLeave={() => setDragOverChain(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragOverChain(false);
-          void handleDrop(e.dataTransfer);
-        }}
+        data-gear-drop
+        className="shrink-0 border-t border-[var(--at-line)] bg-[#161616] px-3 pb-2 pt-1.5 transition-colors"
       >
         <div className="mb-1 flex items-center gap-2">
           <span className="at-label text-[8px] text-[var(--at-dim)]">
@@ -526,7 +470,7 @@ export function PresetEditor() {
           </span>
           <span className="h-px flex-1 bg-[#2a2a2a]" />
           <span className="text-[8px] text-[var(--at-dim)]">
-            {dragOverChain ? "release to add" : "drop gear here"}
+            Drag gear here to add
           </span>
         </div>
 
