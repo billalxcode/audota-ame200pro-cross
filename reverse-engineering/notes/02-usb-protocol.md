@@ -162,3 +162,25 @@ Ruang frame dibagi dua: IR memakai frame 0..17, ADT 18..39.
   `BPM_TO_FLOAT(bpm)` untuk `set-global-bpm` (cmd 13) dan `set-preset-bpm` (cmd 37),
   dan event BPM dari device diskalakan kembali ke 40..260 (lihat 03/04).
 - Nilai parameter efek selalu float ternormalisasi 0..1 (lihat 03).
+
+## Perilaku request/response aplikasi asli (analisa ulang)
+
+Dari `out/main/index.js` (Electron main) dan `app-renderer-app-slice.js`:
+
+- `createReadPromise(event)` memasang listener `once("device-event-<event>")`
+  **per request** dan default tanpa timeout. Karena EventEmitter memanggil
+  semua listener untuk satu event, satu respons perangkat menyelesaikan
+  **semua** promise yang menunggu event yang sama sekaligus.
+- Pindah preset di UI: kirim `0x02 [index]` (tanpa menunggu balasan), lalu
+  `0x80` untuk membaca preset aktif. Event `current-preset-index-change`
+  (function 2) memicu refresh tambahan yang **di-debounce 100 ms** dengan
+  loader, bukan langsung.
+- Tidak ada jalur yang menampilkan error timeout saat pindah preset; UI hanya
+  menampilkan loader sampai data datang.
+
+Implikasi untuk kita: dua request `0x80` bersamaan (klik + event) bisa membuat
+salah satunya menunggu balasan kedua yang tidak datang. Karena itu worker kita
+sekarang **menggabungkan request identik** (function + payload sama): perintah
+dikirim sekali dan satu respons dibagikan ke semua pemanggil, meniru semantik
+EventEmitter vendor. Refresh preset juga single-flight dan event 2 di-debounce
+100 ms seperti vendor.

@@ -185,11 +185,15 @@ export const useDeviceStore = create<DeviceStore>()((set, get) => ({
   },
 
   selectPreset: async (index) => {
+    // Ignore clicks while a preset switch is loading (the vendor app shows a
+    // blocking loader); overlapping switches would read the wrong preset.
+    if (get().presetLoading) return;
     set({ presetLoading: true, currentIndex: index });
     try {
       await commands.setCurrentPreset(index);
-      const preset = await commands.getCurrentPreset();
-      set({ preset, presetLoading: false });
+      // Share the single-flight read with the event-driven refresh so the
+      // device never gets two 0x80 requests for one preset switch.
+      await get().refreshPreset();
     } catch (error) {
       set({ error: errorMessage(error), presetLoading: false });
     }

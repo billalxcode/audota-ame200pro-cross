@@ -41,6 +41,9 @@ const IMPORT_TIMEOUT: Duration = Duration::from_secs(10);
 // The settings read often follows a write (amp/cab change); the device can be
 // busy for a few seconds before it answers 0x82.
 const SETTINGS_TIMEOUT: Duration = Duration::from_secs(10);
+// Loading a preset (0x80) can take several seconds while the device switches
+// the whole effect chain. The vendor app waits indefinitely with a loader.
+const PRESET_READ_TIMEOUT: Duration = Duration::from_secs(15);
 
 #[tauri::command]
 pub fn device_connect(
@@ -123,7 +126,7 @@ pub fn get_current_preset(state: State<'_, DeviceState>) -> Result<PresetDto, St
             CMD_GET_CURRENT_PRESET,
             vec![],
             Some(EVT_CURRENT_PRESET_DATA),
-            REQUEST_TIMEOUT,
+            PRESET_READ_TIMEOUT,
         )?
         .ok_or("missing device response")?;
     let preset = Preset::parse(&response.data).map_err(|err| err.to_string())?;

@@ -57,7 +57,10 @@ pub enum DeviceJob {
 
 struct Pending {
     code: u8,
-    reply: SyncSender<Result<Option<Packet>, String>>,
+    /// Payload of the original request; identical requests are coalesced.
+    data: Vec<u8>,
+    /// Every caller waiting for this one device response.
+    replies: Vec<SyncSender<Result<Option<Packet>, String>>>,
     deadline: Instant,
 }
 
@@ -197,22 +200,36 @@ fn run(
                 expected,
                 timeout,
                 reply,
-            }) => {
-                if let Err(err) = conn.send_function(function, data) {
-                    let _ = reply.send(Err(err.to_string()));
-                    continue;
+            }) => match expected {
+                Some(code) => {
+                    // Coalesce an identical request that is still waiting:
+                    // send the command once and fan the response out to every
+                    // caller. The device does not reliably answer duplicates
+                    // (the vendor app also resolves all waiters from one event).
+                    if let Some(queued) = pending
+                        .iter_mut()
+                        .find(|queued| queued.code == code && queued.data == data)
+                    {
+                        queued.replies.push(reply);
+                    } else if let Err(err) = conn.send_function(function, data.clone()) {
+                        let _ = reply.send(Err(err.to_string()));
+                    } else {
+                        pending.push_back(Pending {
+                            code,
+                            data,
+                            replies: vec![reply],
+                            deadline: Instant::now() + timeout,
+                        });
+                    }
                 }
-                match expected {
-                    Some(code) => pending.push_back(Pending {
-                        code,
-                        reply,
-                        deadline: Instant::now() + timeout,
-                    }),
-                    None => {
+                None => {
+                    if let Err(err) = conn.send_function(function, data) {
+                        let _ = reply.send(Err(err.to_string()));
+                    } else {
                         let _ = reply.send(Ok(None));
                     }
                 }
-            }
+            },
             Ok(DeviceRequest::Shutdown) | Err(RecvTimeoutError::Disconnected) => return,
             Ok(DeviceRequest::Job { job, reply }) => {
                 let result = match job {
@@ -252,14 +269,18 @@ fn run(
             Ok(Some(packet)) => match pending.iter().position(|p| p.code == packet.function) {
                 Some(pos) => {
                     let pending = pending.remove(pos).expect("position just found");
-                    let _ = pending.reply.send(Ok(Some(packet)));
+                    for reply in pending.replies {
+                        let _ = reply.send(Ok(Some(packet.clone())));
+                    }
                 }
                 None => on_event(packet),
             },
             Ok(None) => {}
             Err(err) => {
                 for pending in pending.drain(..) {
-                    let _ = pending.reply.send(Err(err.to_string()));
+                    for reply in pending.replies {
+                        let _ = reply.send(Err(err.to_string()));
+                    }
                 }
                 return;
             }
@@ -274,10 +295,13 @@ fn expire(pending: &mut VecDeque<Pending>) {
     while index < pending.len() {
         if pending[index].deadline <= now {
             let pending = pending.remove(index).expect("index in range");
-            let _ = pending.reply.send(Err(format!(
+            let message = format!(
                 "timed out waiting for device response 0x{:02x}",
                 pending.code
-            )));
+            );
+            for reply in pending.replies {
+                let _ = reply.send(Err(message.clone()));
+            }
         } else {
             index += 1;
         }
@@ -289,6 +313,24 @@ mod tests {
     use super::*;
     use ame_protocol::commands::{CMD_GET_DEVICE_VERSION_INFO, EVT_VERSION_INFO};
     use std::sync::{Arc, Mutex};
+
+    #[test]
+    fn expire_notifies_every_coalesced_caller() {
+        let (first_tx, first_rx) = mpsc::sync_channel(1);
+        let (second_tx, second_rx) = mpsc::sync_channel(1);
+        let mut pending = VecDeque::from([Pending {
+            code: 0x80,
+            data: Vec::new(),
+            replies: vec![first_tx, second_tx],
+            deadline: Instant::now() - Duration::from_millis(1),
+        }]);
+
+        expire(&mut pending);
+
+        assert!(pending.is_empty());
+        assert!(first_rx.try_recv().is_ok());
+        assert!(second_rx.try_recv().is_ok());
+    }
 
     #[test]
     #[ignore = "requires a connected AME 200 Pro"]

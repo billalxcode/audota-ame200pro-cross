@@ -16,6 +16,7 @@ function App() {
   const [view, setView] = useState<View>("presets");
 
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
     const unlisten = events.deviceEvent.listen(({ payload }) => {
       const store = useDeviceStore.getState();
       // Event 2: the active preset index changed on the device.
@@ -23,11 +24,18 @@ function App() {
         const index = payload.data[0];
         if (index !== store.currentIndex) {
           store.setCurrentIndex(index);
-          void store.refreshPreset();
+          // Debounce like the vendor app (100 ms): browsing quickly must not
+          // queue a 0x80 read for every intermediate preset.
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(() => {
+            timer = null;
+            void useDeviceStore.getState().refreshPreset();
+          }, 100);
         }
       }
     });
     return () => {
+      if (timer) clearTimeout(timer);
       void unlisten.then((stop) => stop());
     };
   }, []);
